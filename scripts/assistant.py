@@ -132,6 +132,18 @@ def run_chat() -> None:
     print("输入 exit 或 quit 退出对话。\n")
 
     while True:
+        if len(messages) > 10:
+            sum_content = summarize(str(messages))
+            messages = [
+                {
+                    "role": "system",
+                    "content": CHAT_SYSTEM_PROMPT,
+                },
+                {
+                    "role": "user",
+                    "content": f"以下是之前对话的摘要，请结合这些信息继续回答：\n{sum_content}"
+                }
+            ]
         try:
             user_input = input("你：").strip()
         except (EOFError, KeyboardInterrupt):
@@ -177,6 +189,10 @@ def run_chat() -> None:
                 "content": answer,
             }
         )
+        # print("="*10 + "历史对话" + "="*10)
+        # for item in messages:
+        #     print(item)
+        # print("="*10 + "历史对话" + "="*10)
 
 
 def main(argv: list[str] | None = None) -> int:
