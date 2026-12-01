@@ -277,4 +277,4 @@ if __name__ == "__main__":
         {"role": "system", "content": "你是一个乐于助人的历史老师。"},
         {"role": "user", "content": "用三句话讲述美国历史。"},
     ]
-    print(chat_with_metrics(demo_messages))
+    print(chat_with_metrics(demo_messages,full_info=True))
