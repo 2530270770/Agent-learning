@@ -79,12 +79,15 @@ def _create_completion(
 def _log_success(resp: Any, *, attempt: int, elapsed_ms: int) -> None:
     """记录一次成功请求的耗时和 Token 用量。"""
     usage = getattr(resp, "usage", None)
+    choices = getattr(resp, "choices", None) or []
+    finish_reason = getattr(choices[0], "finish_reason", None) if choices else None
     logger.info(
-        "llm_call ok model=%s attempt=%s elapsed_ms=%s "
+        "llm_call ok model=%s attempt=%s elapsed_ms=%s finish_reason=%s "
         "prompt_tokens=%s completion_tokens=%s",
         settings.llm_model,
         attempt,
         elapsed_ms,
+        finish_reason,
         usage.prompt_tokens if usage else None,
         usage.completion_tokens if usage else None,
     )
