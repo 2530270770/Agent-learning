@@ -64,7 +64,7 @@ def test_chat_with_metrics_retries_connection_error(monkeypatch):
 
     assert result == "recovered"
     assert calls == 2
-    assert sleeps == [0.2]
+    assert sleeps == [1.2]
 
 
 def test_chat_with_metrics_does_not_retry_non_retryable_error(monkeypatch):
