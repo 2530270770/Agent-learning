@@ -2,7 +2,9 @@ import json
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import ValidationError
+
+from app.schemas import ClassificationResult
 
 from app.llm import chat_with_metrics
 
@@ -35,15 +37,6 @@ class IncompleteResponseError(RuntimeError):
     """模型因达到 Token 上限而未能生成完整响应。"""
 
 
-class ClassificationResult(BaseModel):
-    category: Literal[
-        "产品问题",
-        "订单问题",
-        "售后问题",
-        "其他问题",
-    ]
-    confidence: float = Field(ge=0, le=1)
-    reason: str = Field(max_length=30)
 
 
 def classify_feedback(feedback: str) -> str:

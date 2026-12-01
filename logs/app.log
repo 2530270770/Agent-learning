@@ -258,3 +258,5 @@
 2026-12-01 16:04:48,651 INFO httpx2: HTTP Request: POST https://api.llm.ustc.edu.cn/v1/chat/completions "HTTP/1.1 200 OK"
 2026-12-01 16:06:51,231 INFO httpx2: HTTP Request: POST https://api.llm.ustc.edu.cn/v1/chat/completions "HTTP/1.1 200 OK"
 2026-12-01 16:06:52,463 INFO app.llm: llm_stream ok model=deepseek-flash elapsed_ms=1631 first_token_ms=404 prompt_tokens=None completion_tokens=None
+2026-12-01 17:13:39,644 INFO httpx2: HTTP Request: POST https://api.llm.ustc.edu.cn/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-01 17:13:43,094 INFO app.llm: llm_stream ok model=deepseek-flash elapsed_ms=4347 first_token_ms=901 prompt_tokens=None completion_tokens=None

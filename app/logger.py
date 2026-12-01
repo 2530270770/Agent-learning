@@ -8,7 +8,7 @@ LOG_DIR.mkdir(exist_ok=True)
 
 # 配置日志系统
 logging.basicConfig(
-    level=logging.INFO,
+    level=logging.ERROR,
     format=(
         "%(asctime)s "
         "%(levelname)s "
