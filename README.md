@@ -1,0 +1,408 @@
+# 智能文本处理助手（Intelligent Text Processing Assistant）
+
+一个基于 Python 和大语言模型 API 构建的智能文本处理助手，支持文本摘要、文本分类、关键词提取、新闻信息抽取和流式对话。
+
+项目采用分层设计，将大模型调用、业务任务、数据结构和命令行交互解耦，重点实践大模型应用开发中的 API 封装、结构化输出、Pydantic 数据校验、异常处理、自动修复和流式响应。
+
+## 1. 项目功能
+
+| 功能 | 说明 |
+|---|---|
+| 文本摘要 | 提取文本核心信息，生成精简摘要 |
+| 文本分类 | 对客户反馈进行分类，返回类别、置信度和判断理由 |
+| 关键词提取 | 从文本中提取核心关键词 |
+| 新闻信息抽取 | 提取新闻主体、时间、地点和事件 |
+| JSON 结构化输出 | 使用 Pydantic 对模型输出进行类型和字段校验 |
+| 自动修复 | 结构化输出校验失败时，向模型发起一次修复请求 |
+| 流式对话 | 通过 Streaming API 逐步输出回答，并保留多轮对话上下文 |
+| 统一 API 封装 | 统一管理模型请求、异常处理、重试和调用日志 |
+
+## 2. 技术栈
+
+- Python 3.14+
+- OpenAI Python SDK
+- Pydantic v2
+- Pydantic Settings
+- python-dotenv
+- pytest
+- Ruff
+- uv
+
+## 3. 项目结构
+
+```text
+kb-pa/
+├── app/
+│   ├── __init__.py
+│   ├── config.py          # 环境变量和配置管理
+│   ├── llm.py             # 统一大模型 API 调用层
+│   ├── logger.py          # 日志配置
+│   ├── schemas.py         # Pydantic 数据模型
+│   ├── tasks.py           # 文本处理业务任务
+│   ├── prompt.py          # 早期 Prompt 实验
+│   └── promptstruct.py    # 新闻信息抽取评估
+│
+├── scripts/
+│   └── assistant.py       # 命令行入口
+│
+├── tests/
+│   └── test_tasks.py      # 业务任务单元测试
+│
+├── data/
+│   └── raw/
+│       └── sample.txt     # 示例文本
+│
+├── eval/
+│   └── datasets/          # 评估数据集
+│
+├── .env                   # 本地 API 配置（不提交）
+├── .gitignore
+├── pyproject.toml
+├── uv.lock
+└── README.md
+```
+
+## 4. 环境配置
+
+### 4.1 安装 uv
+
+如果尚未安装 uv，可以参考官方文档：
+
+https://docs.astral.sh/uv/
+
+### 4.2 安装项目依赖
+
+克隆项目：
+
+```bash
+git clone https://github.com/2530270770/Agent-learning.git
+cd Agent-learning
+```
+
+切换到开发分支：
+
+```bash
+git checkout feature/llm-client-refactor
+```
+
+同步项目依赖：
+
+```bash
+uv sync
+```
+
+项目要求 Python 3.14 或更高版本。
+
+### 4.3 配置 API Key
+
+在项目根目录创建 `.env` 文件：
+
+```env
+OPENAI_API_KEY=your_api_key
+OPENAI_BASE_URL=https://api.example.com/v1
+LLM_MODEL=your_model_name
+
+LLM_THINKING_ENABLED=false
+
+APP_ENV=dev
+LOG_LEVEL=INFO
+```
+
+配置说明：
+
+| 环境变量 | 说明 |
+|---|---|
+| `OPENAI_API_KEY` | 模型服务 API Key |
+| `OPENAI_BASE_URL` | API 服务地址，使用服务商提供的兼容接口地址 |
+| `LLM_MODEL` | 模型名称 |
+| `LLM_THINKING_ENABLED` | 是否启用模型思考模式 |
+| `APP_ENV` | 应用运行环境 |
+| `LOG_LEVEL` | 日志级别 |
+
+注意：
+
+1. 请根据模型服务商提供的信息填写 API 地址和模型名称。
+2. 不要将真实 API Key 上传到 GitHub。
+3. `.env` 应加入 `.gitignore`。
+
+## 5. 使用方法
+
+所有命令均在项目根目录执行。
+
+### 5.1 文本摘要
+
+从文件读取文本并生成摘要：
+
+```bash
+uv run python -m scripts.assistant \
+    --task summary \
+    --file data/raw/sample.txt
+```
+
+直接输入文本：
+
+```bash
+uv run python -m scripts.assistant \
+    --task summary \
+    --text "人工智能正在改变软件开发行业。"
+```
+
+### 5.2 文本分类
+
+对客户反馈进行分类：
+
+```bash
+uv run python -m scripts.assistant \
+    --task classify \
+    --text "物流很慢，包装破损，联系客服后一直没有得到回复，我希望尽快退款。"
+```
+
+输出示例：
+
+```json
+{
+  "category": "售后问题",
+  "confidence": 0.9,
+  "reason": "核心诉求是退款，物流和客服问题为次要"
+}
+```
+
+支持的分类：
+
+- 产品问题
+- 订单问题
+- 售后问题
+- 其他问题
+
+### 5.3 关键词提取
+
+```bash
+uv run python -m scripts.assistant \
+    --task keywords \
+    --text "近年来，随着深度学习、大规模数据集和 GPU 算力的发展，大语言模型取得了显著进展。"
+```
+
+输出示例：
+
+```json
+{
+  "keywords": [
+    "深度学习",
+    "大语言模型",
+    "GPU算力",
+    "大规模数据集"
+  ]
+}
+```
+
+### 5.4 新闻信息抽取
+
+```bash
+uv run python -m scripts.assistant \
+    --task extract \
+    --text "2026年11月28日，人工智能公司星云科技在北京发布了新一代大语言模型星云LLM。"
+```
+
+输出示例：
+
+```json
+{
+  "name": "星云科技",
+  "time": "2026年11月28日",
+  "location": "北京",
+  "event": "星云科技在北京发布了新一代大语言模型星云LLM。"
+}
+```
+
+### 5.5 流式对话
+
+启动交互式对话：
+
+```bash
+uv run python -m scripts.assistant --chat
+```
+
+输入问题：
+
+```text
+你：什么是大语言模型？
+
+助手：大语言模型是一类基于大量文本数据训练的……
+```
+
+支持连续多轮对话。
+
+输入 `exit` 或 `quit` 退出。
+
+### 5.6 标准输入
+
+程序还支持从标准输入读取文本。
+
+Windows CMD 示例：
+
+```cmd
+type data\raw\sample.txt | uv run python -m scripts.assistant --task summary
+```
+
+## 6. 项目架构
+
+项目采用分层结构：
+
+```text
+             用户输入
+                |
+                v
+       scripts/assistant.py
+          命令行交互层
+                |
+                v
+          app/tasks.py
+           业务任务层
+                |
+         +------+------+
+         |      |      |
+         v      v      v
+       摘要   分类   信息抽取
+         |      |      |
+         +------+------+
+                |
+                v
+          app/schemas.py
+          Pydantic 校验
+                |
+                v
+            app/llm.py
+          统一模型调用层
+                |
+                v
+          LLM API Service
+```
+
+### 6.1 统一模型调用层
+
+`app/llm.py` 负责封装模型 API 请求。
+
+主要能力：
+
+- 统一模型请求入口。
+- 支持普通模型调用。
+- 支持有限次数的网络错误重试。
+- 记录请求耗时、Token 用量和结束原因等日志信息。
+- 支持流式响应。
+- 避免普通请求和 SDK 内置重试机制叠加。
+
+普通请求仅对可恢复的网络错误、限流错误及部分服务端错误进行重试。
+
+流式请求不自动重试，避免已经输出部分内容后重新请求导致文本重复。
+
+### 6.2 业务任务层
+
+`app/tasks.py` 负责实现具体文本处理任务。
+
+主要函数：
+
+```python
+summarize(text)
+classify(text)
+extract_keywords(text)
+extract_news(text)
+```
+
+业务任务不直接管理底层 HTTP 请求，而是统一调用 `app/llm.py`。
+
+### 6.3 结构化输出与数据校验
+
+`app/schemas.py` 使用 Pydantic 定义数据结构：
+
+- `ClassificationResult`
+- `KeywordResult`
+- `NewsInfo`
+
+通过字段类型、取值范围和长度约束保证模型输出符合预期。
+
+例如：
+
+```python
+confidence: float = Field(ge=0, le=1)
+```
+
+确保分类置信度在 0 到 1 之间。
+
+对于结构化输出：
+
+1. 请求模型生成 JSON。
+2. 使用 `model_validate_json()` 解析并校验。
+3. 如果校验失败，将错误信息和原始输出反馈给模型。
+4. 最多进行一次修复。
+5. 如果仍然失败，抛出明确的结构化输出异常。
+
+### 6.4 流式响应
+
+流式对话使用模型服务提供的 Streaming API。
+
+通过迭代器逐步获取文本片段：
+
+```python
+for chunk in stream_chat(messages):
+    print(chunk, end="", flush=True)
+```
+
+同时在 CLI 层维护对话消息列表，将历史用户消息和助手回答加入上下文，实现多轮对话。
+
+## 7. 测试
+
+项目使用 pytest 进行自动化测试。
+
+运行全部测试：
+
+```bash
+uv run pytest -v
+```
+
+运行指定测试：
+
+```bash
+uv run pytest -v tests/test_tasks.py
+```
+
+检查代码规范：
+
+```bash
+uv run ruff check app tests scripts
+```
+
+测试设计原则：
+
+- 使用 Mock 替代真实模型请求。
+- 不依赖网络和真实 API Key。
+- 验证业务逻辑、结构化输出校验和异常处理。
+- 验证模型输出截断、空响应和自动修复等边界情况。
+
+真实 API 功能验证则通过 CLI 命令单独执行。
+
+## 8. 项目实践与收获
+
+通过本项目实践了以下大模型应用开发技术：
+
+1. **大模型 API 封装**：理解 HTTP、OpenAI SDK 与业务应用之间的关系。
+2. **Prompt Engineering**：针对摘要、分类、关键词提取和信息抽取设计不同 Prompt。
+3. **结构化输出**：使用 Pydantic 将非确定性的模型输出转换为受约束的数据结构。
+4. **异常处理与重试**：区分网络异常、服务端异常和模型输出校验异常。
+5. **自动修复机制**：利用校验错误反馈引导模型修复不符合要求的 JSON。
+6. **流式响应**：理解 Streaming API、迭代器和多轮对话上下文管理。
+7. **工程化实践**：使用 uv 管理依赖，使用 pytest 编写自动化测试，使用 Ruff 检查代码规范。
+
+## 9. 后续改进方向
+
+- 增加更多结构化抽取任务。
+- 支持批量文件处理。
+- 增加模型调用成本和 Token 用量统计。
+- 增加不同模型之间的效果与延迟对比。
+- 增加更完善的 CLI 集成测试。
+- 支持更多模型服务商和模型配置。
+
+---
+
+**项目地址：** https://github.com/2530270770/Agent-learning
+
+**当前开发分支：** `feature/llm-client-refactor`

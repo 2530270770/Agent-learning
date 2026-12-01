@@ -1,10 +1,10 @@
-
-from app.llm import chat_with_metrics as chat
-
-from pydantic import BaseModel, Field, ValidationError
 import json
 from pathlib import Path
 
+from pydantic import ValidationError
+
+from app.llm import chat_with_metrics as chat
+from app.schemas import NewsInfo
 
 systemprompt = """
 你是一个新闻信息提取小助手，请从用户发送的新闻中提取事件信息。
@@ -17,11 +17,6 @@ event（发生了什么，最多三句话）。
 """
 
 
-class NewsInfo(BaseModel):
-    name: str = Field(min_length=1)
-    time: str | None = None
-    location: str | None = None
-    event: str = Field(min_length=1)
 
 
 def extract_info(info: str):
