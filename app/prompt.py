@@ -52,7 +52,7 @@ def classify_feedback(feedback: str) -> str:
         {"role": "system", "content": SYSTEM_PROMPT},
         {
             "role": "user",
-            "content": f"这是用户的实际反馈：{feedback}\\n请按照要求输出。",
+            "content": f"这是用户的实际反馈：{feedback}\n请按照要求输出。",
         },
     ]
 
@@ -102,7 +102,7 @@ def evaluate() -> None:
 
     correct = 0
     total = len(dataset)
-    print(f"共加载 {total} 条测试数据\\n")
+    print(f"共加载 {total} 条测试数据\n")
 
     for item in dataset:
         feedback = item["feedback"]
@@ -140,7 +140,7 @@ def evaluate() -> None:
         print("-" * 50)
 
     accuracy = correct / total if total > 0 else 0.0
-    print("\\n========== 评估结果 ==========")
+    print("\n========== 评估结果 ==========")
     print(f"测试总数：{total}")
     print(f"预测正确：{correct}")
     print(f"预测错误：{total - correct}")
