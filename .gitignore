@@ -22,4 +22,5 @@ eval/reports/*
 .pytest_cache/
 .ruff_cache/
 
-requesttohost.py
+requesttohost.py"logs/" 
+".vscode/" 
