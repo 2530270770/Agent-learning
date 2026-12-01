@@ -30,6 +30,7 @@ client = OpenAI(
 )
 
 RETRYABLE_STATUS_CODES = {500, 502, 503, 504}
+DEFAULT_MAX_TOKENS = 1024
 
 
 def is_retryable(exc: Exception) -> bool:
@@ -46,7 +47,7 @@ def _create_completion(
     messages: list[dict[str, Any]],
     *,
     temperature: float = 0.2,
-    max_tokens: int = 100,
+    max_tokens: int = DEFAULT_MAX_TOKENS,
     tools: list | None = None,
     stream: bool = False,
     include_usage: bool = False,
@@ -57,6 +58,12 @@ def _create_completion(
         "messages": messages,
         "temperature": temperature,
         "max_tokens": max_tokens,
+        # DeepSeek 扩展参数，通过 OpenAI SDK 的 extra_body 透传。
+        "extra_body": {
+            "thinking": {
+                "type": "enabled" if settings.llm_thinking_enabled else "disabled"
+            }
+        },
     }
     if tools is not None:
         kwargs["tools"] = tools
@@ -72,12 +79,15 @@ def _create_completion(
 def _log_success(resp: Any, *, attempt: int, elapsed_ms: int) -> None:
     """记录一次成功请求的耗时和 Token 用量。"""
     usage = getattr(resp, "usage", None)
+    choices = getattr(resp, "choices", None) or []
+    finish_reason = getattr(choices[0], "finish_reason", None) if choices else None
     logger.info(
-        "llm_call ok model=%s attempt=%s elapsed_ms=%s "
+        "llm_call ok model=%s attempt=%s elapsed_ms=%s finish_reason=%s "
         "prompt_tokens=%s completion_tokens=%s",
         settings.llm_model,
         attempt,
         elapsed_ms,
+        finish_reason,
         usage.prompt_tokens if usage else None,
         usage.completion_tokens if usage else None,
     )
@@ -91,7 +101,7 @@ def _validate_max_attempts(max_attempts: int) -> None:
 def chat(
     messages: list[dict[str, Any]],
     temperature: float = 0.2,
-    max_tokens: int = 100,
+    max_tokens: int = DEFAULT_MAX_TOKENS,
     full_content: bool = False,
 ) -> str | Any:
     """发起一次普通请求；full_content=True 时返回完整 SDK 响应对象。"""
@@ -108,7 +118,7 @@ def chat(
 def chat_with_retry(
     messages: list[dict[str, Any]],
     max_attempts: int = 3,
-    max_tokens: int = 100,
+    max_tokens: int = DEFAULT_MAX_TOKENS,
     full_content: bool = False,
     temperature: float = 0.2,
     tools: list | None = None,
@@ -154,7 +164,7 @@ def chat_with_metrics(
     max_attempts: int = 3,
     full_info: bool = False,
     tools: list | None = None,
-    max_tokens: int = 100,
+    max_tokens: int = DEFAULT_MAX_TOKENS,
 ) -> Any:
     """带重试和调用指标的普通请求。"""
     _validate_max_attempts(max_attempts)
@@ -206,7 +216,7 @@ def chat_with_metrics(
 def stream_chat(
     messages: list[dict[str, Any]],
     temperature: float = 0.2,
-    max_tokens: int = 1000,
+    max_tokens: int = DEFAULT_MAX_TOKENS,
 ) -> Iterator[str]:
     """流式输出文本片段。
 
@@ -222,7 +232,7 @@ def stream_chat(
 def stream_chat_with_metrics(
     messages: list[dict[str, Any]],
     temperature: float = 0.2,
-    max_tokens: int = 1000,
+    max_tokens: int = DEFAULT_MAX_TOKENS,
     include_usage: bool = False,
 ) -> Iterator[str]:
     """流式输出文本，并在结束时记录耗时及可选 Token 用量。"""

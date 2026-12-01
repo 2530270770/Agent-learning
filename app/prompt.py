@@ -1,10 +1,11 @@
-
 import json
 from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, Field, ValidationError
 
 from app.llm import chat_with_metrics
-from typing import Literal
-from pydantic import BaseModel, Field
+
 
 SYSTEM_PROMPT = """
 你是一个客户反馈分类器。你的任务是把反馈分到唯一一个类别。
@@ -28,37 +29,52 @@ SYSTEM_PROMPT = """
 - confidence: 0 到 1
 - reason: 不超过 30 字，指出关键依据
 """
+
+
+class IncompleteResponseError(RuntimeError):
+    """模型因达到 Token 上限而未能生成完整响应。"""
+
+
 class ClassificationResult(BaseModel):
     category: Literal[
         "产品问题",
         "订单问题",
         "售后问题",
-        "其他问题"
+        "其他问题",
     ]
-
     confidence: float = Field(ge=0, le=1)
-
     reason: str = Field(max_length=30)
 
 
 def classify_feedback(feedback: str) -> str:
+    """调用模型分类；如果输出被 Token 上限截断，明确抛出异常。"""
     messages = [
-        {
-            "role": "system",
-            "content": SYSTEM_PROMPT
-        },
+        {"role": "system", "content": SYSTEM_PROMPT},
         {
             "role": "user",
-            "content": f"这是用户的实际反馈：{feedback}\n请按照要求输出。"
-        }
+            "content": f"这是用户的实际反馈：{feedback}\n请按照要求输出。",
+        },
     ]
 
-    return chat_with_metrics(messages=messages)
+    # 获取完整响应对象，才能检查 finish_reason，而不只是拿到 content。
+    response = chat_with_metrics(messages=messages, full_info=True)
+    if not response.choices:
+        raise RuntimeError("模型返回了空 choices，无法读取分类结果")
+
+    choice = response.choices[0]
+    content = choice.message.content or ""
+
+    if choice.finish_reason == "length":
+        raise IncompleteResponseError(
+            "模型输出因达到 max_tokens 上限而被截断；"
+            "请提高 max_tokens 后重试。"
+        )
+
+    return content
 
 
 def load_dataset(file_path: Path) -> list:
     """读取 JSONL 测试数据集。"""
-
     dataset = []
 
     with file_path.open("r", encoding="utf-8") as f:
@@ -68,60 +84,49 @@ def load_dataset(file_path: Path) -> list:
 
             try:
                 item = json.loads(line)
-            except json.JSONDecodeError as e:
+            except json.JSONDecodeError as exc:
                 raise ValueError(
-                    f"第 {line_number} 行 JSON 格式错误：{e}"
-                ) from e
+                    f"第 {line_number} 行 JSON 格式错误：{exc}"
+                ) from exc
 
             dataset.append(item)
 
     return dataset
 
 
-def evaluate():
-    """批量评估客户反馈分类器。"""
-
-    # 定位项目根目录
+def evaluate() -> None:
+    """批量评估客户反馈分类器；单条结构化输出失败不会中断整批评估。"""
     project_root = Path(__file__).resolve().parent.parent
-
-    # 测试数据集路径
-    dataset_path = (
-        project_root / "eval" / "datasets" / "feedback_20.jsonl"
-    )
-
-    # 读取测试数据
+    dataset_path = project_root / "eval" / "datasets" / "feedback_20.jsonl"
     dataset = load_dataset(dataset_path)
 
     correct = 0
     total = len(dataset)
-
     print(f"共加载 {total} 条测试数据\n")
 
     for item in dataset:
         feedback = item["feedback"]
         expected = item["expected_category"]
-
-        # 调用大模型进行分类
-        response = classify_feedback(feedback)
-
-        result = ClassificationResult.model_validate_json(response)
+        response = ""
 
         try:
-            # 将模型返回的 JSON 字符串转换为 Python 字典
-            # result = json.loads(response)
-
+            response = classify_feedback(feedback)
+            result = ClassificationResult.model_validate_json(response)
             predicted = result.category
             confidence = result.confidence
             reason = result.reason
-
-        except (json.JSONDecodeError, KeyError, TypeError):
+        except IncompleteResponseError as exc:
             predicted = "解析失败"
-            confidence = 0
-            reason = response
+            confidence = 0.0
+            reason = str(exc)
+        except ValidationError as exc:
+            predicted = "解析失败"
+            confidence = 0.0
+            reason = f"模型输出不符合数据结构：{exc}"
+            if response:
+                reason += f"；原始输出：{response[:200]}"
 
-        # 判断预测是否正确
         is_correct = predicted == expected
-
         if is_correct:
             correct += 1
 
@@ -134,9 +139,7 @@ def evaluate():
         print(f"结果：{'正确' if is_correct else '错误'}")
         print("-" * 50)
 
-    # 计算准确率
-    accuracy = correct / total if total > 0 else 0
-
+    accuracy = correct / total if total > 0 else 0.0
     print("\n========== 评估结果 ==========")
     print(f"测试总数：{total}")
     print(f"预测正确：{correct}")
