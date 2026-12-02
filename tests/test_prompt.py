@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import app.prompt as prompt
+import tempdir.prompt as prompt
 
 
 def make_response(content, finish_reason="stop"):
