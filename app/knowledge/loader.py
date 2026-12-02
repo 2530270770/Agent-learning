@@ -2,7 +2,7 @@
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import fitz
+import pymupdf
 from docx import Document as DocxDocument
 
 
@@ -36,7 +36,7 @@ def load_pdf(path: Path) -> list[KnowledgeDocument]:
     """读取 PDF 文件，每一页单独生成一个文档。"""
     documents = []
 
-    with fitz.open(path) as pdf:
+    with pymupdf.open(path) as pdf:
         for page_number, page in enumerate(pdf, start=1):
             content = page.get_text()
 
