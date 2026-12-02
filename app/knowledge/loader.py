@@ -14,7 +14,7 @@ class KnowledgeDocument:
     metadata: dict = field(default_factory=dict)
 
 
-SUPPORTED_EXTENSIONS = {".txt", ".pdf", ".docx"}
+SUPPORTED_EXTENSIONS = {".txt", ".md", ".markdown", ".pdf", ".docx"}
 
 
 def load_txt(path: Path) -> list[KnowledgeDocument]:
@@ -31,6 +31,19 @@ def load_txt(path: Path) -> list[KnowledgeDocument]:
         )
     ]
 
+def load_markdown(path: Path) -> list[KnowledgeDocument]:
+    """读取 Markdown 文件。"""
+    content = path.read_text(encoding="utf-8-sig")
+
+    if not content.strip():
+        return []
+
+    return [
+        KnowledgeDocument(
+            content=content,
+            metadata={"source": str(path)},
+        )
+    ]
 
 def load_pdf(path: Path) -> list[KnowledgeDocument]:
     """读取 PDF 文件，每一页单独生成一个文档。"""
@@ -89,6 +102,9 @@ def load_file(path: Path) -> list[KnowledgeDocument]:
 
     if suffix == ".docx":
         return load_docx(path)
+
+    if suffix in {".md", ".markdown"}:
+        return load_markdown(path)
 
     raise ValueError(f"不支持的文件格式：{suffix}")
 

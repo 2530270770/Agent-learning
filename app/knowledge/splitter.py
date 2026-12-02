@@ -14,6 +14,47 @@ class KnowledgeChunk:
     metadata: dict = field(default_factory=dict)
 
 
+def _split_markdown_sections(text: str) -> list[tuple[str, str]]:
+    """按照 Markdown 标题划分章节，并保留完整标题路径。"""
+
+    sections = []
+    heading_stack = []
+    current_content = []
+
+    for line in text.splitlines():
+        stripped = line.strip()
+
+        # 识别 Markdown 标题，支持 # 到 ######
+        if stripped.startswith("#"):
+            heading = stripped.lstrip("# ").strip()
+
+            if not heading:
+                current_content.append(line)
+                continue
+
+            # 保存上一章节
+            if current_content:
+                section = " > ".join(heading_stack)
+                sections.append((section, "\n".join(current_content)))
+                current_content = []
+
+            level = len(stripped) - len(stripped.lstrip("#"))
+
+            # 更新标题层级
+            heading_stack = heading_stack[:level - 1]
+            heading_stack.append(heading)
+
+        else:
+            current_content.append(line)
+
+    # 保存最后一个章节
+    if current_content:
+        section = " > ".join(heading_stack)
+        sections.append((section, "\n".join(current_content)))
+
+    return sections
+
+
 def split_documents(
     documents: list[KnowledgeDocument],
     chunk_size: int = 500,
@@ -22,12 +63,9 @@ def split_documents(
     """
     将文档切分为多个 Chunk。
 
-    chunk_size:
-        每个 Chunk 的目标最大字符数。
-
-    chunk_overlap:
-        相邻 Chunk 之间重叠的字符数。
+    支持 TXT、Markdown、PDF、DOCX。
     """
+
     if chunk_size <= 0:
         raise ValueError("chunk_size 必须大于 0")
 
@@ -44,20 +82,39 @@ def split_documents(
     chunks = []
 
     for document in documents:
-        texts = splitter.split_text(document.content)
+        source = document.metadata.get("source", "")
+        is_markdown = source.lower().endswith((".md", ".markdown"))
 
-        for index, text in enumerate(texts):
-            if not text.strip():
-                continue
+        # Markdown 按章节处理，其他格式整体处理
+        if is_markdown:
+            sections = _split_markdown_sections(document.content)
+        else:
+            sections = [("", document.content)]
 
-            metadata = document.metadata.copy()
-            metadata["chunk_index"] = index
+        for section, content in sections:
+            texts = splitter.split_text(content)
 
-            chunks.append(
-                KnowledgeChunk(
-                    content=text,
-                    metadata=metadata,
+            for text in texts:
+                if not text.strip():
+                    continue
+
+                metadata = document.metadata.copy()
+                metadata["chunk_index"] = len(chunks)
+
+                if section:
+                    metadata["section"] = section
+
+                chunk_content = (
+                    f"【{section}】\n{text}"
+                    if section
+                    else text
                 )
-            )
+
+                chunks.append(
+                    KnowledgeChunk(
+                        content=chunk_content,
+                        metadata=metadata,
+                    )
+                )
 
     return chunks

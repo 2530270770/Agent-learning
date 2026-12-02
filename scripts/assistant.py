@@ -5,7 +5,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
-
+from app.tools import ToolManager
 from app.llm import stream_chat
 from app.tasks import (
     classify,
@@ -14,6 +14,7 @@ from app.tasks import (
     summarize,
 )
 
+tool_manager = ToolManager()
 
 CHAT_SYSTEM_PROMPT = """
 你是一个智能文本处理助手。
