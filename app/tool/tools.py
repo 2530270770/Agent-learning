@@ -1,4 +1,4 @@
-
+import copy
 import json
 from typing import Callable, Any
 import inspect
@@ -58,22 +58,18 @@ class ToolManager:
         }
 
 
-    def register(
+    def _register(
         self,
         name: str,
         description: str,
         parameters: dict,
         function: Callable,
     ):
-        """手动注册一个工具。"""
-
         if name in self.registry:
             raise ValueError(f"工具 {name} 已经注册")
 
-        # 保存实际执行函数
         self.registry[name] = function
 
-        # 保存工具描述
         self.tools.append({
             "type": "function",
             "function": {
@@ -84,47 +80,49 @@ class ToolManager:
         })
 
     def tool(self, function: Callable):
-        """通过装饰器注册工具。"""
 
         name = function.__name__
         description = inspect.getdoc(function) or ""
 
-        if name in self.registry:
-            raise ValueError(f"工具 {name} 已经注册")
-
         parameters = self._build_parameters(function)
 
-        # 保存实际执行函数
-        self.registry[name] = function
-
-        # 保存提供给 LLM 的工具描述
-        self.tools.append({
-            "type": "function",
-            "function": {
-                "name": name,
-                "description": description,
-                "parameters": parameters,
-            },
-        })
+        self._register(
+            name,
+            description,
+            parameters,
+            function,
+        )
 
         return function
 
     def get_tools(self) -> list[dict]:
         """获取所有工具描述，传给 LLM。"""
-        return self.tools
+        return copy.deepcopy(self.tools)
 
     def execute(self, tool_call) -> str:
-        """执行 LLM 返回的工具调用。"""
-
         function_name = tool_call.function.name
-        arguments = json.loads(tool_call.function.arguments)
 
         function = self.registry.get(function_name)
 
         if function is None:
             raise ValueError(f"未知工具：{function_name}")
 
-        result = function(**arguments)
+        try:
+            arguments = json.loads(tool_call.function.arguments)
+        except json.JSONDecodeError as e:
+            raise ValueError(f"工具参数不是合法 JSON：{e}") from e
+
+        if not isinstance(arguments, dict):
+            raise ValueError("工具参数必须是 JSON 对象")
+
+        signature = inspect.signature(function)
+
+        try:
+            bound = signature.bind(**arguments)
+        except TypeError as e:
+            raise ValueError(f"工具参数不符合要求：{e}") from e
+
+        result = function(**bound.arguments)
 
         return str(result)
 

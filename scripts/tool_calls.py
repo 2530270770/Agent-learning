@@ -7,6 +7,7 @@ from app.tasks import summarize
 from app.tool.tools_list import tool_manager
 from app.tool.tool_usage import use_tool
 
+MAX_TOOL_ITERATIONS = 5
 CHAT_SYSTEM_PROMPT = """
 你是一个智能助手,可以适当调用工具来回答用户的问题。
 请准确、清晰地回答用户的问题。
@@ -75,47 +76,45 @@ def run_chat() -> None:
         if not user_input:
             continue
 
-        # 3. 将用户消息加入上下文
+        # 获取用户输入后
+        history_length = len(messages)
+
         messages.append({
             "role": "user",
             "content": user_input,
         })
 
-        # 4. 开始当前轮次的 LLM / Tool 循环
         try:
             while True:
-
-                response = chat(
-                    messages=messages,
-                    tools=tool_manager.get_tools(),
-                    full_info=True,
-                )
-
-                message = response.choices[0].message
-
-                if not message.tool_calls:
-                    print(f"助手：{message.content}\n")
-                    messages.append(
-                        {"role": "assistant","content": message.content}
+                for iteration in range(MAX_TOOL_ITERATIONS):
+                    response = chat(
+                        messages=messages,
+                        tools=tool_manager.get_tools(),
+                        full_info=True,
                     )
-                    break
 
+                    message = response.choices[0].message
 
-                # 保存 assistant 消息，包括可能存在的 tool_calls
-                messages.append(
-                    message.model_dump(exclude_none=True)
-                )
+                    if not message.tool_calls:
+                        print(f"助手：{message.content}\n")
 
-                # 6. 执行工具调用
-                messages.extend(use_tool(message,tool_manager))
+                        messages.append({
+                            "role": "assistant",
+                            "content": message.content,
+                        })
 
-                # 继续 while 循环：
-                # 将工具执行结果交给 LLM，让它生成最终回答
+                        break
 
+                    messages.append(
+                        message.model_dump(exclude_none=True)
+                    )
+
+                    messages.extend(use_tool(message, tool_manager))
+
+                else:
+                    print("工具调用次数超过限制，请重新提问。")
         except Exception as e:
-            # 删除本轮未完成的用户消息及后续消息
-            # 防止不完整的 tool_calls 留在历史中
-            messages.pop()
+            del messages[history_length:]
             print(f"\n请求失败：{e}")
             continue
 
