@@ -1,7 +1,5 @@
 from app.llm import stream_chat
 from app.llm import chat_with_metrics as chat
-from app.tool.tools import ToolManager
-from app.knowledge.retriever import Retriever
 import json
 from app.tasks import summarize
 from app.tool.tools_list import tool_manager
@@ -46,7 +44,6 @@ def comprise(messages: list) -> list:
             return messages
     else: 
         return messages
-
 
 def stream_chat_with_tool_call(
     messages: list[dict],
@@ -114,6 +111,39 @@ def stream_chat_with_tool_call(
 
     return "".join(content_parts), complete_tool_calls
     
+def stream_use_tool(content, tool_calls) -> list:
+    assistant_message = {
+        "role": "assistant",
+        "content": content or None,
+        "tool_calls": tool_calls,
+    }
+    messages = []
+    messages.append(assistant_message)
+    
+    # 4. 把字典转换为 use_tool 当前需要的对象结构
+    tool_call_objects = [
+        SimpleNamespace(
+            id=call["id"],
+            function=SimpleNamespace(
+                name=call["function"]["name"],
+                arguments=call["function"]["arguments"],
+            ),
+        )
+        for call in tool_calls
+    ]
+    
+    message_object = SimpleNamespace(
+        tool_calls=tool_call_objects,
+    )
+    
+    # 5. 执行工具，并保存工具结果
+    messages.extend(
+        use_tool(
+            message_object,
+            tool_manager,
+        )
+    )
+    return messages
 
 def run_stream_chat() -> None:
     """运行支持上下文和 Function Calling 的对话。"""
@@ -179,38 +209,7 @@ def run_stream_chat() -> None:
                 if iteration == MAX_TOOL_ITERATIONS:
                     raise RuntimeError("工具调用轮数超过限制")
 
-                # 3. 保存 assistant 发起工具调用的消息
-                assistant_message = {
-                    "role": "assistant",
-                    "content": content or None,
-                    "tool_calls": tool_calls,
-                }
-
-                messages.append(assistant_message)
-
-                # 4. 把字典转换为 use_tool 当前需要的对象结构
-                tool_call_objects = [
-                    SimpleNamespace(
-                        id=call["id"],
-                        function=SimpleNamespace(
-                            name=call["function"]["name"],
-                            arguments=call["function"]["arguments"],
-                        ),
-                    )
-                    for call in tool_calls
-                ]
-
-                message_object = SimpleNamespace(
-                    tool_calls=tool_call_objects,
-                )
-
-                # 5. 执行工具，并保存工具结果
-                tool_messages = use_tool(
-                    message_object,
-                    tool_manager,
-                )
-
-                messages.extend(tool_messages)
+                messages.extend(stream_use_tool(content, tool_calls))
 
             else:
                 raise RuntimeError("模型未能生成最终回答")
@@ -226,8 +225,6 @@ def run_stream_chat() -> None:
         for item in messages:
             print(item)
         print("#"*24) 
-
-
 
 def run_chat() -> None:
     """运行支持上下文和 Function Calling 的对话。"""
@@ -314,12 +311,11 @@ def run_chat() -> None:
 
 
 if __name__ == "__main__":
-    # print(run_tool_calling("你好"))
-    # print(
-    #     json.dumps(
-    #         tool_manager.get_tools(),
-    #         ensure_ascii=False,
-    #         indent=2,
-    #     )
-    # )
+    print(
+        json.dumps(
+            tool_manager.get_tools(),
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
     run_stream_chat()
