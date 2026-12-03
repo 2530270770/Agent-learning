@@ -43,6 +43,7 @@ def comprise(messages: list) -> list:
             return messages
         except Exception as e:
             print(f"历史摘要失败：{e}")
+            return messages
     else: 
         return messages
 
