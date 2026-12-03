@@ -9,9 +9,9 @@ class Retriever:
         embedding_model: EmbeddingModel | None = None,
         vector_store: VectorStore | None = None,
     ):
-        self.embedding_model = embedding_model or EmbeddingModel()
+        self.embedding_model = embedding_model if embedding_model is not None else EmbeddingModel()
 
-        self.vector_store = vector_store or VectorStore(
+        self.vector_store = vector_store if vector_store is not None else VectorStore(
             index_path="data/index/knowledge.faiss",
             meta_path="data/index/knowledge.jsonl",
         )

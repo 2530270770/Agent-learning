@@ -5,7 +5,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from app.tools import ToolManager
+from app.tool.tools import ToolManager
 from app.llm import stream_chat
 from app.tasks import (
     classify,

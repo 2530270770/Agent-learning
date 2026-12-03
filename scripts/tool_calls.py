@@ -1,9 +1,11 @@
 from app.llm import stream_chat
 from app.llm import chat_with_metrics as chat
-from app.tools import ToolManager
+from app.tool.tools import ToolManager
 from app.knowledge.retriever import Retriever
 import json
 from app.tasks import summarize
+from app.tool.tools_list import tool_manager
+from app.tool.tool_usage import use_tool
 
 CHAT_SYSTEM_PROMPT = """
 你是一个智能助手,可以适当调用工具来回答用户的问题。
@@ -11,121 +13,6 @@ CHAT_SYSTEM_PROMPT = """
 如果不确定答案，请明确说明，不允许编造信息。
 """
 
-
-# 创建工具管理器
-tool_manager = ToolManager()
-retriever = Retriever()
-
-# 定义实际工具函数
-@tool_manager.tool
-def get_weather(city: str) -> str:
-    """查询指定城市天气"""
-    weather_data = {
-        "深圳": "晴天，气温55℃，湿度60%",
-        "北京": "多云，气温12℃，湿度35%",
-        "上海": "小雨，气温18℃，湿度75%",
-    }
-
-    return weather_data.get(city, "暂无天气数据")
-
-@tool_manager.tool
-def retrieve_information(query: str) -> str:
-    """在知识库中搜索相关知识"""
-    results = retriever.retrieve(
-        query=query,
-        top_k=3,
-        min_score=0.0,
-    )
-
-    return str(results)
-
-
-# 注册工具
-# tool_manager.register(
-#     name="get_weather",
-#     description="查询指定城市天气",
-#     parameters={
-#         "type": "object",
-#         "properties": {
-#             "city": {
-#                 "type": "string",
-#                 "description": "城市名称",
-#             }
-#         },
-#         "required": ["city"],
-#         "additionalProperties": False,
-#     },
-#     function=get_weather,
-# )
-
-# tool_manager.register(
-#     name="retrieve_information",
-#     description="在知识库中搜索相关知识",
-#     parameters={
-#         "type": "object",
-#         "properties": {
-#             "query": {
-#                 "type": "string",
-#                 "description": "用户的问题"
-#             }
-#         },
-#         "required": ["query"],
-#         "additionalProperties": False,
-#     },
-#     function=retrieve_information,
-# )
-
-def tool_result(messages: list, tool_calls: list) -> str:
-    for tool_call in tool_calls:
-        try:
-            result = tool_manager.execute(tool_call)
-        except Exception as e:
-            result = f"工具执行失败：{e}"
-
-        messages.append({
-            "role": "tool",
-            "tool_call_id": tool_call.id,
-            "content": result,
-        })
-    return messages
-
-
-
-def run_tool_calling(user_input: str) -> str:
-
-    messages = [
-        {"role": "user", "content": user_input}
-    ]
-
-    while True:
-
-        response = chat(
-            messages=messages,
-            tools=tool_manager.get_tools(),
-            full_info=True
-        )
-
-        message = response.choices[0].message
-
-        messages.append(message)
-
-        # 没有工具调用，直接返回最终回答
-        if not message.tool_calls:
-            return message.content
-
-        # 执行工具调用
-        for tool_call in message.tool_calls:
-
-            try:
-                result = tool_manager.execute(tool_call)
-            except Exception as e:
-                result = f"工具执行失败：{e}"
-
-            messages.append({
-                "role": "tool",
-                "tool_call_id": tool_call.id,
-                "content": result,
-            })
 
 def run_chat() -> None:
     """运行支持上下文和 Function Calling 的对话。"""
@@ -136,6 +23,8 @@ def run_chat() -> None:
             "content": CHAT_SYSTEM_PROMPT,
         }
     ]
+
+
 
     print("智能文本处理助手已启动。")
     print("输入 exit 或 quit 退出对话。\n")
@@ -218,24 +107,7 @@ def run_chat() -> None:
                 )
 
                 # 6. 执行工具调用
-                for tool_call in message.tool_calls:
-
-                    tool_name = tool_call.function.name
-
-                    print(f"\n[调用工具：{tool_name}]")
-
-                    try:
-                        result = tool_manager.execute(tool_call)
-
-                    except Exception as e:
-                        result = f"工具执行失败：{e}"
-
-                    # 7. 将工具执行结果追加到上下文
-                    messages.append({
-                        "role": "tool",
-                        "tool_call_id": tool_call.id,
-                        "content": str(result),
-                    })
+                messages.extend(use_tool(message,tool_manager))
 
                 # 继续 while 循环：
                 # 将工具执行结果交给 LLM，让它生成最终回答
