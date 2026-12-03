@@ -281,6 +281,46 @@ def stream_chat_with_metrics(
         )
         raise
 
+def stream_chat_with_tools(
+    messages: list[dict[str, Any]],
+    tools: list[dict],
+    temperature: float = 0.2,
+    max_tokens: int = DEFAULT_MAX_TOKENS,
+) -> Iterator[Any]:
+    """流式请求模型，同时保留文本和工具调用 delta。"""
+
+    start = time.perf_counter()
+
+    try:
+        stream = _create_completion(
+            messages,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            tools=tools,
+            stream=True,
+            include_usage=True,
+        )
+
+        for chunk in stream:
+            yield chunk
+
+        elapsed_ms = int((time.perf_counter() - start) * 1000)
+
+        logger.info(
+            "llm_stream_with_tools ok model=%s elapsed_ms=%s",
+            settings.llm_model,
+            elapsed_ms,
+        )
+
+    except Exception as exc:
+        elapsed_ms = int((time.perf_counter() - start) * 1000)
+
+        logger.warning(
+            "llm_stream_with_tools failed type=%s elapsed_ms=%s",
+            type(exc).__name__,
+            elapsed_ms,
+        )
+        raise
 
 if __name__ == "__main__":
     demo_messages = [
