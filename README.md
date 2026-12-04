@@ -411,6 +411,11 @@ uv run ruff check app tests scripts
 
 项目提供离线检索评估流程，用于在调整 Embedding、Chunk 切分、Top-K 或相似度阈值前后，使用同一份人工标注数据比较检索质量。评估过程只调用本地 Embedding 模型和 FAISS，不调用 LLM API。
 
+指标	                解决的问题	                                直观理解
+Recall@K	        相关资料有没有被找出来？	        Top-K 里有没有正确资料
+Precision@K	找出来的资料有多少是相关的？	Top-K 里有多少结果有用
+MRR	        第一个正确结果排得靠不靠前？	正确资料出现得越早越好
+
 ### 10.1 评估数据集
 
 数据集位于 `eval/datasets/rag_qa.jsonl`，每行是一条 JSON：

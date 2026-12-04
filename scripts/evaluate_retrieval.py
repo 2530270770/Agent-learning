@@ -8,7 +8,7 @@ uv run python -m scripts.evaluate_retrieval --dataset eval/datasets/rag_qa.jsonl
 import argparse
 import json
 from pathlib import Path
-
+from eval.retrieval.error_analysis import analyze_dataset
 from app.knowledge.retriever import Retriever
 from eval.retrieval.metrics import aggregate_metrics, retrieval_metrics
 
@@ -80,12 +80,14 @@ def main() -> None:
     retriever = Retriever()
 
     all_rows = {k: [] for k in args.top_k}
+    all_retrieval_results = []
     for index, sample in enumerate(dataset, start=1):
         results = retriever.retrieve(
             query=sample["query"],
             top_k=max_k,
             min_score=args.min_score,
         )
+        all_retrieval_results.append(results)
         print(f"\n[{index}/{len(dataset)}] {sample.get('id', '未命名')}：{sample['query']}")
         for rank, result in enumerate(results, start=1):
             print(
@@ -108,6 +110,26 @@ def main() -> None:
             f"{k:<8}{metrics['precision']:>16.4f}"
             f"{metrics['recall']:>14.4f}{metrics['mrr']:>12.4f}"
         )
+    # 错误分析
+    analyses = analyze_dataset(
+        dataset,
+        all_retrieval_results,
+        args.top_k,
+    )
+
+    print("\n========== Retrieval Error Analysis ==========")
+
+    for item in analyses:
+        if item["category"] == "top1_hit":
+            continue
+
+        print(f"\nID: {item['id']}")
+        print(f"Query: {item['query']}")
+        print(f"Category: {item['category']}")
+        print(f"First hit rank: {item['first_hit_rank']}")
+
+        for name, hit in item["hits"].items():
+            print(f"{name}: {hit}")
 
 
 if __name__ == "__main__":

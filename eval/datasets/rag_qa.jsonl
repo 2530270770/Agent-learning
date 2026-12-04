@@ -1,1 +1,20 @@
-{"id":"example-001","query":"奖学金的申请条件是什么？","relevant_items":[{"source":"TODO: 替换为 data/raw/knowledge 下真实文件的相对路径"}]}
+{"id":"example-001","query":"奖学金的申请条件是什么？","relevant_items":[{"source":"data/raw/knowledge/faq.txt"}]}
+{"id":"example-002","query":"主定理的适用条件是什么？","relevant_items":[{"source":"data/raw/knowledge/课程-实用算法设计/Ch1_3_PrimaryTheorem_2026.pdf"}]}
+{"id":"example-003","query":"科软圣经一共写到第几战？","relevant_items":[{"source":"data/raw/knowledge/科软.txt"}]}
+{"id":"faq-student-card-001","query":"学生证丢了去补办，大概要等多久才能拿到？","relevant_items":[{"source":"data/raw/knowledge/faq.txt"}]}
+{"id":"faq-library-001","query":"普通本科生一次最多能同时借走多少本书？","relevant_items":[{"source":"data/raw/knowledge/faq.txt"}]}
+{"id":"faq-campus-net-001","query":"校园网连不上时，第一步应该先查什么？","relevant_items":[{"source":"data/raw/knowledge/faq.txt"}]}
+{"id":"faq-library-hours-001","query":"学校图书馆几点开门？","relevant_items":[{"source":"data/raw/knowledge/faq.txt"}]}
+{"id":"sample-ai-logistics-001","query":"人工智能在物流行业具体能帮上什么忙？","relevant_items":[{"source":"data/raw/knowledge/sample.txt"}]}
+{"id":"sample-ai-limit-001","query":"现在的人工智能还存在哪些不足？","relevant_items":[{"source":"data/raw/knowledge/sample.txt"}]}
+{"id":"keruan-0001","query":"科软圣经说，科软的录取通知书会像什么一样把过去掩埋掉？","relevant_items":[{"source":"data/raw/knowledge/科软.txt"}]}
+{"id":"keruan-0002","query":"按科软圣经的说法，拿到科软学籍之后本科和专业会变成什么样？","relevant_items":[{"source":"data/raw/knowledge/科软.txt"}]}
+{"id":"kb-md-asl-001","query":"顺序、二分、分块、散列这四种查找结构的平均查找长度各是多少？","relevant_items":[{"source":"data/raw/knowledge/课程-实用算法设计/实用算法设计知识点清单.md"}]}
+{"id":"kb-md-pitfall-001","query":"考前必背里提到，主定理第二种情况最容易在答卷上忘掉哪一步？","relevant_items":[{"source":"data/raw/knowledge/课程-实用算法设计/实用算法设计知识点清单.md"}]}
+{"id":"hw-rans-huffman-001","query":"第一次作业里，同一个字符序列用 Huffman 和 rANS 编码分别需要多少 bit？","relevant_items":[{"source":"data/raw/knowledge/SA26225048_第1次作业_完成版.docx"}]}
+{"id":"pdf-ch1-bitcount-001","query":"统计一个字节里二进制 1 的个数，用预定义查找表的做法复杂度是多少？","relevant_items":[{"source":"data/raw/knowledge/课程-实用算法设计/Ch1_1_introduction_2026.pdf","page":17}]}
+{"id":"pdf-ch2-rans-quantize-001","query":"rANS 编码开始前，符号的概率分布要怎样处理才能用于状态转移？","relevant_items":[{"source":"data/raw/knowledge/课程-实用算法设计/Ch2_Entropy_Coding_And_MatrixM.pdf","page":22}]}
+{"id":"pdf-ch3-linkedlist-001","query":"用单链表实现的动态结构相比数组，主要好处和不足分别是什么？","relevant_items":[{"source":"data/raw/knowledge/课程-实用算法设计/Ch3 LinearList_2026.pdf","page":10}]}
+{"id":"pdf-ch4-circular-queue-001","query":"循环队列里队头下标和队尾下标分别指向什么位置？","relevant_items":[{"source":"data/raw/knowledge/课程-实用算法设计/Ch4 StackQueueHash.pdf","page":71}]}
+{"id":"pdf-ch5-avl-lr-001","query":"AVL 树在左子树的右子树上插入结点导致失衡时，应该做哪种旋转？","relevant_items":[{"source":"data/raw/knowledge/课程-实用算法设计/Ch5 Search_5_AVL_RB.pdf","page":12}]}
+{"id":"pdf-ch5-btree-split-001","query":"往 B 树里插入关键字时，满足什么条件就要对这个结点做分裂？","relevant_items":[{"source":"data/raw/knowledge/课程-实用算法设计/Ch5 Search_B_PlusTree.pdf","page":16}]}
