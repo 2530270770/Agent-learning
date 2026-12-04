@@ -6,14 +6,18 @@ from app.tool.tools_list import tool_manager
 from app.tool.tool_usage import use_tool
 from types import SimpleNamespace
 from app.llm import stream_chat_with_tools
-
+from app.knowledge.prompts import RAG_SYSTEM_PROMPT
 
 MAX_TOOL_ITERATIONS = 5
 CHAT_SYSTEM_PROMPT = """
-你是一个智能助手,可以适当调用工具来回答用户的问题。
+你是一个多功能智能助手，可以根据用户需求选择合适的工具。
+
 请准确、清晰地回答用户的问题。
 如果不确定答案，请明确说明，不允许编造信息。
-"""
+
+你可以调用知识库检索工具 retrieve_information。
+当用户询问本地知识库中的信息时，可以使用该工具获取资料。
+""" + RAG_SYSTEM_PROMPT
 
 def comprise(messages: list) -> list:
     if len(messages) > 10:
@@ -311,11 +315,11 @@ def run_chat() -> None:
 
 
 if __name__ == "__main__":
-    print(
-        json.dumps(
-            tool_manager.get_tools(),
-            ensure_ascii=False,
-            indent=2,
-        )
-    )
+    # print(
+    #     json.dumps(
+    #         tool_manager.get_tools(),
+    #         ensure_ascii=False,
+    #         indent=2,
+    #     )
+    # )
     run_stream_chat()

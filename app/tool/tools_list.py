@@ -1,5 +1,6 @@
 from app.tool.tools import ToolManager
 from app.knowledge.retriever import Retriever
+from app.knowledge.context import format_retrieved_context
 
 tool_manager = ToolManager()
 retriever = None
@@ -30,7 +31,7 @@ def retrieve_information(query: str) -> str:
     在本地知识库中检索与用户问题相关的资料。
 
     Args:
-        query: 需要检索的具体问题，建议使用完整的自然语言问题。
+        query: 需要检索的具体问题。
     """
 
     results = get_retriever().retrieve(
@@ -39,20 +40,7 @@ def retrieve_information(query: str) -> str:
         min_score=0.0,
     )
 
-    if not results:
-        return "知识库中没有找到相关信息。"
-
-    formatted_results = []
-
-    for index, item in enumerate(results, start=1):
-        formatted_results.append(
-            f"资料 {index}：\n"
-            f"内容：{item['content']}\n"
-            f"来源：{item.get('source', '未知')}\n"
-            f"相似度：{item['score']:.4f}"
-        )
-
-    return "\n\n".join(formatted_results)
+    return format_retrieved_context(results)
 
 tools_list = tool_manager.get_tools()
 
