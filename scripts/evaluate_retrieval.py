@@ -86,7 +86,7 @@ def main() -> None:
             top_k=max_k,
             min_score=args.min_score,
         )
-        print(f"\\n[{index}/{len(dataset)}] {sample.get('id', '未命名')}：{sample['query']}")
+        print(f"\n[{index}/{len(dataset)}] {sample.get('id', '未命名')}：{sample['query']}")
         for rank, result in enumerate(results, start=1):
             print(
                 f"  {rank}. score={result.get('score', 0.0):.4f} "
@@ -100,7 +100,7 @@ def main() -> None:
                 retrieval_metrics(results, sample["relevant_items"], k)
             )
 
-    print("\\n========== RAG Retrieval Evaluation ==========")
+    print("\n========== RAG Retrieval Evaluation ==========")
     print(f"{'K':<8}{'Precision@K':>16}{'Recall@K':>14}{'MRR':>12}")
     for k in args.top_k:
         metrics = aggregate_metrics(all_rows[k])
