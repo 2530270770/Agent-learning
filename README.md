@@ -406,3 +406,73 @@ uv run ruff check app tests scripts
 **项目地址：** https://github.com/2530270770/Agent-learning
 
 **当前开发分支：** `feature/llm-client-refactor`
+
+## 10. RAG 检索评估（RAG Evaluation）
+
+项目提供离线检索评估流程，用于在调整 Embedding、Chunk 切分、Top-K 或相似度阈值前后，使用同一份人工标注数据比较检索质量。评估过程只调用本地 Embedding 模型和 FAISS，不调用 LLM API。
+
+### 10.1 评估数据集
+
+数据集位于 `eval/datasets/rag_qa.jsonl`，每行是一条 JSON：
+
+```json
+{
+  "id": "scholarship-001",
+  "query": "奖学金的申请条件是什么？",
+  "relevant_items": [
+    {"source": "data/raw/knowledge/奖学金管理办法.pdf", "page": 2}
+  ]
+}
+```
+
+字段说明：
+
+- `id`：样本标识，便于定位评估结果。
+- `query`：模拟用户提出的问题。
+- `relevant_items`：人工标注的相关资料。每项必须包含 `source`，可选 `page`（PDF 页码）和 `section`（Markdown 章节路径）。
+- `source` 必须与知识库 metadata 中的路径一致。建议使用相对于项目根目录的路径，并统一使用正斜杠。
+
+仓库中的 JSONL 当前是标注模板。**运行评估前，先把其中的 TODO 路径替换成真实知识库文件路径，并根据问题补充相关页码或章节。** 不要把模型检索出来的 Top-K 结果直接当作相关答案标注，否则会造成评估数据泄漏。
+
+### 10.2 指标定义
+
+- **Precision@K**：Top-K 检索结果中，命中的去重来源/页码/章节单元占比。相同来源、页码和章节下的多个 Chunk 只计为一个单元。
+- **Recall@K**：Top-K 检索结果覆盖的人工标注相关资料数，占全部相关资料数的比例。
+- **MRR（Mean Reciprocal Rank）**：对每条 Query，找到第一个相关结果的排名 (rank)，计算 (1/rank)，再对所有 Query 求平均。第一个结果就相关时为 1；第二个结果才相关时为 0.5；没有命中时为 0。
+
+评估脚本对每条 Query 计算指标，再对 Query 做宏平均（每条 Query 权重相同）。当前标注支持来源级、PDF 页级和 Markdown 章节级；来源级标注更粗，建议尽量补充 page/section。
+
+### 10.3 运行评估
+
+先构建知识库（如果尚未构建或原始文档已变化）：
+
+```bash
+uv run python -m scripts.build_knowledge_base
+```
+
+运行默认的 K 值 1、3、5：
+
+```bash
+uv run python -m scripts.evaluate_retrieval --top-k 1 3 5
+```
+
+指定数据集、K 值和最低相似度阈值：
+
+```bash
+uv run python -m scripts.evaluate_retrieval \\
+    --dataset eval/datasets/rag_qa.jsonl \\
+    --top-k 3 5 10 \\
+    --min-score 0.2
+```
+
+输出包括每条 Query 的 Top-K 命中资料，以及汇总的 Precision@K、Recall@K 和 MRR。评估数据集必须先完成人工标注；脚本会拒绝仍包含 TODO 的样本。
+
+### 10.4 测试
+
+只运行指标和数据集加载测试：
+
+```bash
+uv run pytest -v tests/test_retrieval_metrics.py tests/test_evaluate_retrieval.py
+```
+
+这些测试不加载 Embedding 模型、不访问网络，也不需要 FAISS 索引。完整评估则需要提前构建 `data/index/knowledge.faiss` 和 `data/index/knowledge.jsonl`。
