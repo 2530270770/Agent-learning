@@ -16,7 +16,7 @@ def test_load_dataset_reads_jsonl(tmp_path):
             },
             ensure_ascii=False,
         )
-        + "\\n",
+        + "\n",
         encoding="utf-8",
     )
 
@@ -44,7 +44,7 @@ def test_load_dataset_rejects_todo_source(tmp_path):
 
 def test_load_dataset_rejects_invalid_json(tmp_path):
     dataset_path = tmp_path / "rag_qa.jsonl"
-    dataset_path.write_text("{invalid json}\\n", encoding="utf-8")
+    dataset_path.write_text("{invalid json}\n", encoding="utf-8")
 
     with pytest.raises(ValueError, match="不是合法 JSON"):
         load_dataset(dataset_path)
