@@ -10,7 +10,7 @@ from typing import Any
 
 def _source(value: Any) -> str:
     """统一 Windows/Linux 路径分隔符，避免标注路径格式不同导致误判。"""
-    return str(value or "").strip().replace("\\\\", "/").removeprefix("./")
+    return str(value or "").strip().replace("\\", "/").removeprefix("./")
 
 
 def _matches(item: dict, relevant_items: Sequence[dict]) -> list[int]:
