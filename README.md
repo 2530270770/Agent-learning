@@ -459,10 +459,7 @@ uv run python -m scripts.evaluate_retrieval --top-k 1 3 5
 指定数据集、K 值和最低相似度阈值：
 
 ```bash
-uv run python -m scripts.evaluate_retrieval \\
-    --dataset eval/datasets/rag_qa.jsonl \\
-    --top-k 3 5 10 \\
-    --min-score 0.2
+uv run python -m scripts.evaluate_retrieval --dataset eval/datasets/rag_qa.jsonl --top-k 3 5 10 --min-score 0.2
 ```
 
 输出包括每条 Query 的 Top-K 命中资料，以及汇总的 Precision@K、Recall@K 和 MRR。评估数据集必须先完成人工标注；脚本会拒绝仍包含 TODO 的样本。
