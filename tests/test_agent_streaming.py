@@ -8,8 +8,9 @@ from scripts.assistant_langchain import (
 
 
 class FakeAgent:
-    def stream(self, payload, stream_mode):
+    def stream(self, payload, config, stream_mode):
         assert payload["messages"][-1]["content"] == "hello"
+        assert config == {"configurable": {"thread_id": "test-thread"}}
         assert stream_mode == ["messages", "updates"]
         yield "messages", (
             SimpleNamespace(content="Hi"),
@@ -53,6 +54,7 @@ def test_stream_agent_events_yields_model_chunks_and_node_updates():
         stream_agent_events(
             FakeAgent(),
             [{"role": "user", "content": "hello"}],
+            {"configurable": {"thread_id": "test-thread"}},
         )
     )
     assert [event[0] for event in events] == [
