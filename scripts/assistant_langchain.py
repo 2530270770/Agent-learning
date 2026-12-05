@@ -75,7 +75,7 @@ def run_agent() -> None:
         if not question:
             continue
         result = agent.invoke({"messages": history + [{"role": "user", "content": question}]})
-        history = result["messages"][-20:]
+        history = result["messages"]
         print(f"助手：{result['messages'][-1].content}\n")
 
 
