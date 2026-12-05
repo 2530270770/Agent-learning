@@ -6,9 +6,6 @@ import sys
 import uuid
 from pathlib import Path
 
-# Restrict checkpoint deserialization to the safe MessagePack allowlist.
-os.environ.setdefault("LANGGRAPH_STRICT_MSGPACK", "true")
-
 from app.langchain_version.tasks import classify, extract_keywords, extract_news, stream_chat, summarize
 
 CHAT_SYSTEM_PROMPT = """你是一个智能文本处理助手。请准确、清晰地回答用户问题；不确定时明确说明，不要编造。"""
@@ -126,6 +123,9 @@ def _print_agent_update(update) -> None:
 
 
 def run_agent(thread_id: str | None = None) -> None:
+    # Restrict checkpoint deserialization to the safe MessagePack allowlist.
+    os.environ.setdefault("LANGGRAPH_STRICT_MSGPACK", "true")
+
     from langgraph.checkpoint.sqlite import SqliteSaver
 
     from app.langchain_version.tools import create_assistant_agent
