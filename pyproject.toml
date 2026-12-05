@@ -23,6 +23,7 @@ dependencies = [
     "requests>=2.34.2",
     "rich>=15.0.0",
     "sentence-transformers>=6.3.0",
+    "tokenizers>=0.23.3",
 ]
 
 [project.scripts]

@@ -1,6 +1,9 @@
 from app.tool.tools import ToolManager
 from app.knowledge.retriever import Retriever
-from app.knowledge.context import format_retrieved_context
+from app.knowledge.context import (
+    format_retrieved_context,
+    limit_context_by_tokens,
+)
 
 tool_manager = ToolManager()
 retriever = None
@@ -25,6 +28,7 @@ def get_weather(city: str) -> str:
 
     return weather_data.get(city, "暂无天气数据")
 
+
 @tool_manager.tool
 def retrieve_information(query: str) -> str:
     """
@@ -34,13 +38,19 @@ def retrieve_information(query: str) -> str:
         query: 需要检索的具体问题。
     """
 
+    # 第一步：执行向量检索
     results = get_retriever().retrieve(
         query=query,
         top_k=5,
         min_score=0.40,
     )
 
-    return format_retrieved_context(results)
+    # 第二步：按照 Token 预算筛选 Chunk
+    results = limit_context_by_tokens(
+        results=results,
+        max_tokens=4000,
+    )
 
-tools_list = tool_manager.get_tools()
+    # 第三步：格式化最终结果
+    return format_retrieved_context(results)
 
