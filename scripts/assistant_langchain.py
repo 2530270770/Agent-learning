@@ -79,17 +79,39 @@ def _message_text(message) -> str:
     return ""
 
 
-def stream_agent_response(agent, messages):
-    """Yield model text chunks while the agent executes its tool loop."""
-    for message, metadata in agent.stream(
+def stream_agent_events(agent, messages):
+    """Yield both model message chunks and completed LangGraph node updates."""
+    for mode, chunk in agent.stream(
         {"messages": messages},
-        stream_mode="messages",
+        stream_mode=["messages", "updates"],
     ):
-        if metadata.get("langgraph_node") != "model":
-            continue
-        text = _message_text(message)
-        if text:
-            yield text
+        if mode == "messages":
+            message, metadata = chunk
+            yield "message", message, metadata
+        elif mode == "updates":
+            yield "update", chunk, {}
+
+
+def _print_agent_update(update) -> None:
+    """Print tool-call requests and tool results from LangGraph node updates."""
+    for node_name, state_update in update.items():
+        node_messages = state_update.get("messages", []) if isinstance(state_update, dict) else []
+        for message in node_messages:
+            tool_calls = getattr(message, "tool_calls", None) or []
+            for tool_call in tool_calls:
+                name = tool_call.get("name", "unknown")
+                args = tool_call.get("args", {})
+                print(f"\n[Tool Call] {name}")
+                print(f"[Tool Args] {json.dumps(args, ensure_ascii=False)}")
+                print(f"[Tool Use] 正在执行 {name} ...", flush=True)
+
+            if node_name == "tools" and getattr(message, "type", "") == "tool":
+                tool_name = getattr(message, "name", "tool")
+                result = _message_text(message)
+                preview = result if len(result) <= 800 else result[:800] + "...（结果已截断）"
+                print(f"\n[Tool Result] {tool_name}")
+                print(preview or "（工具返回空结果）")
+                print("[Tool Result] 执行完成\n", flush=True)
 
 
 def run_agent() -> None:
@@ -113,9 +135,18 @@ def run_agent() -> None:
         print("助手：", end="", flush=True)
         answer_parts = []
         try:
-            for chunk in stream_agent_response(agent, history):
-                print(chunk, end="", flush=True)
-                answer_parts.append(chunk)
+            for event_type, payload, metadata in stream_agent_events(agent, history):
+                if event_type == "update":
+                    _print_agent_update(payload)
+                    continue
+
+                if metadata.get("langgraph_node") != "model":
+                    continue
+                text = _message_text(payload)
+                if text:
+                    print(text, end="", flush=True)
+                    answer_parts.append(text)
+
             print("\n")
             answer = "".join(answer_parts)
             if answer:
