@@ -1,9 +1,13 @@
 """CLI for the LangChain implementation. Run from the repository root."""
 import argparse
 import json
+import os
 import sys
 import uuid
 from pathlib import Path
+
+# Restrict checkpoint deserialization to the safe MessagePack allowlist.
+os.environ.setdefault("LANGGRAPH_STRICT_MSGPACK", "true")
 
 from app.langchain_version.tasks import classify, extract_keywords, extract_news, stream_chat, summarize
 
