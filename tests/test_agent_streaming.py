@@ -101,3 +101,30 @@ def test_print_agent_update_displays_tool_call_and_result(capsys):
     assert "[Tool Use] 正在执行 retrieve_information" in output
     assert "[Tool Result] retrieve_information" in output
     assert "FAISS is a vector search library." in output
+
+def test_create_agent_receives_checkpointer(monkeypatch):
+    import app.langchain_version.tools as agent_tools
+
+    checkpointer = object()
+    captured = {}
+
+    monkeypatch.setattr(
+        agent_tools,
+        "get_chat_model",
+        lambda streaming=False: "fake-model",
+    )
+
+    def fake_create_agent(**kwargs):
+        captured.update(kwargs)
+        return "fake-agent"
+
+    monkeypatch.setattr(agent_tools, "create_agent", fake_create_agent)
+
+    result = agent_tools.create_assistant_agent(
+        streaming=True,
+        checkpointer=checkpointer,
+    )
+
+    assert result == "fake-agent"
+    assert captured["model"] == "fake-model"
+    assert captured["checkpointer"] is checkpointer
