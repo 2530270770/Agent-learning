@@ -4,6 +4,7 @@ from typing import TypeVar
 from langchain_core.exceptions import OutputParserException
 from langchain_core.output_parsers import PydanticOutputParser, StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.exceptions import OutputParserException
 from pydantic import BaseModel
 
 from app.langchain_version.llm import get_chat_model
@@ -29,6 +30,51 @@ EXTRACT_PROMPT = """你是一个新闻信息抽取助手。请提取人物或事
 class StructuredOutputError(RuntimeError):
     """Structured output remained invalid after one repair attempt."""
 
+
+def _structured_task2(
+    text: str, 
+    schema: type[T], 
+    system_prompt: str, 
+    task_name: str,
+    model=None,
+) -> T:
+    model = model or get_chat_model()
+    
+    # 核心：绑定 schema，并开启 include_raw 以保留原始输出和错误信息
+    structured_model = model.with_structured_output(
+        schema, 
+        include_raw=True,   # 关键：返回 {"raw": ..., "parsed": ..., "parsing_error": ...}
+        # method="json_schema",  # 可选，显式指定；默认 function_calling 兼容性更好
+    )
+
+    prompt = ChatPromptTemplate.from_messages([
+        ("system", system_prompt),  # 不再需要手动注入 {format_instructions}
+        ("human", "待处理文本：\n{text}"),
+    ])
+    
+    chain = prompt | structured_model
+    result = chain.invoke({"text": text})
+
+    if result["parsed"] is not None:
+        return result["parsed"]  # 成功
+
+    # ---- 失败修复分支 ----
+    first_error = result["parsing_error"]
+    raw = result["raw"].content if hasattr(result["raw"], "content") else str(result["raw"])
+    
+    repair_prompt = ChatPromptTemplate.from_messages([
+        ("system", "你负责修复结构化输出。只输出符合要求的结果，不要解释。"),
+        ("human", "原始输出：\n{raw}\n\n校验错误：\n{error}\n\n请修复。"),
+    ])
+    repaired = (repair_prompt | structured_model).invoke({"raw": raw, "error": str(first_error)})
+
+    if repaired["parsed"] is not None:
+        return repaired["parsed"]
+
+    raise StructuredOutputError(
+        f"{task_name}结构化输出失败：首次输出和一次修复均未通过校验。"
+        f"\n首次错误：{first_error}\n修复后错误：{repaired['parsing_error']}"
+    ) from repaired["parsing_error"]
 
 def _structured_task(text: str, schema: type[T], system_prompt: str, task_name: str) -> T:
     parser = PydanticOutputParser(pydantic_object=schema)
