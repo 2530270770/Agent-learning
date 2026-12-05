@@ -63,20 +63,66 @@ def run_chat() -> None:
             print(f"\n流式请求失败：{exc}")
 
 
+def _message_text(message) -> str:
+    """Extract user-visible text from a LangChain message chunk."""
+    content = getattr(message, "content", "")
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for block in content:
+            if isinstance(block, str):
+                parts.append(block)
+            elif isinstance(block, dict) and block.get("type") == "text":
+                parts.append(block.get("text", ""))
+        return "".join(parts)
+    return ""
+
+
+def stream_agent_response(agent, messages):
+    """Yield model text chunks while the agent executes its tool loop."""
+    for message, metadata in agent.stream(
+        {"messages": messages},
+        stream_mode="messages",
+    ):
+        if metadata.get("langgraph_node") != "model":
+            continue
+        text = _message_text(message)
+        if text:
+            yield text
+
+
 def run_agent() -> None:
     from app.langchain_version.tools import create_assistant_agent
+
     agent = create_assistant_agent()
     history = []
-    print("LangChain Agent 已启动，输入 exit/quit 退出。")
+    print("LangChain Agent 流式模式已启动，输入 exit/quit 退出。")
     while True:
-        question = input("你：").strip()
+        try:
+            question = input("你：").strip()
+        except (EOFError, KeyboardInterrupt):
+            print("\n对话结束。")
+            return
         if question.lower() in {"exit", "quit"}:
             return
         if not question:
             continue
-        result = agent.invoke({"messages": history + [{"role": "user", "content": question}]})
-        history = result["messages"]
-        print(f"助手：{result['messages'][-1].content}\n")
+
+        history.append({"role": "user", "content": question})
+        print("助手：", end="", flush=True)
+        answer_parts = []
+        try:
+            for chunk in stream_agent_response(agent, history):
+                print(chunk, end="", flush=True)
+                answer_parts.append(chunk)
+            print("\n")
+            answer = "".join(answer_parts)
+            if answer:
+                history.append({"role": "assistant", "content": answer})
+        except Exception as exc:
+            history.pop()
+            print(f"\nAgent 流式请求失败：{exc}")
 
 
 def main(argv: list[str] | None = None) -> int:
