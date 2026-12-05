@@ -590,7 +590,7 @@ uv run python -m scripts.assistant_langchain --agent
 
 Agent 模式通过 LangGraph 多模式流式事件同时观察模型输出和节点更新：`agent.stream(..., stream_mode=["messages", "updates"])`。模型文本 chunk 会立即输出；当模型发起工具调用时，CLI 显示工具名称和参数；工具节点完成后，CLI 显示工具返回结果预览，然后继续流式输出模型最终回答。工具调用和工具结果来自 Agent 本轮内部状态，不会被拼接进用户可见的最终回答。
 
-Agent 使用 LangGraph SQLite Checkpointer（`SqliteSaver`）持久化状态，数据库默认位于 `data/checkpoints/agent.sqlite3`。CLI 为每个会话生成一个 `thread_id`，并通过 `config={"configurable": {"thread_id": thread_id}}` 将请求路由到对应会话。Checkpointer 保存完整的 LangGraph 消息状态，包括用户消息、模型的 Tool Call、工具返回的 ToolMessage 和最终回答；因此 CLI 每轮只需提交本轮新用户消息，不再自行维护 history 列表。
+Agent 使用 LangGraph SQLite Checkpointer（`SqliteSaver`）持久化状态，数据库默认位于 `data/checkpoints/agent.sqlite3`。CLI 为每个会话生成一个 `thread_id`，并通过 `config={"configurable": {"thread_id": thread_id}}` 将请求路由到对应会话。Checkpointer 保存完整的 LangGraph 消息状态，包括用户消息、模型的 Tool Call、工具返回的 ToolMessage 和最终回答；因此 CLI 每轮只需提交本轮新用户消息，不再自行维护 history 列表。 程序同时启用 `LANGGRAPH_STRICT_MSGPACK=true`，限制检查点反序列化允许的类型。SQLite 适合本地开发和轻量单机使用；多实例或生产部署应评估 PostgreSQL Checkpointer。
 
 启动新会话：
 
