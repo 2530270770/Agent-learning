@@ -588,6 +588,8 @@ uv run python -m scripts.build_knowledge_base_langchain
 uv run python -m scripts.assistant_langchain --agent
 ```
 
+Agent 模式同样支持流式回答：通过 LangChain 1.x `agent.stream(..., stream_mode="messages")` 接收模型消息块，并在生成过程中立即输出文本。Agent 仍会自动完成“模型决策 → 工具调用 → 工具结果回传 → 模型继续回答”的循环；CLI 只展示模型文本，不会把工具执行结果误当成最终回答。多轮对话会保留用户消息和已完成的助手回答。
+
 工具：
 - `get_weather(city)`：本地字典模拟天气，仅用于演示，不是真实天气服务。
 - `retrieve_information(query)`：本地 FAISS Top-K 检索，按项目 Token 预算筛选并返回带来源上下文。
@@ -618,7 +620,7 @@ tests/
 
 ```bash
 uv run pytest -v
-uv run pytest -v tests/test_langchain_tasks.py
+uv run pytest -v tests/test_langchain_tasks.py tests/test_agent_streaming.py
 uv run ruff check app scripts tests
 ```
 
