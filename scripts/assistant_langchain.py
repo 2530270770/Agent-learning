@@ -2,11 +2,13 @@
 import argparse
 import json
 import sys
+import uuid
 from pathlib import Path
 
 from app.langchain_version.tasks import classify, extract_keywords, extract_news, stream_chat, summarize
 
 CHAT_SYSTEM_PROMPT = """你是一个智能文本处理助手。请准确、清晰地回答用户问题；不确定时明确说明，不要编造。"""
+CHECKPOINT_DB_PATH = Path("data/checkpoints/agent.sqlite3")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -17,6 +19,10 @@ def build_parser() -> argparse.ArgumentParser:
     group.add_argument("--file", type=Path)
     parser.add_argument("--chat", action="store_true", help="进入 LangChain 流式多轮对话")
     parser.add_argument("--agent", action="store_true", help="进入 LangChain Agent 工具调用模式")
+    parser.add_argument(
+        "--thread-id",
+        help="Agent 会话 ID；复用相同 ID 可从 SQLite Checkpointer 恢复历史状态",
+    )
     return parser
 
 
@@ -43,7 +49,7 @@ def run_chat() -> None:
         try:
             question = input("你：").strip()
         except (EOFError, KeyboardInterrupt):
-            print("\n对话结束。")
+            print("\\n对话结束。")
             return
         if question.lower() in {"exit", "quit"}:
             return
@@ -56,11 +62,11 @@ def run_chat() -> None:
             for chunk in stream_chat(messages):
                 print(chunk, end="", flush=True)
                 parts.append(chunk)
-            print("\n")
+            print("\\n")
             messages.append(("ai", "".join(parts)))
         except Exception as exc:
             messages.pop()
-            print(f"\n流式请求失败：{exc}")
+            print(f"\\n流式请求失败：{exc}")
 
 
 def _message_text(message) -> str:
@@ -79,10 +85,11 @@ def _message_text(message) -> str:
     return ""
 
 
-def stream_agent_events(agent, messages):
+def stream_agent_events(agent, messages, config):
     """Yield both model message chunks and completed LangGraph node updates."""
     for mode, chunk in agent.stream(
         {"messages": messages},
+        config=config,
         stream_mode=["messages", "updates"],
     ):
         if mode == "messages":
@@ -101,7 +108,7 @@ def _print_agent_update(update) -> None:
             for tool_call in tool_calls:
                 name = tool_call.get("name", "unknown")
                 args = tool_call.get("args", {})
-                print(f"\n[Tool Call] {name}")
+                print(f"\\n[Tool Call] {name}")
                 print(f"[Tool Args] {json.dumps(args, ensure_ascii=False)}")
                 print(f"[Tool Use] 正在执行 {name} ...", flush=True)
 
@@ -109,51 +116,65 @@ def _print_agent_update(update) -> None:
                 tool_name = getattr(message, "name", "tool")
                 result = _message_text(message)
                 preview = result if len(result) <= 800 else result[:800] + "...（结果已截断）"
-                print(f"\n[Tool Result] {tool_name}")
+                print(f"\\n[Tool Result] {tool_name}")
                 print(preview or "（工具返回空结果）")
-                print("[Tool Result] 执行完成\n", flush=True)
+                print("[Tool Result] 执行完成\\n", flush=True)
 
 
-def run_agent() -> None:
+def run_agent(thread_id: str | None = None) -> None:
+    from langgraph.checkpoint.sqlite import SqliteSaver
+
     from app.langchain_version.tools import create_assistant_agent
 
-    agent = create_assistant_agent(True)
-    history = []
-    print("LangChain Agent 流式模式已启动，输入 exit/quit 退出。")
-    while True:
-        try:
-            question = input("你：").strip()
-        except (EOFError, KeyboardInterrupt):
-            print("\n对话结束。")
-            return
-        if question.lower() in {"exit", "quit"}:
-            return
-        if not question:
-            continue
+    # A thread_id identifies one conversation. Reusing it resumes the checkpointed
+    # LangGraph state; a new ID starts an independent conversation.
+    thread_id = thread_id or str(uuid.uuid4())
+    config = {"configurable": {"thread_id": thread_id}}
+    CHECKPOINT_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-        history.append({"role": "user", "content": question})
-        print("助手：", end="", flush=True)
-        answer_parts = []
-        try:
-            for event_type, payload, metadata in stream_agent_events(agent, history):
-                if event_type == "update":
-                    _print_agent_update(payload)
-                    continue
+    # Keep the SQLite connection alive for the whole interactive session.
+    with SqliteSaver.from_conn_string(str(CHECKPOINT_DB_PATH)) as checkpointer:
+        checkpointer.setup()
+        agent = create_assistant_agent(streaming=True, checkpointer=checkpointer)
+        print("LangChain Agent 流式模式已启动，输入 exit/quit 退出。")
+        print(f"当前 thread_id：{thread_id}")
+        print(f"状态数据库：{CHECKPOINT_DB_PATH}")
+        print("再次启动时使用 --thread-id <上面的 ID> 可恢复该会话。")
 
-                if metadata.get("langgraph_node") != "model":
-                    continue
-                text = _message_text(payload)
-                if text:
-                    print(text, end="", flush=True)
-                    answer_parts.append(text)
+        while True:
+            try:
+                question = input("你：").strip()
+            except (EOFError, KeyboardInterrupt):
+                print("\\n对话结束。")
+                return
+            if question.lower() in {"exit", "quit"}:
+                return
+            if not question:
+                continue
 
-            print("\n")
-            answer = "".join(answer_parts)
-            if answer:
-                history.append({"role": "assistant", "content": answer})
-        except Exception as exc:
-            history.pop()
-            print(f"\nAgent 流式请求失败：{exc}")
+            # The checkpointer owns message history. Send only the new user turn.
+            print("助手：", end="", flush=True)
+            answer_parts = []
+            try:
+                for event_type, payload, metadata in stream_agent_events(
+                    agent,
+                    [{"role": "user", "content": question}],
+                    config,
+                ):
+                    if event_type == "update":
+                        _print_agent_update(payload)
+                        continue
+
+                    if metadata.get("langgraph_node") != "model":
+                        continue
+                    text = _message_text(payload)
+                    if text:
+                        print(text, end="", flush=True)
+                        answer_parts.append(text)
+
+                print("\\n")
+            except Exception as exc:
+                print(f"\\nAgent 流式请求失败：{exc}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -165,8 +186,12 @@ def main(argv: list[str] | None = None) -> int:
                 parser.error("--chat/--agent 不能与 --text 或 --file 同时使用")
             if args.chat and args.agent:
                 parser.error("--chat 和 --agent 不能同时使用")
-            run_agent() if args.agent else run_chat()
+            if args.thread_id and not args.agent:
+                parser.error("--thread-id 只能与 --agent 一起使用")
+            run_agent(args.thread_id) if args.agent else run_chat()
             return 0
+        if args.thread_id:
+            parser.error("--thread-id 只能与 --agent 一起使用")
         text = read_text(args, parser)
         functions = {"summary": summarize, "classify": classify, "keywords": extract_keywords, "extract": extract_news}
         result = functions[args.task](text)
@@ -176,7 +201,7 @@ def main(argv: list[str] | None = None) -> int:
             print(result)
         return 0
     except KeyboardInterrupt:
-        print("\n任务已取消。", file=sys.stderr)
+        print("\\n任务已取消。", file=sys.stderr)
         return 130
     except Exception as exc:
         print(f"任务执行失败：{exc}", file=sys.stderr)
