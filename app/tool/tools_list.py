@@ -36,8 +36,8 @@ def retrieve_information(query: str) -> str:
 
     results = get_retriever().retrieve(
         query=query,
-        top_k=3,
-        min_score=0.0,
+        top_k=5,
+        min_score=0.40,
     )
 
     return format_retrieved_context(results)
