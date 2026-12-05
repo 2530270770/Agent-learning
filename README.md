@@ -588,7 +588,23 @@ uv run python -m scripts.build_knowledge_base_langchain
 uv run python -m scripts.assistant_langchain --agent
 ```
 
-Agent 模式通过 LangGraph 多模式流式事件同时观察模型输出和节点更新：`agent.stream(..., stream_mode=["messages", "updates"])`。模型文本 chunk 会立即输出；当模型发起工具调用时，CLI 显示工具名称和参数；工具节点完成后，CLI 显示工具返回结果预览，然后继续流式输出模型最终回答。工具调用和工具结果来自 Agent 本轮内部状态，不会被拼接进用户可见的最终回答。多轮对话目前由 CLI 保存用户消息和已完成的助手回答；尚未配置 Checkpointer，因此 Agent 内部工具消息不会自动跨轮持久化。
+Agent 模式通过 LangGraph 多模式流式事件同时观察模型输出和节点更新：`agent.stream(..., stream_mode=["messages", "updates"])`。模型文本 chunk 会立即输出；当模型发起工具调用时，CLI 显示工具名称和参数；工具节点完成后，CLI 显示工具返回结果预览，然后继续流式输出模型最终回答。工具调用和工具结果来自 Agent 本轮内部状态，不会被拼接进用户可见的最终回答。
+
+Agent 使用 LangGraph SQLite Checkpointer（`SqliteSaver`）持久化状态，数据库默认位于 `data/checkpoints/agent.sqlite3`。CLI 为每个会话生成一个 `thread_id`，并通过 `config={"configurable": {"thread_id": thread_id}}` 将请求路由到对应会话。Checkpointer 保存完整的 LangGraph 消息状态，包括用户消息、模型的 Tool Call、工具返回的 ToolMessage 和最终回答；因此 CLI 每轮只需提交本轮新用户消息，不再自行维护 history 列表。
+
+启动新会话：
+
+```bash
+uv run python -m scripts.assistant_langchain --agent
+```
+
+程序会打印当前 `thread_id`。退出后，使用相同 ID 可恢复之前的会话：
+
+```bash
+uv run python -m scripts.assistant_langchain --agent --thread-id <你的-thread-id>
+```
+
+不传 `--thread-id` 会创建一个新的独立会话。SQLite 数据库属于本地运行数据，不应提交到 Git。
 
 工具：
 - `get_weather(city)`：本地字典模拟天气，仅用于演示，不是真实天气服务。
