@@ -527,7 +527,7 @@ LOG_LEVEL=INFO
 
 ### Provider 兼容性
 
-`ChatOpenAI` 通过 OpenAI-compatible Chat Completions 接口连接服务。项目把 DeepSeek thinking 扩展参数放在 `extra_body` 中；该字段是否被服务端接受取决于供应商实现。如果请求报参数错误，可在 `app/langchain_version/llm.py` 暂时移除 `extra_body` 后验证基础调用。不同供应商对工具调用、流式 chunk、usage 和结构化输出支持并不完全一致，必须以实际接口测试为准。原生 `app/llm.py` 保留了更细粒度的 SDK 响应访问和项目原有 metrics / retry 行为。
+`ChatOpenAI` 通过 OpenAI-compatible Chat Completions 接口连接服务。项目把 DeepSeek thinking 扩展参数放在 `extra_body` 中；该字段是否被服务端接受取决于供应商实现。如果请求报参数错误，可在 `app/langchain_version/llm.py` 暂时移除 `extra_body` 后验证基础调用。另外，LangChain 的 `ChatOpenAI` 主要按 OpenAI API 规范解析响应；第三方服务额外返回的 `reasoning_content`、`reasoning_details` 等非标准字段不保证被提取或保留。若业务依赖这些字段，应继续使用原生 SDK 或对应供应商的 LangChain 集成。不同供应商对工具调用、流式 chunk、usage 和结构化输出支持并不完全一致，必须以实际接口测试为准。原生 `app/llm.py` 保留了更细粒度的 SDK 响应访问和项目原有 metrics / retry 行为。
 
 ### 3. 文本任务
 
