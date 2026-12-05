@@ -588,7 +588,7 @@ uv run python -m scripts.build_knowledge_base_langchain
 uv run python -m scripts.assistant_langchain --agent
 ```
 
-Agent 模式同样支持流式回答：通过 LangChain 1.x `agent.stream(..., stream_mode="messages")` 接收模型消息块，并在生成过程中立即输出文本。Agent 仍会自动完成“模型决策 → 工具调用 → 工具结果回传 → 模型继续回答”的循环；CLI 只展示模型文本，不会把工具执行结果误当成最终回答。多轮对话会保留用户消息和已完成的助手回答。
+Agent 模式通过 LangGraph 多模式流式事件同时观察模型输出和节点更新：`agent.stream(..., stream_mode=["messages", "updates"])`。模型文本 chunk 会立即输出；当模型发起工具调用时，CLI 显示工具名称和参数；工具节点完成后，CLI 显示工具返回结果预览，然后继续流式输出模型最终回答。工具调用和工具结果来自 Agent 本轮内部状态，不会被拼接进用户可见的最终回答。多轮对话目前由 CLI 保存用户消息和已完成的助手回答；尚未配置 Checkpointer，因此 Agent 内部工具消息不会自动跨轮持久化。
 
 工具：
 - `get_weather(city)`：本地字典模拟天气，仅用于演示，不是真实天气服务。
