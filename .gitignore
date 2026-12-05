@@ -17,6 +17,7 @@ data/raw/*
 !data/raw/.gitkeep
 data/index/*
 !data/index/.gitkeep
+data/checkpoints/
 eval/reports/*
 .artifacts/
 .pytest_cache/
