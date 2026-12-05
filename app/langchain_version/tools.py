@@ -47,11 +47,12 @@ def retrieve_information(query: str) -> str:
     return format_context(results)
 
 
-def create_assistant_agent(streaming: bool = False):
-    """Create a LangChain 1.x agent; the agent orchestrates tool selection and execution."""
+def create_assistant_agent(streaming: bool = False, checkpointer=None):
+    """Create a LangChain agent, optionally persisting state with a checkpointer."""
     return create_agent(
         model=get_chat_model(streaming=streaming),
         tools=[get_weather, retrieve_information],
+        checkpointer=checkpointer,
         system_prompt=(
             "你是一个智能知识助手。优先使用知识库工具回答与本地资料相关的问题。"
             "回答必须以工具返回的资料为依据；资料不足时明确说明，不要编造。"
