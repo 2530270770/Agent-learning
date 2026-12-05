@@ -405,7 +405,7 @@ uv run ruff check app tests scripts
 
 **项目地址：** https://github.com/2530270770/Agent-learning
 
-**当前开发分支：** `feature/llm-client-refactor`
+**原生实现基线分支：** `feature/llm-client-refactor`
 
 ## 10. RAG 检索评估（RAG Evaluation）
 
