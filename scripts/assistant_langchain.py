@@ -95,7 +95,7 @@ def stream_agent_response(agent, messages):
 def run_agent() -> None:
     from app.langchain_version.tools import create_assistant_agent
 
-    agent = create_assistant_agent()
+    agent = create_assistant_agent(True)
     history = []
     print("LangChain Agent 流式模式已启动，输入 exit/quit 退出。")
     while True:
