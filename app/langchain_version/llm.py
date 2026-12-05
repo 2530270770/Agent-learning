@@ -25,5 +25,3 @@ def get_chat_model(*, streaming: bool = False) -> ChatOpenAI:
         },
     )
 
-
-llm = get_chat_model()
