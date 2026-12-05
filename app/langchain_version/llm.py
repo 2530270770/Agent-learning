@@ -12,6 +12,7 @@ def get_chat_model(*, streaming: bool = False) -> ChatOpenAI:
     """Create a ChatOpenAI client for the configured OpenAI-compatible endpoint."""
     return ChatOpenAI(
         model=settings.llm_model,
+        use_responses_api=False,
         api_key=settings.openai_api_key,
         base_url=settings.openai_base_url,
         timeout=60.0,
