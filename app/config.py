@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     llm_thinking_enabled: bool = False
     app_env: str = "dev"
     log_level: str = "INFO"
+    tavily_api_key: str
 
 
 settings = Settings()

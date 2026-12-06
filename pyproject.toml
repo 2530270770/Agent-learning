@@ -25,6 +25,7 @@ dependencies = [
     "rich>=15.0.0",
     "sentence-transformers>=6.3.0",
     "tokenizers>=0.23.3",
+    "langchain-tavily>=0.2.18",
 ]
 
 [project.scripts]
