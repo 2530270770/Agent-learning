@@ -77,12 +77,14 @@ def _structured_task2(
     ) from repaired["parsing_error"]
 
 def _structured_task(text: str, schema: type[T], system_prompt: str, task_name: str) -> T:
+    model = get_chat_model()
+
     parser = PydanticOutputParser(pydantic_object=schema)
     prompt = ChatPromptTemplate.from_messages([
         ("system", system_prompt + "\n\n请严格遵循以下输出格式：\n{format_instructions}"),
         ("human", "待处理文本：\n{text}"),
     ])
-    chain = prompt | get_chat_model() | StrOutputParser()
+    chain = prompt | model | StrOutputParser()
     values = {"text": text, "format_instructions": parser.get_format_instructions()}
     raw = chain.invoke(values)
     try:
@@ -92,7 +94,7 @@ def _structured_task(text: str, schema: type[T], system_prompt: str, task_name: 
             ("system", "你负责修复结构化输出。只输出符合格式要求的结果，不要解释。\n{format_instructions}"),
             ("human", "原始输出：\n{raw}\n\n校验错误：\n{error}\n\n请修复。"),
         ])
-        repaired = (repair_prompt | get_chat_model() | StrOutputParser()).invoke({
+        repaired = (repair_prompt | model | StrOutputParser()).invoke({
             "format_instructions": parser.get_format_instructions(),
             "raw": raw,
             "error": str(first_error),
