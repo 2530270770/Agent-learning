@@ -173,7 +173,8 @@ def markdown_report(report: dict) -> str:
         f"- Git commit：{report['environment']['git_commit'] or 'unknown'}",
         f"- 数据集：`{report['dataset']['path']}`",
         f"- Dataset SHA256：`{report['dataset']['sha256']}`",
-        f"- Query 数量：{report['dataset']['query_count']}",
+        f"- Query 数量：{report['dataset']['query_count']} "
+        f"（正样本 {report['dataset']['positive_count']} / 负样本 {report['dataset']['negative_count']}）",
         f"- Embedding：`{report['configuration']['embedding_model']}`",
         f"- FAISS：`{report['configuration']['index_type']}`",
         "",
@@ -195,12 +196,24 @@ def markdown_report(report: dict) -> str:
         lines.extend([
             "",
             f"- Empty Rate：{experiment['empty_rate']:.4f}",
-            f"- Top-1 hit / Top-K only / Missed："
+            f"- 正样本 Top-1 hit / Top-K only / Missed："
             f"{experiment['error_analysis']['top1_hit']} / "
             f"{experiment['error_analysis']['topk_only']} / "
             f"{experiment['error_analysis']['missed']}",
             "",
+            "#### 负样本拒答表现",
+            "",
+            "| K | False Positive Rate | Abstention Rate | FP 数量 |",
+            "|---:|---:|---:|---:|",
         ])
+        for k, negative_metrics in experiment["negative_analysis"]["metrics"].items():
+            lines.append(
+                f"| {k} | {negative_metrics['false_positive_rate']:.4f} | "
+                f"{negative_metrics['abstention_rate']:.4f} | "
+                f"{negative_metrics['false_positive_count']} |"
+            )
+        lines.extend(["", ""])
+
     lines.extend([
         "## 指标定义与实验边界",
         "",
