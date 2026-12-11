@@ -42,6 +42,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dataset", type=Path, default=Path("eval/datasets/rag_qa.jsonl"))
     parser.add_argument("--top-k", type=int, nargs="+", default=[1, 3, 5])
     parser.add_argument("--min-score", type=float, default=0.40)
+    parser.add_argument(
+        "--min-scores",
+        type=float,
+        nargs="+",
+        default=[0.40],
+    )
     return parser.parse_args()
 
 
