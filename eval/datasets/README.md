@@ -50,7 +50,7 @@ uv run python -m scripts.build_knowledge_base_langchain --chunk-size 800 --chunk
 uv run python -m scripts.evaluate_retrieval --top-k 1 3 5 --min-scores 0.0 0.2 0.3 0.4 0.5 0.6 0.7 --output eval/reports/dense_chunk800.json --markdown-output eval/reports/dense_chunk800.md
 ```
 
-注意：每次构建都会覆盖 `data/index/langchain_faiss`。每组实验完成后，先把 JSON/Markdown 报告复制到独立文件名，再构建下一组配置，避免覆盖前一组结果。索引目录中的 `index_manifest.json` 会记录 chunk 参数、切分策略、Embedding、归一化方式和 chunk 数量；评估报告会读取该 manifest，避免把 chunk 配置写死在脚本中。
+注意：每次构建都会覆盖 `data/index/langchain_faiss`。每组实验使用不同的 `--output` 和 `--markdown-output` 文件名，避免覆盖前一组报告。索引目录中的 `index_manifest.json` 会记录 chunk 参数、切分策略、Embedding、归一化方式和 chunk 数量；评估报告会读取该 manifest，避免把 chunk 配置写死在脚本中。
 
 报告输出到 `eval/reports/dense_baseline.json` 和 `eval/reports/dense_baseline.md`。JSON 报告保留正样本逐条 Top-K 证据、负样本最高原始分数和 Top-K 证据，并增加正负样本原始 Top-1 分数分布、Query-level answerability confusion matrix，便于分析阈值的取舍。
 
