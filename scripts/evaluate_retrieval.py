@@ -5,6 +5,7 @@ import importlib.metadata
 import json
 import math
 import platform
+import re
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -20,6 +21,27 @@ def sha256_file(path: Path) -> str:
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(block)
     return digest.hexdigest()
+
+
+def section_exists(content: str, section_path: str) -> bool:
+    """检查形如 '一级标题 > 二级标题' 的 Markdown 标题路径是否存在。"""
+    expected = [part.strip() for part in section_path.split(">")]
+    if not expected or any(not part for part in expected):
+        return False
+
+    heading_stack: list[tuple[int, str]] = []
+    for line in content.splitlines():
+        match = re.match(r"^(#{1,6})\\s+(.+?)\\s*#*\\s*$", line)
+        if not match:
+            continue
+        level = len(match.group(1))
+        title = match.group(2).strip()
+        while heading_stack and heading_stack[-1][0] >= level:
+            heading_stack.pop()
+        heading_stack.append((level, title))
+        if [name for _, name in heading_stack] == expected:
+            return True
+    return False
 
 
 def load_dataset(path: Path) -> list[dict]:
@@ -53,9 +75,10 @@ def load_dataset(path: Path) -> list[dict]:
             if not source_path.is_file():
                 raise FileNotFoundError(f"{path}:{line_number} 标注来源不存在：{source_path}")
             content = source_path.read_text(encoding="utf-8")
-            if label["section"] not in content:
+            if not section_exists(content, label["section"]):
                 raise ValueError(
-                    f"{path}:{line_number} 标注章节不在来源文件中：{label['section']}"
+                    f"{path}:{line_number} 标注章节路径不在来源文件的 Markdown 标题层级中："
+                    f"{label['section']}"
                 )
         rows.append(item)
     if not rows:
