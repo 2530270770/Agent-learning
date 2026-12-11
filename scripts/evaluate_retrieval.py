@@ -8,7 +8,7 @@ import argparse
 import json
 from pathlib import Path
 
-from app.rag.retriever import KnowledgeRetriever
+from app.rag.service import RAGService
 from eval.retrieval.error_analysis import analyze_dataset
 from eval.retrieval.metrics import aggregate_metrics, retrieval_metrics
 
@@ -53,11 +53,11 @@ def main() -> None:
     max_k = max(args.top_k)
     print(f"评估样本数：{len(dataset)}")
     print(f"加载 Agent Retriever，top_k={max_k}, min_score={args.min_score} ...")
-    retriever = KnowledgeRetriever()
+    rag_service = RAGService()
     all_rows = {k: [] for k in args.top_k}
     all_results = []
     for index, sample in enumerate(dataset, start=1):
-        results = retriever.retrieve(sample["query"], top_k=max_k, min_score=args.min_score)
+        results = rag_service.retrieve(sample["query"], top_k=max_k, min_score=args.min_score)
         all_results.append(results)
         print(f"\n[{index}/{len(dataset)}] {sample.get('id', '未命名')}：{sample['query']}")
         for rank, result in enumerate(results, start=1):
