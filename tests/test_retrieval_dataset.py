@@ -116,6 +116,8 @@ def test_negative_analysis_reports_false_positive_and_abstention_rates():
     result = analyze_negative_dataset(dataset, raw, filtered, [1, 3])
     assert result["metrics"]["false_positive_rate"] == 0.5
     assert result["metrics"]["abstention_rate"] == 0.5
+    assert result["by_negative_type"]["near_domain"]["false_positive_rate"] == 1.0
+    assert result["by_negative_type"]["out_of_domain"]["false_positive_rate"] == 0.0
     assert result["per_query"][0]["category"] == "false_positive"
     assert result["per_query"][1]["category"] == "abstained"
 
