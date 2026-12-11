@@ -1,7 +1,7 @@
-"""Build a persistent LangChain FAISS index from data/raw/knowledge."""
+"""Build the LangChain FAISS index from data/raw/knowledge."""
 from pathlib import Path
 
-from app.langchain_version.knowledge import build_vector_store, load_and_split
+from app.rag.retriever import build_vector_store, load_and_split
 
 SOURCE_DIR = Path("data/raw/knowledge")
 INDEX_DIR = Path("data/index/langchain_faiss")
