@@ -270,6 +270,12 @@ def markdown_report(report: dict) -> str:
             f"{negative_metrics['abstention_rate']:.4f} | "
             f"{negative_metrics['false_positive_count']} |"
         )
+        for negative_type, type_metrics in experiment["negative_analysis"].get("by_negative_type", {}).items():
+            lines.append(
+                f"- {negative_type}: FPR={type_metrics['false_positive_rate']:.4f}, "
+                f"Abstention={type_metrics['abstention_rate']:.4f} "
+                f"({type_metrics['false_positive_count']}/{type_metrics['negative_count']} false positives)"
+            )
         lines.extend(["", ""])
 
     diagnostics = report.get("score_diagnostics", {})
