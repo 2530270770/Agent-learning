@@ -258,6 +258,33 @@ def markdown_report(report: dict) -> str:
         )
         lines.extend(["", ""])
 
+    diagnostics = report.get("score_diagnostics", {})
+    lines.extend([
+        "## 原始相似度分数分布（阈值过滤前）",
+        "",
+        "| 样本组 | 数量 | Min | P25 | Median | P75 | Max |",
+        "|---|---:|---:|---:|---:|---:|---:|",
+    ])
+    for key, label in (
+        ("positive_raw_top1", "正样本 Top-1"),
+        ("positive_relevant_best", "正样本相关章节候选"),
+        ("negative_raw_top1", "负样本 Top-1"),
+    ):
+        item = diagnostics.get(key, {})
+        values = [item.get(name) for name in ("min", "p25", "median", "p75", "max")]
+        rendered = [f"{value:.4f}" if value is not None else "N/A" for value in values]
+        lines.append(f"| {label} | {item.get('count', 0)} | " + " | ".join(rendered) + " |")
+    lines.extend(["", "## Query 可回答性分类表现", ""])
+    lines.append("| 阈值 | Precision | Recall | Specificity | F1 | Accuracy |")
+    lines.append("|---:|---:|---:|---:|---:|---:|")
+    for experiment in report["experiments"]:
+        item = experiment["answerability_metrics"]
+        lines.append(
+            f"| {experiment['min_score']:.3f} | {item['precision']:.4f} | "
+            f"{item['recall']:.4f} | {item['specificity']:.4f} | "
+            f"{item['f1']:.4f} | {item['accuracy']:.4f} |"
+        )
+    lines.extend(["",])
     lines.extend([
         "## 指标定义与实验边界",
         "",
