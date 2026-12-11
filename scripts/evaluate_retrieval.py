@@ -144,7 +144,21 @@ def analyze_negative_dataset(
         "false_positive_count": false_positives,
         "negative_count": count,
     }
-    return {"metrics": metrics, "per_query": per_query}
+    by_type = {}
+    for negative_type in sorted({sample["negative_type"] for sample in dataset}):
+        indices = [
+            index for index, sample in enumerate(dataset)
+            if sample["negative_type"] == negative_type
+        ]
+        type_fp = sum(bool(filtered_results[index]) for index in indices)
+        type_count = len(indices)
+        by_type[negative_type] = {
+            "false_positive_rate": type_fp / type_count if type_count else 0.0,
+            "abstention_rate": (type_count - type_fp) / type_count if type_count else 0.0,
+            "false_positive_count": type_fp,
+            "negative_count": type_count,
+        }
+    return {"metrics": metrics, "by_negative_type": by_type, "per_query": per_query}
 
 
 def score_summary(values: list[float]) -> dict:
@@ -384,7 +398,7 @@ def main():
         ) if negative_dataset else {"metrics": {
             "false_positive_rate": 0.0, "abstention_rate": 0.0,
             "false_positive_count": 0, "negative_count": 0,
-        }, "per_query": []}
+        }, "by_negative_type": {}, "per_query": []}
         experiments.append({
             "min_score": float(threshold),
             "metrics": metrics_by_k,
