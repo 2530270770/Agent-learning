@@ -41,13 +41,13 @@ uv run python -m scripts.build_knowledge_base_langchain
 
 # 对比不同 chunk 尺寸（每次构建会覆盖当前本地 FAISS 索引）
 uv run python -m scripts.build_knowledge_base_langchain --chunk-size 300 --chunk-overlap 50
-uv run python -m scripts.evaluate_retrieval --top-k 1 3 5 --min-scores 0.0 0.2 0.3 0.4 0.5 0.6 0.7
+uv run python -m scripts.evaluate_retrieval --top-k 1 3 5 --min-scores 0.0 0.2 0.3 0.4 0.5 0.6 0.7 --output eval/reports/dense_chunk300.json --markdown-output eval/reports/dense_chunk300.md
 
 uv run python -m scripts.build_knowledge_base_langchain --chunk-size 500 --chunk-overlap 80
-uv run python -m scripts.evaluate_retrieval --top-k 1 3 5 --min-scores 0.0 0.2 0.3 0.4 0.5 0.6 0.7
+uv run python -m scripts.evaluate_retrieval --top-k 1 3 5 --min-scores 0.0 0.2 0.3 0.4 0.5 0.6 0.7 --output eval/reports/dense_chunk500.json --markdown-output eval/reports/dense_chunk500.md
 
 uv run python -m scripts.build_knowledge_base_langchain --chunk-size 800 --chunk-overlap 120
-uv run python -m scripts.evaluate_retrieval --top-k 1 3 5 --min-scores 0.0 0.2 0.3 0.4 0.5 0.6 0.7
+uv run python -m scripts.evaluate_retrieval --top-k 1 3 5 --min-scores 0.0 0.2 0.3 0.4 0.5 0.6 0.7 --output eval/reports/dense_chunk800.json --markdown-output eval/reports/dense_chunk800.md
 ```
 
 注意：每次构建都会覆盖 `data/index/langchain_faiss`。每组实验完成后，先把 JSON/Markdown 报告复制到独立文件名，再构建下一组配置，避免覆盖前一组结果。索引目录中的 `index_manifest.json` 会记录 chunk 参数、切分策略、Embedding、归一化方式和 chunk 数量；评估报告会读取该 manifest，避免把 chunk 配置写死在脚本中。
@@ -62,7 +62,7 @@ uv run python -m scripts.evaluate_retrieval --top-k 1 3 5 --min-scores 0.0 0.2 0
 - **Recall@K**：Top-K 命中的 relevant_items 数量除以人工标注 relevant_items 数量；一条 Query 可以标注多个相关章节。
 - **MRR**：使用首次命中的 chunk 排名。
 - **正样本 Empty Rate**：阈值过滤后无结果的正样本比例。
-- **负样本 False Positive Rate / Abstention Rate**：Query-level 指标，与 K 无关。负样本只要仍返回至少一个候选就计为 false positive。
+- **负样本 False Positive Rate / Abstention Rate**：Query-level 指标，与 K 无关。负样本只要仍返回至少一个候选就计为 false positive；并分别报告 `near_domain` 与 `out_of_domain` 两类误检率。
 - **Answerability Precision / Recall / Specificity / F1 / Accuracy**：把“阈值后是否返回候选”视为检索器对知识库可回答性的二分类预测。它不等于最终 LLM 答案正确率。
 - **Raw Top-1 score 分布**：分别统计正样本 Top-1、正样本相关章节候选、负样本 Top-1 的分位数，用于观察分数重叠。相似度不是概率，也不是模型置信度。
 - Query 和文档向量均 L2 归一化时，FAISS IndexFlatIP 的内积等于 cosine similarity。
