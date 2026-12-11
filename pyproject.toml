@@ -26,9 +26,6 @@ dependencies = [
     "langchain-tavily>=0.2.18",
 ]
 
-[project.scripts]
-kb-pa = "kb_pa:main"
-
 [build-system]
 requires = ["uv_build>=0.12.10,<0.13.0"]
 build-backend = "uv_build"
