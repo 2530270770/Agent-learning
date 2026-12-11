@@ -31,7 +31,7 @@ def section_exists(content: str, section_path: str) -> bool:
 
     heading_stack: list[tuple[int, str]] = []
     for line in content.splitlines():
-        match = re.match(r"^(#{1,6})\\s+(.+?)\\s*#*\\s*$", line)
+        match = re.match(r"^(#{1,6})\s+(.+?)\s*#*\s*$", line)
         if not match:
             continue
         level = len(match.group(1))
