@@ -5,7 +5,7 @@ from app.knowledge.context import format_retrieved_context, limit_context_by_tok
 from app.rag.retriever import KnowledgeRetriever
 
 
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=1) # 代码虽然在每次调用工具时都创建, 但实际使用的是缓存的 Retriever
 def get_retriever() -> KnowledgeRetriever:
     return KnowledgeRetriever()
 
