@@ -406,7 +406,7 @@ def main():
         for source in source_files
     ]
     report = {
-        "experiment": "dense-baseline-v1",
+        "experiment": "dense-baseline-v2",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "environment": {
             "python": platform.python_version(),
@@ -443,8 +443,8 @@ def main():
                 for sample, rows in zip(positive_dataset, positive_raw)
                 for result in rows
                 if any(
-                    result.get("source", "").replace("\\\\", "/").endswith(
-                        label["source"].replace("\\\\", "/")
+                    str(result.get("source", "")).replace("\\", "/").endswith(
+                        label["source"].replace("\\", "/")
                     )
                     and result.get("section") == label.get("section")
                     and ("page" not in label or result.get("page") == label["page"])
