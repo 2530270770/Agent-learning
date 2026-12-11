@@ -114,7 +114,35 @@ def test_negative_analysis_reports_false_positive_and_abstention_rates():
     filtered = [raw[0], []]
 
     result = analyze_negative_dataset(dataset, raw, filtered, [1, 3])
-    assert result["metrics"]["1"]["false_positive_rate"] == 0.5
-    assert result["metrics"]["1"]["abstention_rate"] == 0.5
+    assert result["metrics"]["false_positive_rate"] == 0.5
+    assert result["metrics"]["abstention_rate"] == 0.5
     assert result["per_query"][0]["category"] == "false_positive"
     assert result["per_query"][1]["category"] == "abstained"
+
+
+def test_answerability_metrics_reports_query_level_confusion_matrix():
+    from scripts.evaluate_retrieval import answerability_metrics
+
+    result = answerability_metrics(
+        positive_results=[[{"score": 0.8}], []],
+        negative_results=[[{"score": 0.7}], []],
+    )
+    assert result["true_positive"] == 1
+    assert result["false_negative"] == 1
+    assert result["false_positive"] == 1
+    assert result["true_negative"] == 1
+    assert result["precision"] == 0.5
+    assert result["recall"] == 0.5
+    assert result["specificity"] == 0.5
+    assert result["f1"] == 0.5
+    assert result["accuracy"] == 0.5
+
+
+def test_score_summary_reports_interpolated_percentiles():
+    from scripts.evaluate_retrieval import score_summary
+
+    result = score_summary([0.2, 0.4, 0.6, 0.8])
+    assert result["count"] == 4
+    assert result["median"] == 0.5
+    assert result["p25"] == 0.35
+    assert result["p75"] == 0.65
