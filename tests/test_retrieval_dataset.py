@@ -38,13 +38,13 @@ def test_section_exists_rejects_missing_or_wrong_parent():
 
 
 def test_section_exists_rejects_malformed_path():
-    assert not section_exists("# Title\\n\\n## Child\\n", "Title > ")
-    assert not section_exists("# Title\\n\\n## Child\\n", "")
+    assert not section_exists("# Title\n\n## Child\n", "Title > ")
+    assert not section_exists("# Title\n\n## Child\n", "")
 
 
 def test_load_dataset_accepts_positive_and_negative_samples(tmp_path):
     source = tmp_path / "knowledge.md"
-    source.write_text("# Guide\\n\\n## Supported topic\\nEvidence.\\n", encoding="utf-8")
+    source.write_text("# Guide\n\n## Supported topic\nEvidence.\n", encoding="utf-8")
     dataset = tmp_path / "dataset.jsonl"
     rows = [
         {
@@ -65,7 +65,7 @@ def test_load_dataset_accepts_positive_and_negative_samples(tmp_path):
         },
     ]
     dataset.write_text(
-        "\\n".join(json.dumps(row) for row in rows) + "\\n",
+        "\n".join(json.dumps(row) for row in rows) + "\n",
         encoding="utf-8",
     )
 
