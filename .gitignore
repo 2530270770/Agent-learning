@@ -8,13 +8,10 @@ wheels/
 
 # Virtual environments
 .venv
-
 .venv/
-__pycache__/
-*.pyc
+
+# Secrets and runtime artifacts
 .env
-data/raw/*
-!data/raw/.gitkeep
 data/index/*
 !data/index/.gitkeep
 data/checkpoints/
@@ -23,5 +20,15 @@ eval/reports/*
 .pytest_cache/
 .ruff_cache/
 
-requesttohost.py"logs/" 
-".vscode/" 
+# Keep only the curated, public sample corpus in Git.
+data/raw/*
+!data/raw/.gitkeep
+!data/raw/knowledge/
+data/raw/knowledge/*
+!data/raw/knowledge/kubernetes/
+data/raw/knowledge/kubernetes/*
+!data/raw/knowledge/kubernetes/*.md
+
+requesttohost.py
+logs/
+.vscode/
