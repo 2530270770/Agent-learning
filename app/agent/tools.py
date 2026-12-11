@@ -26,7 +26,7 @@ def get_weather(city: str, future: int = 1) -> str:
     geo_url = "https://geocoding-api.open-meteo.com/v1/search"
     try:
         geo = safe_get_json(geo_url, {"name": city, "count": 1, "language": "zh"})
-        if not geo.get("results") and any("\\u4e00" <= char <= "\\u9fff" for char in city) and not city.endswith("市"):
+        if not geo.get("results") and any("\u4e00" <= char <= "\u9fff" for char in city) and not city.endswith("市"):
             city = f"{city}市"
             geo = safe_get_json(geo_url, {"name": city, "count": 1, "language": "zh"})
         if not geo.get("results"):
