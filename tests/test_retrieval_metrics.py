@@ -16,6 +16,7 @@ def test_retrieval_metrics_all_relevant():
     result = retrieval_metrics(retrieved, relevant, k=2)
 
     assert result["precision"] == 1.0
+    assert result["precision_returned"] == 1.0
     assert result["recall"] == 1.0
     assert result["mrr"] == 1.0
 
@@ -86,3 +87,20 @@ def test_aggregate_metrics_uses_macro_average():
 def test_aggregate_metrics_rejects_empty_input():
     with pytest.raises(ValueError, match="没有可汇总"):
         aggregate_metrics([])
+
+
+def test_retrieval_metrics_supports_multiple_relevant_sections():
+    retrieved = [
+        {"source": "guide.md", "section": "Overview"},
+        {"source": "guide.md", "section": "Examples"},
+        {"source": "other.md", "section": "Unrelated"},
+    ]
+    relevant = [
+        {"source": "guide.md", "section": "Overview"},
+        {"source": "guide.md", "section": "Examples"},
+    ]
+    result = retrieval_metrics(retrieved, relevant, k=3)
+    assert result["precision"] == pytest.approx(2 / 3)
+    assert result["precision_returned"] == pytest.approx(2 / 3)
+    assert result["recall"] == 1.0
+    assert result["mrr"] == 1.0
