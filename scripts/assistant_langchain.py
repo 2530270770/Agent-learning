@@ -47,7 +47,7 @@ def run_chat() -> None:
         try:
             question = input("你：").strip()
         except (EOFError, KeyboardInterrupt):
-            print("\\n对话结束。")
+            print("\n对话结束。")
             return
         if question.lower() in {"exit", "quit"}:
             return
@@ -60,11 +60,11 @@ def run_chat() -> None:
             for chunk in stream_chat(messages):
                 print(chunk, end="", flush=True)
                 parts.append(chunk)
-            print("\\n")
+            print("\n")
             messages.append(("ai", "".join(parts)))
         except Exception as exc:
             messages.pop()
-            print(f"\\n流式请求失败：{exc}")
+            print(f"\n流式请求失败：{exc}")
 
 
 def _message_text(message) -> str:
@@ -99,14 +99,14 @@ def _print_agent_update(update) -> None:
         messages = state_update.get("messages", []) if isinstance(state_update, dict) else []
         for message in messages:
             for call in getattr(message, "tool_calls", None) or []:
-                print(f"\\n[Tool Call] {call.get('name', 'unknown')}")
+                print(f"\n[Tool Call] {call.get('name', 'unknown')}")
                 print(f"[Tool Args] {json.dumps(call.get('args', {}), ensure_ascii=False)}")
                 print(f"[Tool Use] 正在执行 {call.get('name', 'tool')} ...", flush=True)
             if node_name == "tools" and getattr(message, "type", "") == "tool":
                 name = getattr(message, "name", "tool")
                 result = _message_text(message)
                 preview = result if len(result) <= 800 else result[:800] + "...（结果已截断）"
-                print(f"\\n[Tool Result] {name}\\n{preview}\\n[Tool Result] 执行完成\\n", flush=True)
+                print(f"\n[Tool Result] {name}\n{preview}\n[Tool Result] 执行完成\n", flush=True)
 
 
 def run_agent(thread_id: str | None = None) -> None:
@@ -128,7 +128,7 @@ def run_agent(thread_id: str | None = None) -> None:
             try:
                 question = input("你：").strip()
             except (EOFError, KeyboardInterrupt):
-                print("\\n对话结束。")
+                print("\n对话结束。")
                 return
             if question.lower() in {"exit", "quit"}:
                 return
@@ -145,9 +145,9 @@ def run_agent(thread_id: str | None = None) -> None:
                         chunk_text = _message_text(payload)
                         if chunk_text:
                             print(chunk_text, end="", flush=True)
-                print("\\n")
+                print("\n")
             except Exception as exc:
-                print(f"\\nAgent 流式请求失败：{exc}")
+                print(f"\nAgent 流式请求失败：{exc}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -171,7 +171,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(result.model_dump(), ensure_ascii=False, indent=2) if hasattr(result, "model_dump") else result)
         return 0
     except KeyboardInterrupt:
-        print("\\n任务已取消。", file=sys.stderr)
+        print("\n任务已取消。", file=sys.stderr)
         return 130
     except Exception as exc:
         print(f"任务执行失败：{exc}", file=sys.stderr)
