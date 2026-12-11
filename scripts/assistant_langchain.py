@@ -1,4 +1,4 @@
-"""CLI for the LangChain implementation. Run from the repository root."""
+"""CLI entry point for LangChain tasks, chat and the persistent Agent."""
 import argparse
 import json
 import os
@@ -6,24 +6,21 @@ import sys
 import uuid
 from pathlib import Path
 
-from app.langchain_version.tasks import classify, extract_keywords, extract_news, stream_chat, summarize
+from app.agent.tasks import classify, extract_keywords, extract_news, stream_chat, summarize
 
-CHAT_SYSTEM_PROMPT = """你是一个智能文本处理助手。请准确、清晰地回答用户问题；不确定时明确说明，不要编造。"""
+CHAT_SYSTEM_PROMPT = "你是一个智能文本处理助手。请准确、清晰地回答用户问题；不确定时明确说明，不要编造。"
 CHECKPOINT_DB_PATH = Path("data/checkpoints/agent.sqlite3")
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="LangChain 版智能文本处理助手")
+    parser = argparse.ArgumentParser(description="LangChain 智能助手")
     parser.add_argument("--task", choices=["summary", "classify", "keywords", "extract"], default="summary")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--text")
     group.add_argument("--file", type=Path)
     parser.add_argument("--chat", action="store_true", help="进入 LangChain 流式多轮对话")
     parser.add_argument("--agent", action="store_true", help="进入 LangChain Agent 工具调用模式")
-    parser.add_argument(
-        "--thread-id",
-        help="Agent 会话 ID；复用相同 ID 可从 SQLite Checkpointer 恢复历史状态",
-    )
+    parser.add_argument("--thread-id", help="复用 thread_id 从 SQLite Checkpointer 恢复会话")
     return parser
 
 
@@ -50,7 +47,7 @@ def run_chat() -> None:
         try:
             question = input("你：").strip()
         except (EOFError, KeyboardInterrupt):
-            print("\n对话结束。")
+            print("\\n对话结束。")
             return
         if question.lower() in {"exit", "quit"}:
             return
@@ -63,31 +60,28 @@ def run_chat() -> None:
             for chunk in stream_chat(messages):
                 print(chunk, end="", flush=True)
                 parts.append(chunk)
-            print("\n")
+            print("\\n")
             messages.append(("ai", "".join(parts)))
         except Exception as exc:
             messages.pop()
-            print(f"\n流式请求失败：{exc}")
+            print(f"\\n流式请求失败：{exc}")
 
 
 def _message_text(message) -> str:
-    """Extract user-visible text from a LangChain message chunk."""
     content = getattr(message, "content", "")
     if isinstance(content, str):
         return content
     if isinstance(content, list):
-        parts = []
-        for block in content:
-            if isinstance(block, str):
-                parts.append(block)
-            elif isinstance(block, dict) and block.get("type") == "text":
-                parts.append(block.get("text", ""))
-        return "".join(parts)
+        return "".join(
+            block if isinstance(block, str) else block.get("text", "")
+            for block in content
+            if isinstance(block, str) or (isinstance(block, dict) and block.get("type") == "text")
+        )
     return ""
 
 
 def stream_agent_events(agent, messages, config):
-    """Yield both model message chunks and completed LangGraph node updates."""
+    """Yield model chunks and LangGraph node updates from one Agent turn."""
     for mode, chunk in agent.stream(
         {"messages": messages},
         config=config,
@@ -101,42 +95,28 @@ def stream_agent_events(agent, messages, config):
 
 
 def _print_agent_update(update) -> None:
-    """Print tool-call requests and tool results from LangGraph node updates."""
     for node_name, state_update in update.items():
-        node_messages = state_update.get("messages", []) if isinstance(state_update, dict) else []
-        for message in node_messages:
-            tool_calls = getattr(message, "tool_calls", None) or []
-            for tool_call in tool_calls:
-                name = tool_call.get("name", "unknown")
-                args = tool_call.get("args", {})
-                print(f"\n[Tool Call] {name}")
-                print(f"[Tool Args] {json.dumps(args, ensure_ascii=False)}")
-                print(f"[Tool Use] 正在执行 {name} ...", flush=True)
-
+        messages = state_update.get("messages", []) if isinstance(state_update, dict) else []
+        for message in messages:
+            for call in getattr(message, "tool_calls", None) or []:
+                print(f"\\n[Tool Call] {call.get('name', 'unknown')}")
+                print(f"[Tool Args] {json.dumps(call.get('args', {}), ensure_ascii=False)}")
+                print(f"[Tool Use] 正在执行 {call.get('name', 'tool')} ...", flush=True)
             if node_name == "tools" and getattr(message, "type", "") == "tool":
-                tool_name = getattr(message, "name", "tool")
+                name = getattr(message, "name", "tool")
                 result = _message_text(message)
                 preview = result if len(result) <= 800 else result[:800] + "...（结果已截断）"
-                print(f"\n[Tool Result] {tool_name}")
-                print(preview or "（工具返回空结果）")
-                print("[Tool Result] 执行完成\n", flush=True)
+                print(f"\\n[Tool Result] {name}\\n{preview}\\n[Tool Result] 执行完成\\n", flush=True)
 
 
 def run_agent(thread_id: str | None = None) -> None:
-    # Restrict checkpoint deserialization to the safe MessagePack allowlist.
     os.environ.setdefault("LANGGRAPH_STRICT_MSGPACK", "true")
-
     from langgraph.checkpoint.sqlite import SqliteSaver
+    from app.agent.factory import create_assistant_agent
 
-    from app.langchain_version.tools import create_assistant_agent
-
-    # A thread_id identifies one conversation. Reusing it resumes the checkpointed
-    # LangGraph state; a new ID starts an independent conversation.
     thread_id = thread_id or str(uuid.uuid4())
     config = {"configurable": {"thread_id": thread_id}}
     CHECKPOINT_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-
-    # Keep the SQLite connection alive for the whole interactive session.
     with SqliteSaver.from_conn_string(str(CHECKPOINT_DB_PATH)) as checkpointer:
         checkpointer.setup()
         agent = create_assistant_agent(streaming=True, checkpointer=checkpointer)
@@ -144,41 +124,30 @@ def run_agent(thread_id: str | None = None) -> None:
         print(f"当前 thread_id：{thread_id}")
         print(f"状态数据库：{CHECKPOINT_DB_PATH}")
         print("再次启动时使用 --thread-id <上面的 ID> 可恢复该会话。")
-
         while True:
             try:
                 question = input("你：").strip()
             except (EOFError, KeyboardInterrupt):
-                print("\n对话结束。")
+                print("\\n对话结束。")
                 return
             if question.lower() in {"exit", "quit"}:
                 return
             if not question:
                 continue
-
-            # The checkpointer owns message history. Send only the new user turn.
             print("助手：", end="", flush=True)
-            answer_parts = []
             try:
                 for event_type, payload, metadata in stream_agent_events(
-                    agent,
-                    [{"role": "user", "content": question}],
-                    config,
+                    agent, [{"role": "user", "content": question}], config
                 ):
                     if event_type == "update":
                         _print_agent_update(payload)
-                        continue
-
-                    if metadata.get("langgraph_node") != "model":
-                        continue
-                    text = _message_text(payload)
-                    if text:
-                        print(text, end="", flush=True)
-                        answer_parts.append(text)
-
-                print("\n")
+                    elif metadata.get("langgraph_node") == "model":
+                        chunk_text = _message_text(payload)
+                        if chunk_text:
+                            print(chunk_text, end="", flush=True)
+                print("\\n")
             except Exception as exc:
-                print(f"\nAgent 流式请求失败：{exc}")
+                print(f"\\nAgent 流式请求失败：{exc}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -199,13 +168,10 @@ def main(argv: list[str] | None = None) -> int:
         text = read_text(args, parser)
         functions = {"summary": summarize, "classify": classify, "keywords": extract_keywords, "extract": extract_news}
         result = functions[args.task](text)
-        if hasattr(result, "model_dump"):
-            print(json.dumps(result.model_dump(), ensure_ascii=False, indent=2))
-        else:
-            print(result)
+        print(json.dumps(result.model_dump(), ensure_ascii=False, indent=2) if hasattr(result, "model_dump") else result)
         return 0
     except KeyboardInterrupt:
-        print("\n任务已取消。", file=sys.stderr)
+        print("\\n任务已取消。", file=sys.stderr)
         return 130
     except Exception as exc:
         print(f"任务执行失败：{exc}", file=sys.stderr)
