@@ -15,7 +15,7 @@ wheels/
 data/index/*
 !data/index/.gitkeep
 data/checkpoints/
-eval/reports/*
+# eval/reports/*
 .artifacts/
 .pytest_cache/
 .ruff_cache/
