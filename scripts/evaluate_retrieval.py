@@ -59,21 +59,21 @@ def main() -> None:
     for index, sample in enumerate(dataset, start=1):
         results = retriever.retrieve(sample["query"], top_k=max_k, min_score=args.min_score)
         all_results.append(results)
-        print(f"\\n[{index}/{len(dataset)}] {sample.get('id', '未命名')}：{sample['query']}")
+        print(f"\n[{index}/{len(dataset)}] {sample.get('id', '未命名')}：{sample['query']}")
         for rank, result in enumerate(results, start=1):
             print(f"  {rank}. score={result['score']:.4f} source={result.get('source', '未知来源')} page={result.get('page', '-')} section={result.get('section', '-')}")
         for k in args.top_k:
             all_rows[k].append(retrieval_metrics(results, sample["relevant_items"], k))
-    print("\\n========== RAG Retrieval Evaluation ==========")
+    print("\n========== RAG Retrieval Evaluation ==========")
     print(f"{'K':<8}{'Precision@K':>16}{'Recall@K':>14}{'MRR':>12}")
     for k in args.top_k:
         metrics = aggregate_metrics(all_rows[k])
         print(f"{k:<8}{metrics['precision']:>16.4f}{metrics['recall']:>14.4f}{metrics['mrr']:>12.4f}")
-    print("\\n========== Retrieval Error Analysis ==========")
+    print("\n========== Retrieval Error Analysis ==========")
     for item in analyze_dataset(dataset, all_results, args.top_k):
         if item["category"] == "top1_hit":
             continue
-        print(f"\\nID: {item['id']}\\nQuery: {item['query']}\\nCategory: {item['category']}\\nFirst hit rank: {item['first_hit_rank']}")
+        print(f"\nID: {item['id']}\nQuery: {item['query']}\nCategory: {item['category']}\nFirst hit rank: {item['first_hit_rank']}")
         for name, hit in item["hits"].items():
             print(f"{name}: {hit}")
 
