@@ -108,7 +108,7 @@ def summarize_results(results: list[dict], limit: int = 5) -> list[dict]:
             "section": item.get("section"),
             "page": item.get("page"),
             "score": float(item["score"]),
-            "content_preview": str(item.get("content", "")).replace("\\n", " ")[:180],
+            "content_preview": str(item.get("content", "")).replace("\r\n", " ").replace("\n", " ")[:180],
         }
         for rank, item in enumerate(results[:limit], start=1)
     ]
@@ -136,17 +136,60 @@ def analyze_negative_dataset(
             "thresholded_results": summarize_results(filtered, max(top_k_values)),
         })
 
-    metrics = {}
-    for k in top_k_values:
-        false_positives = sum(bool(results[:k]) for results in filtered_results)
-        count = len(dataset)
-        metrics[str(k)] = {
-            "false_positive_rate": false_positives / count if count else 0.0,
-            "abstention_rate": (count - false_positives) / count if count else 0.0,
-            "false_positive_count": false_positives,
-            "negative_count": count,
-        }
+    false_positives = sum(bool(results) for results in filtered_results)
+    count = len(dataset)
+    metrics = {
+        "false_positive_rate": false_positives / count if count else 0.0,
+        "abstention_rate": (count - false_positives) / count if count else 0.0,
+        "false_positive_count": false_positives,
+        "negative_count": count,
+    }
     return {"metrics": metrics, "per_query": per_query}
+
+
+def score_summary(values: list[float]) -> dict:
+    """Summarize raw top-1 scores without treating similarity as probability."""
+    if not values:
+        return {"count": 0, "min": None, "p25": None, "median": None, "p75": None, "max": None}
+    ordered = sorted(float(value) for value in values)
+
+    def percentile(fraction: float) -> float:
+        position = (len(ordered) - 1) * fraction
+        lower = math.floor(position)
+        upper = math.ceil(position)
+        if lower == upper:
+            return ordered[lower]
+        return ordered[lower] * (upper - position) + ordered[upper] * (position - lower)
+
+    return {
+        "count": len(ordered),
+        "min": ordered[0],
+        "p25": percentile(0.25),
+        "median": percentile(0.5),
+        "p75": percentile(0.75),
+        "max": ordered[-1],
+    }
+
+
+def answerability_metrics(positive_results: list[list[dict]], negative_results: list[list[dict]]) -> dict:
+    """Query-level answerability classification induced by whether retrieval returned anything."""
+    tp = sum(bool(rows) for rows in positive_results)
+    fn = len(positive_results) - tp
+    fp = sum(bool(rows) for rows in negative_results)
+    tn = len(negative_results) - fp
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    recall = tp / (tp + fn) if tp + fn else 0.0
+    specificity = tn / (tn + fp) if tn + fp else 0.0
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    total = tp + tn + fp + fn
+    return {
+        "true_positive": tp, "false_negative": fn,
+        "false_positive": fp, "true_negative": tn,
+        "precision": precision, "recall": recall,
+        "specificity": specificity, "f1": f1,
+        "accuracy": (tp + tn) / total if total else 0.0,
+        "positive_count": tp + fn, "negative_count": tn + fp,
+    }
 
 
 def git_commit() -> str | None:
@@ -185,12 +228,13 @@ def markdown_report(report: dict) -> str:
         lines.extend([
             f"### min_score = {experiment['min_score']:.3f}",
             "",
-            "| K | Precision@K* | Recall@K | MRR |",
-            "|---:|---:|---:|---:|",
+            "| K | Precision@K | Precision@Returned* | Recall@K | MRR |",
+            "|---:|---:|---:|---:|---:|",
         ])
         for k, metrics in experiment["metrics"].items():
             lines.append(
                 f"| {k} | {metrics['precision']:.4f} | "
+                f"{metrics['precision_returned']:.4f} | "
                 f"{metrics['recall']:.4f} | {metrics['mrr']:.4f} |"
             )
         lines.extend([
@@ -203,30 +247,44 @@ def markdown_report(report: dict) -> str:
             "",
             "#### 负样本拒答表现",
             "",
-            "| K | False Positive Rate | Abstention Rate | FP 数量 |",
-            "|---:|---:|---:|---:|",
+            "| False Positive Rate | Abstention Rate | FP 数量 |",
+            "|---:|---:|---:|",
         ])
-        for k, negative_metrics in experiment["negative_analysis"]["metrics"].items():
-            lines.append(
-                f"| {k} | {negative_metrics['false_positive_rate']:.4f} | "
-                f"{negative_metrics['abstention_rate']:.4f} | "
-                f"{negative_metrics['false_positive_count']} |"
-            )
+        negative_metrics = experiment["negative_analysis"]["metrics"]
+        lines.append(
+            f"| {negative_metrics['false_positive_rate']:.4f} | "
+            f"{negative_metrics['abstention_rate']:.4f} | "
+            f"{negative_metrics['false_positive_count']} |"
+        )
         lines.extend(["", ""])
 
     lines.extend([
         "## 指标定义与实验边界",
         "",
         "- 指标对 Query 做宏平均。",
-        "- *Precision@K 按 source/page/section 去重后的检索单元计算，不是逐 chunk precision。",
-        "- Recall@K 的分母是人工标注 relevant_items 数量。",
+        "- Precision@K = Top-K 中命中的去重 source/page/section 单元数 / 固定 K；未返回满 K 条时仍以 K 为分母。",
+        "- Precision@Returned* = 命中的去重评估单元 / 实际返回的去重评估单元；用于观察返回结果纯度，不能替代固定 K 的 Precision@K。",
+        "- Recall@K 的分母是人工标注 relevant_items 数量；允许一条 Query 标注多个相关章节。",
         "- MRR 使用首次命中的排名。",
-        "- Empty Rate 是过滤阈值后无结果的 Query 比例。",
+        "- Empty Rate 是正样本过滤阈值后无结果的比例。",
+        "- 负样本 FPR / Abstention 是 Query-level 指标，与 K 无关；检索器只要返回至少一个候选就记为 false positive。",
+        "- Query-level answerability precision/recall/specificity/F1/accuracy 将“是否返回候选”作为可回答预测，不等于最终 LLM 答案正确率。",
+        "- Raw Top-1 score 分布用于观察正负样本分数重叠；相似度分数不是概率或置信度。",
         "- IndexFlatIP 返回原始内积分数；Query 与文档向量均 L2 归一化时，内积等于 cosine similarity。",
         "- 本报告记录实验配置和数据指纹；指标必须来自实际运行，不预填虚构数值。",
         "",
     ])
     return "\n".join(lines)
+
+
+def read_index_manifest() -> dict:
+    manifest_path = Path("data/index/langchain_faiss/index_manifest.json")
+    if not manifest_path.is_file():
+        return {"status": "missing; rebuild index with the current builder to record chunk settings"}
+    try:
+        return json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"status": f"unreadable: {exc}"}
 
 
 def parse_args():
@@ -296,7 +354,10 @@ def main():
         }
         negative_analysis = analyze_negative_dataset(
             negative_dataset, negative_raw, negative_filtered, args.top_k
-        ) if negative_dataset else {"metrics": {}, "per_query": []}
+        ) if negative_dataset else {"metrics": {
+            "false_positive_rate": 0.0, "abstention_rate": 0.0,
+            "false_positive_count": 0, "negative_count": 0,
+        }, "per_query": []}
         experiments.append({
             "min_score": float(threshold),
             "metrics": metrics_by_k,
@@ -307,6 +368,7 @@ def main():
             "error_analysis": categories,
             "per_query": analysis,
             "negative_analysis": negative_analysis,
+            "answerability_metrics": answerability_metrics(positive_filtered, negative_filtered),
         })
 
     source_files = sorted({
@@ -342,10 +404,26 @@ def main():
             "index_type": "FAISS IndexFlatIP",
             "distance_strategy": "MAX_INNER_PRODUCT",
             "score_definition": "raw inner product; cosine similarity for L2-normalized vectors",
-            "chunk_size": 500,
-            "chunk_overlap": 80,
+            "chunking": read_index_manifest(),
             "top_k": args.top_k,
             "thresholds": [float(x) for x in thresholds],
+        },
+        "score_diagnostics": {
+            "positive_raw_top1": score_summary([rows[0]["score"] for rows in positive_raw if rows]),
+            "negative_raw_top1": score_summary([rows[0]["score"] for rows in negative_raw if rows]),
+            "positive_relevant_best": score_summary([
+                result["score"]
+                for sample, rows in zip(positive_dataset, positive_raw)
+                for result in rows
+                if any(
+                    result.get("source", "").replace("\\\\", "/").endswith(
+                        label["source"].replace("\\\\", "/")
+                    )
+                    and result.get("section") == label.get("section")
+                    and ("page" not in label or result.get("page") == label["page"])
+                    for label in sample["relevant_items"]
+                )
+            ]),
         },
         "experiments": experiments,
     }
@@ -364,11 +442,12 @@ def main():
                 f"R={values['recall']:.4f}, MRR={values['mrr']:.4f}"
             )
         print(f"  Positive Empty Rate={experiment['empty_rate']:.4f}")
-        for k, values in experiment["negative_analysis"]["metrics"].items():
-            print(
-                f"  Negative K={k}: FPR={values['false_positive_rate']:.4f}, "
-                f"Abstention={values['abstention_rate']:.4f}"
-            )
+        values = experiment["negative_analysis"]["metrics"]
+        print(
+            f"  Negative query-level: FPR={values['false_positive_rate']:.4f}, "
+            f"Abstention={values['abstention_rate']:.4f}"
+        )
+        print(f"  Answerability F1={experiment['answerability_metrics']['f1']:.4f}")
 
 
 if __name__ == "__main__":
