@@ -1,7 +1,7 @@
 [project]
 name = "kb-pa"
 version = "0.1.0"
-description = "Add your description here"
+description = "LangChain-based Agent and RAG learning project"
 readme = "README.md"
 authors = [
     { name = "chen017", email = "2530270770@qq.com" }
