@@ -63,9 +63,21 @@ def load_dataset(path: Path) -> list[dict]:
         if sample_id in seen_ids:
             raise ValueError(f"{path}:{line_number} id 重复：{sample_id}")
         seen_ids.add(sample_id)
+        answerable = item.get("answerable", True)
+        if not isinstance(answerable, bool):
+            raise ValueError(f"{path}:{line_number} answerable 必须是布尔值")
         relevant = item.get("relevant_items")
-        if not isinstance(relevant, list) or not relevant:
-            raise ValueError(f"{path}:{line_number} relevant_items 必须是非空数组")
+        if not isinstance(relevant, list):
+            raise ValueError(f"{path}:{line_number} relevant_items 必须是数组")
+        if answerable and not relevant:
+            raise ValueError(f"{path}:{line_number} 正样本必须标注 relevant_items")
+        if not answerable and relevant:
+            raise ValueError(f"{path}:{line_number} 负样本 relevant_items 必须为空数组")
+        if not answerable:
+            if not isinstance(item.get("negative_type"), str) or not item["negative_type"].strip():
+                raise ValueError(f"{path}:{line_number} 负样本必须指定 negative_type")
+            if not isinstance(item.get("negative_reason"), str) or not item["negative_reason"].strip():
+                raise ValueError(f"{path}:{line_number} 负样本必须指定 negative_reason")
         for label in relevant:
             if not isinstance(label, dict) or not isinstance(label.get("source"), str):
                 raise ValueError(f"{path}:{line_number} relevant_item 必须包含 source")
@@ -80,10 +92,61 @@ def load_dataset(path: Path) -> list[dict]:
                     f"{path}:{line_number} 标注章节路径不在来源文件的 Markdown 标题层级中："
                     f"{label['section']}"
                 )
+        item["answerable"] = answerable
         rows.append(item)
     if not rows:
         raise ValueError(f"评估数据集为空：{path}")
     return rows
+
+
+def summarize_results(results: list[dict], limit: int = 5) -> list[dict]:
+    """保留可读的 Top-K 证据，便于人工复核失败案例。"""
+    return [
+        {
+            "rank": rank,
+            "source": item.get("source"),
+            "section": item.get("section"),
+            "page": item.get("page"),
+            "score": float(item["score"]),
+            "content_preview": str(item.get("content", "")).replace("\\n", " ")[:180],
+        }
+        for rank, item in enumerate(results[:limit], start=1)
+    ]
+
+
+def analyze_negative_dataset(
+    dataset: list[dict],
+    raw_results: list[list[dict]],
+    filtered_results: list[list[dict]],
+    top_k_values: list[int],
+) -> dict:
+    """负样本不计算 Recall；统计阈值后仍被检索器接受的比例。"""
+    if not (len(dataset) == len(raw_results) == len(filtered_results)):
+        raise ValueError("negative dataset 与检索结果数量不一致")
+    per_query = []
+    for sample, raw, filtered in zip(dataset, raw_results, filtered_results):
+        per_query.append({
+            "id": sample["id"],
+            "query": sample["query"],
+            "negative_type": sample["negative_type"],
+            "negative_reason": sample["negative_reason"],
+            "max_raw_score": float(raw[0]["score"]) if raw else None,
+            "category": "false_positive" if filtered else "abstained",
+            "top_results": summarize_results(raw, max(top_k_values)),
+            "thresholded_results": summarize_results(filtered, max(top_k_values)),
+        })
+
+    metrics = {}
+    for k in top_k_values:
+        false_positives = sum(bool(results[:k]) for results in filtered_results)
+        count = len(dataset)
+        metrics[str(k)] = {
+            "false_positive_rate": false_positives / count if count else 0.0,
+            "abstention_rate": (count - false_positives) / count if count else 0.0,
+            "false_positive_count": false_positives,
+            "negative_count": count,
+        }
+    return {"metrics": metrics, "per_query": per_query}
 
 
 def git_commit() -> str | None:
@@ -173,45 +236,67 @@ def main():
         raise ValueError("min_score 阈值必须是非空的有限数值列表")
 
     dataset = load_dataset(args.dataset)
+    positive_dataset = [sample for sample in dataset if sample["answerable"]]
+    negative_dataset = [sample for sample in dataset if not sample["answerable"]]
     max_k = max(args.top_k)
-    print(f"评估样本数：{len(dataset)}；Top-K：{args.top_k}；阈值：{thresholds}")
+    print(
+        f"评估样本数：{len(dataset)}（正样本 {len(positive_dataset)}，"
+        f"负样本 {len(negative_dataset)}）；Top-K：{args.top_k}；阈值：{thresholds}"
+    )
     service = RAGService()
 
     # BGE 向量 L2 归一化后，余弦相似度理论范围为 [-1, 1]。
-    # 先以低于该范围的阈值取回完整 Top-K，再在同一批结果上做阈值扫描。
+    # 先以低于该范围的阈值取回完整 Top-K，再在同一批候选上做阈值扫描。
     raw_results = [
         service.retrieve(sample["query"], top_k=max_k, min_score=-2.0)
         for sample in dataset
     ]
+    positive_raw = [results for sample, results in zip(dataset, raw_results) if sample["answerable"]]
+    negative_raw = [results for sample, results in zip(dataset, raw_results) if not sample["answerable"]]
 
     experiments = []
     for threshold in thresholds:
-        filtered = [
+        filtered_all = [
             [row for row in results if row["score"] >= threshold]
             for results in raw_results
+        ]
+        positive_filtered = [
+            results for sample, results in zip(dataset, filtered_all) if sample["answerable"]
+        ]
+        negative_filtered = [
+            results for sample, results in zip(dataset, filtered_all) if not sample["answerable"]
         ]
         metrics_by_k = {}
         for k in args.top_k:
             per_query = [
                 retrieval_metrics(results, sample["relevant_items"], k)
-                for sample, results in zip(dataset, filtered)
+                for sample, results in zip(positive_dataset, positive_filtered)
             ]
             metrics_by_k[str(k)] = aggregate_metrics(per_query)
-        analysis = analyze_dataset(dataset, filtered, args.top_k)
+        analysis = analyze_dataset(positive_dataset, positive_filtered, args.top_k)
+        for row, raw in zip(analysis, positive_raw):
+            row["raw_top_results"] = summarize_results(raw, max_k)
         categories = {
             key: sum(row["category"] == key for row in analysis)
             for key in ("top1_hit", "topk_only", "missed")
         }
+        negative_analysis = analyze_negative_dataset(
+            negative_dataset, negative_raw, negative_filtered, args.top_k
+        ) if negative_dataset else {"metrics": {}, "per_query": []}
         experiments.append({
             "min_score": float(threshold),
             "metrics": metrics_by_k,
-            "empty_rate": sum(not rows for rows in filtered) / len(dataset),
+            "empty_rate": (
+                sum(not rows for rows in positive_filtered) / len(positive_filtered)
+                if positive_filtered else 0.0
+            ),
             "error_analysis": categories,
             "per_query": analysis,
+            "negative_analysis": negative_analysis,
         })
 
     source_files = sorted({
-        label["source"] for sample in dataset for label in sample["relevant_items"]
+        label["source"] for sample in positive_dataset for label in sample["relevant_items"]
     })
     corpus = [
         {"path": source, "sha256": sha256_file(Path(source))}
@@ -231,6 +316,8 @@ def main():
             "path": str(args.dataset),
             "sha256": sha256_file(args.dataset),
             "query_count": len(dataset),
+            "positive_count": len(positive_dataset),
+            "negative_count": len(negative_dataset),
         },
         "corpus": corpus,
         "configuration": {
@@ -262,7 +349,12 @@ def main():
                 f"  K={k}: P={values['precision']:.4f}, "
                 f"R={values['recall']:.4f}, MRR={values['mrr']:.4f}"
             )
-        print(f"  Empty Rate={experiment['empty_rate']:.4f}")
+        print(f"  Positive Empty Rate={experiment['empty_rate']:.4f}")
+        for k, values in experiment["negative_analysis"]["metrics"].items():
+            print(
+                f"  Negative K={k}: FPR={values['false_positive_rate']:.4f}, "
+                f"Abstention={values['abstention_rate']:.4f}"
+            )
 
 
 if __name__ == "__main__":
