@@ -146,5 +146,5 @@ def test_score_summary_reports_interpolated_percentiles():
     result = score_summary([0.2, 0.4, 0.6, 0.8])
     assert result["count"] == 4
     assert result["median"] == 0.5
-    assert result["p25"] == 0.35
-    assert result["p75"] == 0.65
+    assert result["p25"] == pytest.approx(0.35)
+    assert result["p75"] == pytest.approx(0.65)
