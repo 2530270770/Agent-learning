@@ -30,6 +30,7 @@ def test_retrieval_metrics_miss_first_and_hit_second():
     result = retrieval_metrics(retrieved, relevant, k=2)
 
     assert result["precision"] == 0.5
+    assert result["precision_returned"] == 1.0
     assert result["recall"] == 1.0
     assert result["mrr"] == 0.5
 
@@ -43,7 +44,8 @@ def test_retrieval_metrics_deduplicates_chunks_in_same_unit():
 
     result = retrieval_metrics(retrieved, relevant, k=2)
 
-    assert result["precision"] == 1.0
+    assert result["precision"] == 0.5
+    assert result["precision_returned"] == 1.0
     assert result["recall"] == 1.0
     assert result["mrr"] == 1.0
 
@@ -57,6 +59,8 @@ def test_retrieval_metrics_can_match_source_level_annotation():
 
     result = retrieval_metrics(retrieved, relevant, k=2)
 
+    assert result["precision"] == 1.0
+    assert result["precision_returned"] == 1.0
     assert result["recall"] == 1.0
     assert result["mrr"] == 1.0
 
@@ -70,13 +74,13 @@ def test_retrieval_metrics_validates_arguments():
 
 def test_aggregate_metrics_uses_macro_average():
     rows = [
-        {"precision": 1.0, "recall": 0.5, "mrr": 1.0},
-        {"precision": 0.0, "recall": 1.0, "mrr": 0.0},
+        {"precision": 1.0, "precision_returned": 1.0, "recall": 0.5, "mrr": 1.0},
+        {"precision": 0.0, "precision_returned": 0.0, "recall": 1.0, "mrr": 0.0},
     ]
 
     result = aggregate_metrics(rows)
 
-    assert result == {"precision": 0.5, "recall": 0.75, "mrr": 0.5}
+    assert result == {"precision": 0.5, "precision_returned": 0.5, "recall": 0.75, "mrr": 0.5}
 
 
 def test_aggregate_metrics_rejects_empty_input():
