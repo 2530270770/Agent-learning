@@ -287,8 +287,9 @@ def main():
             ]
             metrics_by_k[str(k)] = aggregate_metrics(per_query)
         analysis = analyze_dataset(positive_dataset, positive_filtered, args.top_k)
-        for row, raw in zip(analysis, positive_raw):
+        for row, raw, thresholded in zip(analysis, positive_raw, positive_filtered):
             row["raw_top_results"] = summarize_results(raw, max_k)
+            row["thresholded_results"] = summarize_results(thresholded, max_k)
         categories = {
             key: sum(row["category"] == key for row in analysis)
             for key in ("top1_hit", "topk_only", "missed")
