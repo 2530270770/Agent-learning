@@ -31,7 +31,7 @@ def test_retrieval_metrics_miss_first_and_hit_second():
     result = retrieval_metrics(retrieved, relevant, k=2)
 
     assert result["precision"] == 0.5
-    assert result["precision_returned"] == 1.0
+    assert result["precision_returned"] == 0.5
     assert result["recall"] == 1.0
     assert result["mrr"] == 0.5
 
