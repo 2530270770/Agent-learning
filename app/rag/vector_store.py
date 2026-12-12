@@ -242,15 +242,60 @@ class MilvusVectorStore:
         schema = self.client.create_schema(
             auto_id=False, enable_dynamic_field=False
         )
+        # Keep the schema compatible with MilvusDenseRetriever's existing
+        # Collection contract. VectorRecord.id maps to the stable chunk_id.
         schema.add_field(
-            field_name="id", datatype=DataType.VARCHAR, is_primary=True,
+            field_name="chunk_id",
+            datatype=DataType.VARCHAR,
+            is_primary=True,
+            max_length=512,
+        )
+        schema.add_field(
+            field_name="document_id", datatype=DataType.VARCHAR, max_length=256
+        )
+        schema.add_field(
+            field_name="document_version_id",
+            datatype=DataType.VARCHAR,
             max_length=256,
         )
         schema.add_field(
-            field_name="embedding", datatype=DataType.FLOAT_VECTOR,
+            field_name="content", datatype=DataType.VARCHAR, max_length=65535
+        )
+        schema.add_field(
+            field_name="source", datatype=DataType.VARCHAR, max_length=4096
+        )
+        schema.add_field(field_name="chunk_index", datatype=DataType.INT64)
+        schema.add_field(
+            field_name="page", datatype=DataType.INT64, nullable=True
+        )
+        schema.add_field(
+            field_name="section_path",
+            datatype=DataType.VARCHAR,
+            max_length=4096,
+            nullable=True,
+        )
+        schema.add_field(
+            field_name="parent_chunk_id",
+            datatype=DataType.VARCHAR,
+            max_length=512,
+            nullable=True,
+        )
+        schema.add_field(
+            field_name="root_chunk_id",
+            datatype=DataType.VARCHAR,
+            max_length=512,
+            nullable=True,
+        )
+        schema.add_field(field_name="chunk_level", datatype=DataType.INT64)
+        schema.add_field(
+            field_name="content_hash", datatype=DataType.VARCHAR, max_length=64
+        )
+        schema.add_field(field_name="metadata", datatype=DataType.JSON)
+        schema.add_field(
+            field_name="embedding",
+            datatype=DataType.FLOAT_VECTOR,
             dim=self.dimension,
         )
-        schema.add_field(field_name="payload", datatype=DataType.JSON)
         index_params = self.client.prepare_index_params()
         index_params.add_index(
             field_name="embedding",
@@ -265,24 +310,20 @@ class MilvusVectorStore:
 
     def add(self, records: Sequence[VectorRecord]) -> None:
         _validate_batch(records, self.dimension)
-        rows = [
-            {"id": record.id, "embedding": record.embedding, "payload": record.payload}
-            for record in records
-        ]
+        rows = [self._to_milvus_row(record) for record in records]
         self.client.insert(collection_name=self.collection_name, data=rows)
 
     def update(self, records: Sequence[VectorRecord]) -> None:
         _validate_batch(records, self.dimension)
-        rows = [
-            {"id": record.id, "embedding": record.embedding, "payload": record.payload}
-            for record in records
-        ]
+        rows = [self._to_milvus_row(record) for record in records]
         self.client.upsert(collection_name=self.collection_name, data=rows)
 
     def delete(self, ids: Sequence[str]) -> None:
         if not ids:
             return
-        expression = "id in [" + ", ".join(json.dumps(item) for item in ids) + "]"
+        expression = (
+            "chunk_id in [" + ", ".join(json.dumps(item) for item in ids) + "]"
+        )
         self.client.delete(
             collection_name=self.collection_name, filter=expression
         )
@@ -300,17 +341,60 @@ class MilvusVectorStore:
             anns_field="embedding",
             search_params={"metric_type": self.metric_type, "params": {}},
             limit=top_k,
-            output_fields=["payload"],
+            output_fields=[
+                "chunk_id",
+                "document_id",
+                "document_version_id",
+                "content",
+                "source",
+                "chunk_index",
+                "page",
+                "section_path",
+                "parent_chunk_id",
+                "root_chunk_id",
+                "chunk_level",
+                "content_hash",
+                "metadata",
+            ],
         )
         hits = response[0] if response else []
-        return [
-            VectorSearchHit(
-                id=str(hit["id"]),
-                score=float(hit["distance"]),
-                payload=dict((hit.get("entity") or {}).get("payload") or {}),
+        results = []
+        for hit in hits:
+            entity = dict(hit.get("entity") or {})
+            payload = dict(entity.get("metadata") or {})
+            payload.update(
+                {key: value for key, value in entity.items() if key != "metadata"}
             )
-            for hit in hits
-        ]
+            results.append(
+                VectorSearchHit(
+                    id=str(entity.get("chunk_id") or hit["id"]),
+                    score=float(hit["distance"]),
+                    payload=payload,
+                )
+            )
+        return results
+
+    @staticmethod
+    def _to_milvus_row(record: VectorRecord) -> dict[str, Any]:
+        payload = record.payload
+        return {
+            "chunk_id": record.id,
+            "document_id": str(payload.get("document_id") or "unknown"),
+            "document_version_id": str(
+                payload.get("document_version_id") or "unknown"
+            ),
+            "content": str(payload.get("content") or ""),
+            "source": str(payload.get("source") or "unknown"),
+            "chunk_index": int(payload.get("chunk_index") or 0),
+            "page": payload.get("page"),
+            "section_path": payload.get("section_path"),
+            "parent_chunk_id": payload.get("parent_chunk_id"),
+            "root_chunk_id": payload.get("root_chunk_id"),
+            "chunk_level": int(payload.get("chunk_level") or 1),
+            "content_hash": str(payload.get("content_hash") or ""),
+            "metadata": payload,
+            "embedding": record.embedding,
+        }
 
     def close(self) -> None:
         close = getattr(self.client, "close", None)
