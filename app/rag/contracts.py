@@ -135,8 +135,8 @@ class RetrievalCandidate(BaseModel):
                 "retriever": self.retriever,
             }
         )
-        if self.section_path and "section" not in item:
-            item["section"] = self.section_path
+        if self.chunk.section_path and "section" not in item:
+            item["section"] = self.chunk.section_path
         return item
 
 
