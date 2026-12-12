@@ -54,6 +54,7 @@ class VectorStore(Protocol):
     metric_type: str
     score_direction: str
 
+    def reset(self) -> None: ...
     def add(self, records: Sequence[VectorRecord]) -> None: ...
     def update(self, records: Sequence[VectorRecord]) -> None: ...
     def delete(self, ids: Sequence[str]) -> None: ...
@@ -120,6 +121,13 @@ class FaissVectorStore:
             self._next_id = int(saved["next_id"])
         else:
             self._index = faiss.IndexIDMap2(faiss.IndexFlatIP(dimension))
+
+    def reset(self) -> None:
+        self._index = self._faiss.IndexIDMap2(self._faiss.IndexFlatIP(self.dimension))
+        self._id_to_int.clear()
+        self._int_to_record.clear()
+        self._next_id = 1
+        self._persist()
 
     def add(self, records: Sequence[VectorRecord]) -> None:
         _validate_batch(records, self.dimension)
@@ -323,6 +331,12 @@ class MilvusVectorStore:
             collection_name=self.collection_name,
             schema=schema,
             index_params=index_params,
+        )
+
+    def reset(self) -> None:
+        # A full rebuild must remove records for deleted source files too.
+        self.client.delete(
+            collection_name=self.collection_name, filter='chunk_id != ""'
         )
 
     def add(self, records: Sequence[VectorRecord]) -> None:
