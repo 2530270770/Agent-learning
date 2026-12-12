@@ -102,6 +102,11 @@ LLM_THINKING_ENABLED=false
 TAVILY_API_KEY=你的_Tavily_API_Key
 APP_ENV=dev
 LOG_LEVEL=INFO
+VECTOR_STORE_BACKEND=faiss
+FAISS_INDEX_DIR=data/index/langchain_faiss
+MILVUS_URI=http://localhost:19530
+MILVUS_COLLECTION_NAME=knowledge_chunks
+MILVUS_METRIC_TYPE=IP
 ```
 
 不要将真实 API Key 或本地数据文件提交到 Git。
@@ -116,7 +121,7 @@ LOG_LEVEL=INFO
 uv run python -m scripts.build_knowledge_base_langchain
 ```
 
-默认使用 `.env` 中的 `VECTOR_STORE_BACKEND`（默认 `faiss`）。FAISS 数据保存在 `data/index/langchain_faiss/`；Milvus 使用 `MILVUS_URI` 和 `MILVUS_COLLECTION_NAME`。可通过 `--backend milvus` 临时切换。每次构建默认执行全量重建，会清理所选后端旧记录，避免已删除文档的 Chunk 残留。
+默认使用 `.env` 中的 `VECTOR_STORE_BACKEND`（默认 `faiss`）。如需使用 Milvus，先执行 `uv sync --extra milvus` 并启动 Milvus 服务。FAISS 数据保存在 `data/index/langchain_faiss/`；Milvus 使用 `MILVUS_URI` 和 `MILVUS_COLLECTION_NAME`。可通过 `--backend milvus` 临时切换。每次构建默认执行全量重建，会清理所选后端旧记录，避免已删除文档的 Chunk 残留。
 
 ### 启动 Agent
 

@@ -1,4 +1,4 @@
-"""评估 Agent 实际使用的 LangChain FAISS Retriever，并执行阈值扫描。"""
+"""评估 Agent 实际使用的配置化 DenseRetriever，并执行阈值扫描。"""
 import argparse
 import hashlib
 import importlib.metadata
