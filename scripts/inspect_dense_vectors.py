@@ -1,11 +1,12 @@
-"""Inspect BGE embedding norms on the real corpus and verify FAISS IP ordering."""
+"""Inspect BGE embedding norms and verify inner-product ranking semantics."""
+
 import argparse
 
 import faiss
 import numpy as np
 
 from app.knowledge.embeddings import EmbeddingModel
-from app.rag.retriever import load_and_split
+from app.knowledge.pipeline import load_and_split
 
 
 def inspect_vectors(name: str, vectors: np.ndarray) -> None:
@@ -25,7 +26,7 @@ def inspect_vectors(name: str, vectors: np.ndarray) -> None:
         raise ValueError(f"{name} 未通过 finite / L2 normalization 检查")
 
 
-def inspect_faiss() -> None:
+def inspect_inner_product() -> None:
     vectors = np.array([[1, 0], [0.8, 0.6], [0, 1]], dtype=np.float32)
     query = np.array([[1, 0]], dtype=np.float32)
     faiss.normalize_L2(vectors)
@@ -41,7 +42,7 @@ def inspect_faiss() -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="检查真实 BGE 向量范数和 FAISS 内积分数")
+    parser = argparse.ArgumentParser(description="检查 BGE 向量范数和 FAISS 内积分数")
     parser.add_argument("--source-dir", default="data/raw/knowledge")
     parser.add_argument("--query", default="Kubernetes Service 如何选择后端 Pod？")
     parser.add_argument("--limit", type=int, default=0, help="只检查前 N 个 chunk；0 表示全部")
@@ -53,14 +54,14 @@ def main() -> None:
     if not chunks:
         raise ValueError(f"没有可检查的文档：{args.source_dir}")
     if args.limit:
-        chunks = chunks[:args.limit]
+        chunks = chunks[: args.limit]
 
     embedding = EmbeddingModel()
     doc_vectors = embedding.encode_documents([chunk.page_content for chunk in chunks])
     query_vectors = embedding.encode_query(args.query)
     inspect_vectors("Document Vectors", doc_vectors)
     inspect_vectors("Query Vector", query_vectors)
-    inspect_faiss()
+    inspect_inner_product()
 
 
 if __name__ == "__main__":

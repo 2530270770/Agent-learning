@@ -9,7 +9,10 @@ from app.rag.vector_store_retriever import VectorStoreDenseRetriever
 
 class FakeEmbeddingModel:
     def encode_documents(self, texts):
-        return np.asarray([[1.0, 0.0] if "first" in text else [0.0, 1.0] for text in texts], dtype=np.float32)
+        return np.asarray(
+            [[1.0, 0.0] if "first" in text else [0.0, 1.0] for text in texts],
+            dtype=np.float32,
+        )
 
     def encode_query(self, query):
         return np.asarray([[1.0, 0.0]], dtype=np.float32)
@@ -42,14 +45,19 @@ class FakeVectorStore:
     def search(self, query_vector, *, top_k=5):
         ranked = sorted(
             self.records.values(),
-            key=lambda record: sum(a * b for a, b in zip(query_vector, record.embedding)),
+            key=lambda record: sum(
+                a * b for a, b in zip(query_vector, record.embedding)
+            ),
             reverse=True,
         )
         from app.rag.vector_store import VectorSearchHit
+
         return [
             VectorSearchHit(
                 id=record.id,
-                score=sum(a * b for a, b in zip(query_vector, record.embedding)),
+                score=sum(
+                    a * b for a, b in zip(query_vector, record.embedding)
+                ),
                 payload=record.payload,
             )
             for record in ranked[:top_k]
@@ -108,23 +116,24 @@ def test_vector_store_dense_retriever_maps_hits_to_rag_contracts():
     store = FakeVectorStore()
     from app.rag.vector_store import VectorRecord
 
-    store.add([
-        VectorRecord(
-            id="chunk-1",
-            embedding=[1.0, 0.0],
-            payload={
-                "content": "first chunk",
-                "source": "guide.md",
-                "document_id": "doc-1",
-                "document_version_id": "ver-1",
-                "chunk_index": 0,
-                "content_hash": "hash-1",
-            },
-        )
-    ])
-    retriever = VectorStoreDenseRetriever(
-        store, embedding_model=FakeEmbeddingModel()
+    store.add(
+        [
+            VectorRecord(
+                id="chunk-1",
+                embedding=[1.0, 0.0],
+                payload={
+                    "chunk_id": "chunk-1",
+                    "content": "first chunk",
+                    "source": "guide.md",
+                    "document_id": "doc-1",
+                    "document_version_id": "ver-1",
+                    "chunk_index": 0,
+                    "content_hash": "hash-1",
+                },
+            )
+        ]
     )
+    retriever = VectorStoreDenseRetriever(store, embedding_model=FakeEmbeddingModel())
     result = retriever.retrieve("query", min_score=0.5)
 
     assert len(result.candidates) == 1

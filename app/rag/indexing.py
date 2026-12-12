@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from app.knowledge.embeddings import EmbeddingModel
-from app.rag.retriever import load_and_split
+from app.knowledge.pipeline import load_and_split
 from app.rag.vector_store import VectorRecord
 from app.rag.vector_store_factory import create_vector_store
 
@@ -21,11 +21,7 @@ def build_knowledge_base(
     embedding_model: EmbeddingModel | None = None,
     reset: bool = True,
 ) -> dict[str, Any]:
-    """Load, split, embed, and write all chunks to the configured VectorStore.
-
-    A rebuild resets the selected backend before inserting the current corpus,
-    so removed/renamed source files cannot leave stale chunks behind.
-    """
+    """Load, split, embed, and write all chunks to the configured VectorStore."""
     if chunk_size <= 0:
         raise ValueError("chunk_size 必须大于 0")
     if chunk_overlap < 0 or chunk_overlap >= chunk_size:
@@ -47,14 +43,10 @@ def build_knowledge_base(
     records: list[VectorRecord] = []
     dimension: int | None = None
 
-    # Complete loading/splitting/embedding before clearing the live index.
-    # This prevents a model/download/encoding failure from destroying the
-    # previously usable knowledge base.
+    # Finish embedding before clearing the live index.
     for start in range(0, len(documents), batch_size):
         batch = documents[start : start + batch_size]
-        vectors = encoder.encode_documents(
-            [item.page_content for item in batch]
-        )
+        vectors = encoder.encode_documents([item.page_content for item in batch])
         if dimension is None:
             dimension = int(vectors.shape[1])
         elif int(vectors.shape[1]) != dimension:
@@ -73,6 +65,7 @@ def build_knowledge_base(
 
     if dimension is None:
         raise ValueError("没有生成任何 Embedding")
+
     store = None
     try:
         store = create_vector_store(dimension=dimension, backend=backend)
