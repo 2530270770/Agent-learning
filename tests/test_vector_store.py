@@ -25,16 +25,16 @@ class FakeMilvusClient:
 
     def insert(self, collection_name, data):
         for row in data:
-            if row["id"] in self.rows:
+            if row["chunk_id"] in self.rows:
                 raise ValueError("duplicate primary key")
-            self.rows[row["id"]] = row
+            self.rows[row["chunk_id"]] = row
 
     def upsert(self, collection_name, data):
         for row in data:
-            self.rows[row["id"]] = row
+            self.rows[row["chunk_id"]] = row
 
     def delete(self, collection_name, filter):
-        ids = filter.removeprefix("id in [").removesuffix("]").split(", ")
+        ids = filter.removeprefix("chunk_id in [").removesuffix("]").split(", ")
         for raw_id in ids:
             self.rows.pop(json.loads(raw_id), None)
 
@@ -47,7 +47,7 @@ class FakeMilvusClient:
         )
         return [[
             {
-                "id": row["id"],
+                "id": row["chunk_id"],
                 "distance": sum(
                     a * b for a, b in zip(query, row["embedding"])
                 ),
