@@ -1,0 +1,181 @@
+"""Stable data contracts shared by retrieval, ranking, tracing, and evaluation."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+
+def _stable_id(prefix: str, *parts: str) -> str:
+    payload = json.dumps(parts, ensure_ascii=False, separators=(",", ":"))
+    digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+    return f"{prefix}_{digest}"
+
+
+class ChunkRecord(BaseModel):
+    """A content chunk with stable document, version, and chunk identity."""
+
+    model_config = ConfigDict(frozen=True)
+
+    chunk_id: str
+    document_id: str
+    document_version_id: str
+    content: str
+    source: str
+    chunk_index: int = Field(ge=0)
+    page: int | None = None
+    section_path: str | None = None
+    parent_chunk_id: str | None = None
+    root_chunk_id: str | None = None
+    chunk_level: int = Field(default=1, ge=1)
+    content_hash: str
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+    @classmethod
+    def from_document(
+        cls,
+        content: str,
+        metadata: dict[str, Any],
+        *,
+        fallback_rank: int = 0,
+    ) -> "ChunkRecord":
+        """Build a record from current FAISS metadata, including legacy indexes.
+
+        New indexes carry source-file version hashes. Older indexes are assigned
+        deterministic legacy identities so they remain queryable until rebuilt.
+        """
+        source = str(metadata.get("source") or "unknown")
+        section = metadata.get("section_path") or metadata.get("section")
+        page = metadata.get("page")
+        chunk_index = metadata.get("chunk_index", fallback_rank)
+        try:
+            chunk_index = int(chunk_index)
+        except (TypeError, ValueError):
+            chunk_index = fallback_rank
+        chunk_index = max(chunk_index, 0)
+
+        content_hash = hashlib.sha256(content.encode("utf-8")).hexdigest()
+        document_id = str(metadata.get("document_id") or _stable_id("doc", source))
+        version_id = str(
+            metadata.get("document_version_id")
+            or _stable_id("legacyver", source)
+        )
+        chunk_id = str(
+            metadata.get("chunk_id")
+            or _stable_id(
+                "chunk",
+                version_id,
+                str(metadata.get("chunker_version") or "legacy"),
+                str(chunk_index),
+                str(page or ""),
+                str(section or ""),
+                content_hash,
+            )
+        )
+        return cls(
+            chunk_id=chunk_id,
+            document_id=document_id,
+            document_version_id=version_id,
+            content=content,
+            source=source,
+            chunk_index=chunk_index,
+            page=int(page) if page is not None else None,
+            section_path=str(section) if section else None,
+            parent_chunk_id=metadata.get("parent_chunk_id"),
+            root_chunk_id=metadata.get("root_chunk_id"),
+            chunk_level=int(metadata.get("chunk_level") or 1),
+            content_hash=str(metadata.get("content_hash") or content_hash),
+            metadata=dict(metadata),
+        )
+
+
+class RetrievalCandidate(BaseModel):
+    """One chunk's position and score in a specific retrieval/ranking stage."""
+
+    model_config = ConfigDict(frozen=True)
+
+    chunk: ChunkRecord
+    retriever: str = "dense"
+    rank: int = Field(ge=1)
+    raw_score: float | None = None
+    dense_rank: int | None = Field(default=None, ge=1)
+    sparse_rank: int | None = Field(default=None, ge=1)
+    rrf_score: float | None = None
+    rerank_score: float | None = None
+
+    @field_validator("raw_score", "rrf_score", "rerank_score")
+    @classmethod
+    def validate_finite_scores(cls, value: float | None) -> float | None:
+        if value is not None:
+            import math
+
+            if not math.isfinite(value):
+                raise ValueError("score 必须是有限数值")
+        return value
+
+    def to_legacy_dict(self) -> dict[str, Any]:
+        """Project the structured candidate into the existing evaluation format."""
+        item = dict(self.chunk.metadata)
+        item.update(
+            {
+                "chunk_id": self.chunk.chunk_id,
+                "document_id": self.chunk.document_id,
+                "document_version_id": self.chunk.document_version_id,
+                "content_hash": self.chunk.content_hash,
+                "content": self.chunk.content,
+                "source": self.chunk.source,
+                "chunk_index": self.chunk.chunk_index,
+                "page": self.chunk.page,
+                "section_path": self.chunk.section_path,
+                "score": self.raw_score,
+                "rank": self.rank,
+                "retriever": self.retriever,
+            }
+        )
+        if self.section_path and "section" not in item:
+            item["section"] = self.section_path
+        return item
+
+
+class RetrievalTraceCandidate(BaseModel):
+    """Small, content-free trace entry for a candidate considered by retrieval."""
+
+    model_config = ConfigDict(frozen=True)
+
+    chunk_id: str
+    rank: int = Field(ge=1)
+    raw_score: float | None = None
+    accepted: bool
+    filter_reason: str | None = None
+
+
+class RetrievalTrace(BaseModel):
+    """Explainable record of one retrieval operation; deliberately excludes text."""
+
+    model_config = ConfigDict(frozen=True)
+
+    trace_id: str
+    query: str
+    retrieval_mode: str = "dense"
+    candidate_count: int = Field(ge=0)
+    returned_count: int = Field(ge=0)
+    filtered_count: int = Field(ge=0)
+    elapsed_ms: float = Field(ge=0)
+    candidates: tuple[RetrievalTraceCandidate, ...] = ()
+    filter_reasons: dict[str, int] = Field(default_factory=dict)
+
+
+class RetrievalResult(BaseModel):
+    """Structured retrieval output consumed by services and evaluation."""
+
+    model_config = ConfigDict(frozen=True)
+
+    candidates: tuple[RetrievalCandidate, ...]
+    trace: RetrievalTrace
+
+    def to_legacy_dicts(self) -> list[dict[str, Any]]:
+        """Compatibility projection for prompt formatting and existing metrics."""
+        return [candidate.to_legacy_dict() for candidate in self.candidates]

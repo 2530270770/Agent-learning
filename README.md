@@ -8,7 +8,7 @@
 - **Agent**：使用 LangChain `create_agent` 与 `@tool`，支持天气查询、Tavily 网页搜索和本地知识库检索。
 - **流式执行**：通过 LangGraph `stream_mode=["messages", "updates"]` 同时观察模型文本、工具调用和工具结果。
 - **会话持久化**：通过 SQLite Checkpointer 和 `thread_id` 恢复多轮消息状态。
-- **RAG**：TXT / Markdown / PDF / DOCX 加载、文本切分、BGE Embedding、LangChain FAISS 检索、来源 metadata 和 Token Budget。
+- **RAG**：TXT / Markdown / PDF / DOCX 加载、文本切分、BGE Embedding、LangChain FAISS 检索、稳定 Chunk 身份、结构化 RetrievalCandidate / RetrievalResult、Retrieval Trace 和 Token Budget。
 - **检索评估**：离线评估与 Agent 共用同一个 `KnowledgeRetriever`，避免评估旧索引实现。
 
 ## 目录结构
@@ -22,6 +22,8 @@ Agent-learning/
 │   │   ├── tools.py
 │   │   └── factory.py
 │   ├── rag/                   # RAG 检索适配器与应用服务
+│   │   ├── contracts.py
+│   │   ├── tracing.py
 │   │   ├── retriever.py
 │   │   └── service.py
 │   ├── knowledge/             # 与框架无关的文档和向量化基础能力

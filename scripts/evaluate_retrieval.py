@@ -366,7 +366,7 @@ def main():
     # BGE 向量 L2 归一化后，余弦相似度理论范围为 [-1, 1]。
     # 先以低于该范围的阈值取回完整 Top-K，再在同一批候选上做阈值扫描。
     raw_results = [
-        service.retrieve(sample["query"], top_k=max_k, min_score=-2.0)
+        [candidate.to_legacy_dict() for candidate in service.retrieve(sample["query"], top_k=max_k, min_score=-2.0).candidates]
         for sample in dataset
     ]
     positive_raw = [results for sample, results in zip(dataset, raw_results) if sample["answerable"]]

@@ -50,6 +50,8 @@ def main() -> None:
         "index_type": "FAISS IndexFlatIP",
         "distance_strategy": "MAX_INNER_PRODUCT",
         "chunk_count": len(documents),
+        "identity_schema_version": 1,
+        "chunker_version": f"recursive-char-v1:{args.chunk_size}:{args.chunk_overlap}",
     }
     manifest_path = INDEX_DIR / "index_manifest.json"
     manifest_path.write_text(
