@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
-from typing import Any, Protocol, Sequence, runtime_checkable
+from typing import Any, Literal, Protocol, Sequence, runtime_checkable
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -41,11 +41,18 @@ class VectorSearchHit(BaseModel):
     id: str
     score: float
     payload: dict[str, Any] = Field(default_factory=dict)
+    score_metric: Literal["IP", "COSINE", "L2"] = "IP"
+    score_direction: Literal["higher_is_better", "lower_is_better"] = (
+        "higher_is_better"
+    )
 
 
 @runtime_checkable
 class VectorStore(Protocol):
     """Storage contract shared by local FAISS and service-based Milvus."""
+
+    metric_type: str
+    score_direction: str
 
     def add(self, records: Sequence[VectorRecord]) -> None: ...
     def update(self, records: Sequence[VectorRecord]) -> None: ...
@@ -72,6 +79,9 @@ def _validate_batch(records: Sequence[VectorRecord], dimension: int) -> None:
 
 class FaissVectorStore:
     """Persistent FAISS IndexIDMap2 store; deletion uses stable external IDs."""
+
+    metric_type = "IP"
+    score_direction = "higher_is_better"
 
     def __init__(self, dimension: int, index_dir: str | Path):
         if dimension <= 0:
@@ -175,7 +185,11 @@ class FaissVectorStore:
             if item is not None:
                 hits.append(
                     VectorSearchHit(
-                        id=item["id"], score=float(score), payload=item["payload"]
+                        id=item["id"],
+                        score=float(score),
+                        payload=item["payload"],
+                        score_metric=self.metric_type,
+                        score_direction=self.score_direction,
                     )
                 )
         return hits
@@ -219,6 +233,9 @@ class MilvusVectorStore:
         self.dimension = dimension
         self.collection_name = collection_name
         self.metric_type = metric
+        self.score_direction = (
+            "lower_is_better" if metric == "L2" else "higher_is_better"
+        )
         if client is None:
             try:
                 from pymilvus import MilvusClient
@@ -370,6 +387,8 @@ class MilvusVectorStore:
                     id=str(entity.get("chunk_id") or hit["id"]),
                     score=float(hit["distance"]),
                     payload=payload,
+                    score_metric=self.metric_type,
+                    score_direction=self.score_direction,
                 )
             )
         return results
