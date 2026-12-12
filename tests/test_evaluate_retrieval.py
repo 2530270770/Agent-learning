@@ -7,12 +7,14 @@ from scripts.evaluate_retrieval import load_dataset
 
 def test_load_dataset_reads_jsonl(tmp_path):
     dataset_path = tmp_path / "rag_qa.jsonl"
+    source_path = tmp_path / "guide.pdf"
+    source_path.write_bytes(b"test pdf placeholder")
     dataset_path.write_text(
         json.dumps(
             {
                 "id": "q1",
                 "query": "奖学金申请条件是什么？",
-                "relevant_items": [{"source": "guide.pdf", "page": 2}],
+                "relevant_items": [{"source": str(source_path), "page": 2}],
             },
             ensure_ascii=False,
         )
@@ -31,8 +33,9 @@ def test_load_dataset_rejects_todo_source(tmp_path):
     dataset_path.write_text(
         json.dumps(
             {
+                "id": "q-todo",
                 "query": "问题",
-                "relevant_items": [{"source": "TODO: replace me"}],
+                "relevant_items": [{"source": "TODO: replace me", "section": "待补充"}],
             }
         ),
         encoding="utf-8",

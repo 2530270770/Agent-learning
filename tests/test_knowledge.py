@@ -26,7 +26,9 @@ def test_load_directory(tmp_path):
 
     documents = load_documents(tmp_path)
 
-    assert len(documents) == 2
+    # Markdown 是当前加载器支持的格式，不应被目录扫描忽略。
+    assert len(documents) == 3
+    assert any("不支持的文件" in document.content for document in documents)
 
 
 def test_split_documents(tmp_path):

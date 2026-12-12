@@ -47,57 +47,87 @@ def section_exists(content: str, section_path: str) -> bool:
 def load_dataset(path: Path) -> list[dict]:
     if not path.is_file():
         raise FileNotFoundError(f"评估数据集不存在：{path}")
+
     rows, seen_ids = [], set()
     for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
+
         try:
             item = json.loads(line)
         except json.JSONDecodeError as exc:
-            raise ValueError(f"{path}:{line_number} JSON 格式错误：{exc}") from exc
-        if not isinstance(item, dict) or not isinstance(item.get("query"), str) or not item["query"].strip():
+            raise ValueError(f"{path}:{line_number} 不是合法 JSON：{exc}") from exc
+
+        if not isinstance(item, dict):
+            raise ValueError(f"{path}:{line_number} 每条标注必须是 JSON 对象")
+
+        # 先检查 TODO 占位来源，确保数据集错误能给出直接、可操作的提示。
+        relevant = item.get("relevant_items")
+        if isinstance(relevant, list):
+            for label in relevant:
+                if isinstance(label, dict):
+                    source = label.get("source")
+                    if isinstance(source, str) and "TODO" in source.upper():
+                        raise ValueError(f"{path}:{line_number} 标注来源不能使用 TODO 占位值")
+
+        if not isinstance(item.get("query"), str) or not item["query"].strip():
             raise ValueError(f"{path}:{line_number} query 必须是非空字符串")
+
         sample_id = item.get("id")
         if not isinstance(sample_id, str) or not sample_id:
             raise ValueError(f"{path}:{line_number} 缺少有效 id")
         if sample_id in seen_ids:
             raise ValueError(f"{path}:{line_number} id 重复：{sample_id}")
         seen_ids.add(sample_id)
+
         answerable = item.get("answerable", True)
         if not isinstance(answerable, bool):
             raise ValueError(f"{path}:{line_number} answerable 必须是布尔值")
-        relevant = item.get("relevant_items")
+
         if not isinstance(relevant, list):
             raise ValueError(f"{path}:{line_number} relevant_items 必须是数组")
         if answerable and not relevant:
             raise ValueError(f"{path}:{line_number} 正样本必须标注 relevant_items")
         if not answerable and relevant:
             raise ValueError(f"{path}:{line_number} 负样本 relevant_items 必须为空数组")
+
         if not answerable:
             if not isinstance(item.get("negative_type"), str) or not item["negative_type"].strip():
                 raise ValueError(f"{path}:{line_number} 负样本必须指定 negative_type")
             if not isinstance(item.get("negative_reason"), str) or not item["negative_reason"].strip():
                 raise ValueError(f"{path}:{line_number} 负样本必须指定 negative_reason")
+
         for label in relevant:
             if not isinstance(label, dict) or not isinstance(label.get("source"), str):
                 raise ValueError(f"{path}:{line_number} relevant_item 必须包含 source")
-            if not isinstance(label.get("section"), str) or not label["section"].strip():
-                raise ValueError(f"{path}:{line_number} 每条标注必须指定 section")
+
+            has_section = isinstance(label.get("section"), str) and bool(label["section"].strip())
+            page = label.get("page")
+            has_page = isinstance(page, int) and not isinstance(page, bool) and page > 0
+            if not has_section and not has_page:
+                raise ValueError(
+                    f"{path}:{line_number} 每条标注必须指定 section 或正整数 page"
+                )
+
             source_path = Path(label["source"])
             if not source_path.is_file():
                 raise FileNotFoundError(f"{path}:{line_number} 标注来源不存在：{source_path}")
-            content = source_path.read_text(encoding="utf-8")
-            if not section_exists(content, label["section"]):
-                raise ValueError(
-                    f"{path}:{line_number} 标注章节路径不在来源文件的 Markdown 标题层级中："
-                    f"{label['section']}"
-                )
+
+            # 只有 Markdown 章节标注才需要解析正文标题；页码标注只校验来源文件存在。
+            if has_section:
+                content = source_path.read_text(encoding="utf-8")
+                if not section_exists(content, label["section"]):
+                    raise ValueError(
+                        f"{path}:{line_number} 标注章节路径不在来源文件的 Markdown 标题层级中："
+                        f"{label['section']}"
+                    )
+
         item["answerable"] = answerable
         rows.append(item)
+
     if not rows:
         raise ValueError(f"评估数据集为空：{path}")
     return rows
-
 
 def summarize_results(results: list[dict], limit: int = 5) -> list[dict]:
     """保留可读的 Top-K 证据，便于人工复核失败案例。"""
