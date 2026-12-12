@@ -1,5 +1,7 @@
 """Contract tests for the backend-neutral VectorStore adapters."""
 
+import json
+
 import pytest
 
 from app.rag.vector_store import (
@@ -34,7 +36,6 @@ class FakeMilvusClient:
     def delete(self, collection_name, filter):
         ids = filter.removeprefix("id in [").removesuffix("]").split(", ")
         for raw_id in ids:
-            import json
             self.rows.pop(json.loads(raw_id), None)
 
     def search(self, **kwargs):
@@ -62,8 +63,8 @@ class FakeMilvusClient:
 def record(record_id="chunk-1", embedding=None, payload=None):
     return VectorRecord(
         id=record_id,
-        embedding=embedding or [1.0, 0.0, 0.0],
-        payload=payload or {"content": "example"},
+        embedding=embedding if embedding is not None else [1.0, 0.0, 0.0],
+        payload=payload if payload is not None else {"content": "example"},
     )
 
 
