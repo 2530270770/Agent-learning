@@ -198,7 +198,7 @@ class KnowledgeRetriever:
                         raw_score=score,
                         dense_rank=rank,
                     )
-                )
+                ) # 通过阈值的 Chunk 才进入 candidates
             else:
                 filter_reasons[reason] = filter_reasons.get(reason, 0) + 1
 
@@ -210,7 +210,7 @@ class KnowledgeRetriever:
                     accepted=accepted,
                     filter_reason=reason,
                 )
-            )
+            ) # 无论候选是否通过过滤，都会留下过程记录。
 
         elapsed_ms = (perf_counter() - started) * 1000
         trace = build_retrieval_trace(
