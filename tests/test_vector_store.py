@@ -1,0 +1,122 @@
+"""Contract tests for the backend-neutral VectorStore adapters."""
+
+import pytest
+
+from app.rag.vector_store import (
+    MilvusVectorStore,
+    VectorRecord,
+    VectorSearchHit,
+    _validate_batch,
+)
+
+
+class FakeMilvusClient:
+    def __init__(self):
+        self.rows = {}
+        self.closed = False
+
+    def has_collection(self, name):
+        return True
+
+    def load_collection(self, collection_name):
+        self.loaded = collection_name
+
+    def insert(self, collection_name, data):
+        for row in data:
+            if row["id"] in self.rows:
+                raise ValueError("duplicate primary key")
+            self.rows[row["id"]] = row
+
+    def upsert(self, collection_name, data):
+        for row in data:
+            self.rows[row["id"]] = row
+
+    def delete(self, collection_name, filter):
+        ids = filter.removeprefix("id in [").removesuffix("]").split(", ")
+        for raw_id in ids:
+            import json
+            self.rows.pop(json.loads(raw_id), None)
+
+    def search(self, **kwargs):
+        query = kwargs["data"][0]
+        ordered = sorted(
+            self.rows.values(),
+            key=lambda row: sum(a * b for a, b in zip(query, row["embedding"])),
+            reverse=True,
+        )
+        return [[
+            {
+                "id": row["id"],
+                "distance": sum(
+                    a * b for a, b in zip(query, row["embedding"])
+                ),
+                "entity": {"payload": row["payload"]},
+            }
+            for row in ordered[: kwargs["limit"]]
+        ]]
+
+    def close(self):
+        self.closed = True
+
+
+def record(record_id="chunk-1", embedding=None, payload=None):
+    return VectorRecord(
+        id=record_id,
+        embedding=embedding or [1.0, 0.0, 0.0],
+        payload=payload or {"content": "example"},
+    )
+
+
+def test_vector_record_rejects_empty_or_non_finite_embeddings():
+    with pytest.raises(ValueError, match="不能为空"):
+        record(embedding=[])
+    with pytest.raises(ValueError, match="有限数值"):
+        record(embedding=[1.0, float("nan")])
+
+
+def test_vector_store_batch_validates_dimension_and_duplicate_ids():
+    with pytest.raises(ValueError, match="维度不匹配"):
+        _validate_batch([record(embedding=[1.0])], dimension=3)
+    with pytest.raises(ValueError, match="重复 id"):
+        _validate_batch([record(), record()], dimension=3)
+
+
+def test_milvus_vector_store_add_search_update_delete_and_close():
+    client = FakeMilvusClient()
+    store = MilvusVectorStore(
+        client=client,
+        collection_name="test_chunks",
+        dimension=3,
+    )
+    store.add([record()])
+    assert client.loaded == "test_chunks"
+
+    hits = store.search([1.0, 0.0, 0.0], top_k=3)
+    assert hits == [
+        VectorSearchHit(
+            id="chunk-1", score=1.0, payload={"content": "example"}
+        )
+    ]
+
+    store.update([
+        record(
+            embedding=[0.0, 1.0, 0.0],
+            payload={"content": "updated"},
+        )
+    ])
+    updated = store.search([0.0, 1.0, 0.0], top_k=1)
+    assert updated[0].payload == {"content": "updated"}
+
+    store.delete(["chunk-1"])
+    assert store.search([0.0, 1.0, 0.0], top_k=1) == []
+    store.close()
+    assert client.closed
+
+
+def test_milvus_vector_store_rejects_wrong_query_dimension():
+    store = MilvusVectorStore(
+        client=FakeMilvusClient(),
+        dimension=3,
+    )
+    with pytest.raises(ValueError, match="维度"):
+        store.search([1.0, 0.0], top_k=1)
