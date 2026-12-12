@@ -121,3 +121,29 @@ def test_milvus_vector_store_rejects_wrong_query_dimension():
     )
     with pytest.raises(ValueError, match="维度"):
         store.search([1.0, 0.0], top_k=1)
+
+
+def test_faiss_vector_store_persists_updates_and_deletes(tmp_path):
+    pytest.importorskip("faiss")
+    from app.rag.vector_store import FaissVectorStore
+
+    store = FaissVectorStore(dimension=3, index_dir=tmp_path)
+    store.add([record()])
+    first = store.search([1.0, 0.0, 0.0], top_k=1)
+    assert first[0].id == "chunk-1"
+
+    store.update([
+        record(
+            embedding=[0.0, 1.0, 0.0],
+            payload={"content": "updated"},
+        )
+    ])
+    store.close()
+
+    reopened = FaissVectorStore(dimension=3, index_dir=tmp_path)
+    updated = reopened.search([0.0, 1.0, 0.0], top_k=1)
+    assert updated[0].payload == {"content": "updated"}
+
+    reopened.delete(["chunk-1"])
+    assert reopened.search([0.0, 1.0, 0.0], top_k=1) == []
+    reopened.close()
