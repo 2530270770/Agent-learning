@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import math
 from time import perf_counter
-from typing import Any
 
 from app.knowledge.embeddings import EmbeddingModel
 from app.rag.contracts import (

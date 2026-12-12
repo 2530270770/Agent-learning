@@ -6,6 +6,7 @@ from app.config import settings
 from app.knowledge.embeddings import EmbeddingModel
 from app.rag.dense_retriever import DenseRetriever
 from app.rag.vector_store_factory import create_vector_store
+from app.rag.vector_store_retriever import VectorStoreDenseRetriever
 
 
 @lru_cache(maxsize=1)
@@ -33,5 +34,3 @@ def close_dense_retriever() -> None:
         close()
     get_dense_retriever.cache_clear()
 
-
-from app.rag.vector_store_retriever import VectorStoreDenseRetriever
