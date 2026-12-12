@@ -117,37 +117,42 @@ def run_agent(thread_id: str | None = None) -> None:
     thread_id = thread_id or str(uuid.uuid4())
     config = {"configurable": {"thread_id": thread_id}}
     CHECKPOINT_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with SqliteSaver.from_conn_string(str(CHECKPOINT_DB_PATH)) as checkpointer:
-        checkpointer.setup()
-        agent = create_assistant_agent(streaming=True, checkpointer=checkpointer)
-        print("LangChain Agent 流式模式已启动，输入 exit/quit 退出。")
-        print(f"当前 thread_id：{thread_id}")
-        print(f"状态数据库：{CHECKPOINT_DB_PATH}")
-        print("再次启动时使用 --thread-id <上面的 ID> 可恢复该会话。")
-        while True:
-            try:
-                question = input("你：").strip()
-            except (EOFError, KeyboardInterrupt):
-                print("\n对话结束。")
-                return
-            if question.lower() in {"exit", "quit"}:
-                return
-            if not question:
-                continue
-            print("助手：", end="", flush=True)
-            try:
-                for event_type, payload, metadata in stream_agent_events(
-                    agent, [{"role": "user", "content": question}], config
-                ):
-                    if event_type == "update":
-                        _print_agent_update(payload)
-                    elif metadata.get("langgraph_node") == "model":
-                        chunk_text = _message_text(payload)
-                        if chunk_text:
-                            print(chunk_text, end="", flush=True)
-                print("\n")
-            except Exception as exc:
-                print(f"\nAgent 流式请求失败：{exc}")
+    try:
+        with SqliteSaver.from_conn_string(str(CHECKPOINT_DB_PATH)) as checkpointer:
+            checkpointer.setup()
+            agent = create_assistant_agent(streaming=True, checkpointer=checkpointer)
+            print("LangChain Agent 流式模式已启动，输入 exit/quit 退出。")
+            print(f"当前 thread_id：{thread_id}")
+            print(f"状态数据库：{CHECKPOINT_DB_PATH}")
+            print("再次启动时使用 --thread-id <上面的 ID> 可恢复该会话。")
+            while True:
+                try:
+                    question = input("你：").strip()
+                except (EOFError, KeyboardInterrupt):
+                    print("\n对话结束。")
+                    return
+                if question.lower() in {"exit", "quit"}:
+                    return
+                if not question:
+                    continue
+                print("助手：", end="", flush=True)
+                try:
+                    for event_type, payload, metadata in stream_agent_events(
+                        agent, [{"role": "user", "content": question}], config
+                    ):
+                        if event_type == "update":
+                            _print_agent_update(payload)
+                        elif metadata.get("langgraph_node") == "model":
+                            chunk_text = _message_text(payload)
+                            if chunk_text:
+                                print(chunk_text, end="", flush=True)
+                    print("\n")
+                except Exception as exc:
+                    print(f"\nAgent 流式请求失败：{exc}")
+    finally:
+        from app.rag.factory import close_dense_retriever
+
+        close_dense_retriever()
 
 
 def main(argv: list[str] | None = None) -> int:
