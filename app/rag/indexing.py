@@ -39,45 +39,88 @@ def build_knowledge_base(
     if not documents:
         raise ValueError(f"没有在 {source_dir} 中找到可用文档")
 
+    import json
+
+    from app.config import settings
+
     encoder = embedding_model or EmbeddingModel()
+    records: list[VectorRecord] = []
+    dimension: int | None = None
+
+    # Complete loading/splitting/embedding before clearing the live index.
+    # This prevents a model/download/encoding failure from destroying the
+    # previously usable knowledge base.
+    for start in range(0, len(documents), batch_size):
+        batch = documents[start : start + batch_size]
+        vectors = encoder.encode_documents(
+            [item.page_content for item in batch]
+        )
+        if dimension is None:
+            dimension = int(vectors.shape[1])
+        elif int(vectors.shape[1]) != dimension:
+            raise ValueError("Embedding 模型在同一批构建中返回了不一致的向量维度")
+        records.extend(
+            VectorRecord(
+                id=str(document.metadata["chunk_id"]),
+                embedding=vector.tolist(),
+                payload={
+                    **dict(document.metadata),
+                    "content": document.page_content,
+                },
+            )
+            for document, vector in zip(batch, vectors, strict=True)
+        )
+
+    if dimension is None:
+        raise ValueError("没有生成任何 Embedding")
     store = None
     try:
-        first_batch = documents[:batch_size]
-        first_vectors = encoder.encode_documents(
-            [item.page_content for item in first_batch]
-        )
-        dimension = int(first_vectors.shape[1])
         store = create_vector_store(dimension=dimension, backend=backend)
         if reset:
             store.reset()
 
         inserted = 0
-        for start in range(0, len(documents), batch_size):
-            batch = documents[start : start + batch_size]
-            vectors = (
-                first_vectors
-                if start == 0
-                else encoder.encode_documents(
-                    [item.page_content for item in batch]
-                )
-            )
+        for start in range(0, len(records), batch_size):
+            batch = records[start : start + batch_size]
+            store.add(batch)
+            inserted += len(batch)
 
-            records = [
-                VectorRecord(
-                    id=str(document.metadata["chunk_id"]),
-                    embedding=vector.tolist(),
-                    payload={
-                        **dict(document.metadata),
-                        "content": document.page_content,
-                    },
-                )
-                for document, vector in zip(batch, vectors, strict=True)
-            ]
-            store.add(records)
-            inserted += len(records)
-
+        backend_name = (backend or settings.vector_store_backend).lower()
+        manifest_dir = (
+            Path(settings.faiss_index_dir)
+            if backend_name == "faiss"
+            else Path("data/index")
+        )
+        manifest_dir.mkdir(parents=True, exist_ok=True)
+        manifest_path = (
+            manifest_dir / "index_manifest.json"
+            if backend_name == "faiss"
+            else manifest_dir / f"milvus_{settings.milvus_collection_name}_manifest.json"
+        )
+        manifest = {
+            "backend": backend_name,
+            "metric_type": store.metric_type,
+            "source_dir": str(source_dir),
+            "chunk_size": chunk_size,
+            "chunk_overlap": chunk_overlap,
+            "chunker_version": f"recursive-char-v1:{chunk_size}:{chunk_overlap}",
+            "split_strategy": "markdown_heading_aware_recursive",
+            "length_unit": "characters",
+            "embedding_model": "BAAI/bge-small-zh-v1.5",
+            "embedding_dimension": dimension,
+            "document_normalization": "L2",
+            "query_normalization": "L2",
+            "query_instruction": EmbeddingModel.QUERY_INSTRUCTION,
+            "chunk_count": len(records),
+            "identity_schema_version": 1,
+            "reset": reset,
+        }
+        manifest_path.write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
         return {
-            "backend": (backend or "configured").lower(),
+            "backend": backend_name,
             "source_dir": str(source_dir),
             "chunk_count": len(documents),
             "inserted_count": inserted,
@@ -86,6 +129,7 @@ def build_knowledge_base(
             "chunk_overlap": chunk_overlap,
             "batch_size": batch_size,
             "reset": reset,
+            "manifest_path": str(manifest_path),
         }
     finally:
         if store is not None:
