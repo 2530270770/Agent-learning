@@ -34,6 +34,9 @@ class FakeMilvusClient:
             self.rows[row["chunk_id"]] = row
 
     def delete(self, collection_name, filter):
+        if filter == 'chunk_id != ""':
+            self.rows.clear()
+            return
         ids = filter.removeprefix("chunk_id in [").removesuffix("]").split(", ")
         for raw_id in ids:
             self.rows.pop(json.loads(raw_id), None)
@@ -147,3 +150,16 @@ def test_faiss_vector_store_persists_updates_and_deletes(tmp_path):
     reopened.delete(["chunk-1"])
     assert reopened.search([0.0, 1.0, 0.0], top_k=1) == []
     reopened.close()
+
+
+
+def test_milvus_vector_store_reset_clears_collection():
+    client = FakeMilvusClient()
+    store = MilvusVectorStore(
+        client=client,
+        collection_name="test_chunks",
+        dimension=3,
+    )
+    store.add([record()])
+    store.reset()
+    assert client.rows == {}

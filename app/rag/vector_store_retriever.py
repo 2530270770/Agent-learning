@@ -62,7 +62,12 @@ class VectorStoreDenseRetriever:
 
         for hit in hits:
             payload = dict(hit.payload)
-            if filters and any(payload.get(key) != value for key, value in filters.items()):
+            if filters and any(
+                payload.get(key) not in value
+                if isinstance(value, (list, tuple, set))
+                else payload.get(key) != value
+                for key, value in filters.items()
+            ):
                 continue
             rank = len(trace_candidates) + 1
             content = str(payload.get("content") or "")

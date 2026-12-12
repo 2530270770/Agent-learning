@@ -42,8 +42,9 @@ def build_knowledge_base(
     encoder = embedding_model or EmbeddingModel()
     store = None
     try:
+        first_batch = documents[:batch_size]
         first_vectors = encoder.encode_documents(
-            [documents[0].page_content]
+            [item.page_content for item in first_batch]
         )
         dimension = int(first_vectors.shape[1])
         store = create_vector_store(dimension=dimension, backend=backend)
@@ -53,16 +54,13 @@ def build_knowledge_base(
         inserted = 0
         for start in range(0, len(documents), batch_size):
             batch = documents[start : start + batch_size]
-            if start == 0:
-                vectors = first_vectors
-                if len(batch) > 1:
-                    vectors = encoder.encode_documents(
-                        [item.page_content for item in batch]
-                    )
-            else:
-                vectors = encoder.encode_documents(
+            vectors = (
+                first_vectors
+                if start == 0
+                else encoder.encode_documents(
                     [item.page_content for item in batch]
                 )
+            )
 
             records = [
                 VectorRecord(

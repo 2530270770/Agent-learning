@@ -12,9 +12,10 @@ from app.rag.vector_store_factory import create_vector_store
 def get_dense_retriever() -> DenseRetriever:
     # Both indexing and querying now use the same VectorStore factory and the
     # same BGE embedding implementation/instruction.
-    dimension = 512  # BAAI/bge-small-zh-v1.5
-    store = create_vector_store(dimension=dimension)
-    return VectorStoreDenseRetriever(store, embedding_model=EmbeddingModel())
+    embedding_model = EmbeddingModel()
+    dimension = embedding_model.model.get_sentence_embedding_dimension()
+    store = create_vector_store(dimension=int(dimension))
+    return VectorStoreDenseRetriever(store, embedding_model=embedding_model)
 
 
 def get_retriever() -> DenseRetriever:
