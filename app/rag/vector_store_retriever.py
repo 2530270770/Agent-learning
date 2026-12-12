@@ -60,21 +60,25 @@ class VectorStoreDenseRetriever:
         trace_candidates: list[RetrievalTraceCandidate] = []
         filter_reasons: dict[str, int] = {}
 
-        for hit in hits:
+        for rank, hit in enumerate(hits, start=1):
             payload = dict(hit.payload)
+            content = str(payload.get("content") or "")
+            chunk = ChunkRecord.from_document(content, payload, fallback_rank=rank - 1)
+            score = float(hit.score)
+
             if filters and any(
                 payload.get(key) not in value
                 if isinstance(value, (list, tuple, set))
                 else payload.get(key) != value
                 for key, value in filters.items()
             ):
-                continue
-            rank = len(trace_candidates) + 1
-            content = str(payload.get("content") or "")
-            chunk = ChunkRecord.from_document(content, payload, fallback_rank=rank - 1)
-            score = float(hit.score)
-            reason = score_filter_reason(score, threshold, self.score_direction)
-            accepted = reason is None
+                reason = "metadata_filter"
+            else:
+                reason = score_filter_reason(score, threshold, self.score_direction)
+
+            accepted = reason is None and len(candidates) < top_k
+            if reason is None and not accepted:
+                reason = "beyond_top_k"
             if accepted:
                 candidates.append(
                     RetrievalCandidate(
@@ -98,8 +102,6 @@ class VectorStoreDenseRetriever:
                     filter_reason=reason,
                 )
             )
-            if len(trace_candidates) >= top_k:
-                break
 
         elapsed_ms = (perf_counter() - started) * 1000
         trace = build_retrieval_trace(
