@@ -116,7 +116,14 @@ class MilvusDenseRetriever:
         threshold = validate_min_score(min_score)
         filter_expression = build_filter_expression(filters)
 
-        query_vector = self.embedding_model.encode_query(query)[0].tolist()
+        encoded_query = self.embedding_model.encode_query(query)[0]
+        # EmbeddingModel normally returns a NumPy array, while lightweight
+        # adapters/tests may return a plain list or another sequence.
+        query_vector = (
+            encoded_query.tolist()
+            if callable(getattr(encoded_query, "tolist", None))
+            else list(encoded_query)
+        )
         started = perf_counter()
         try:
             response = self.client.search(
