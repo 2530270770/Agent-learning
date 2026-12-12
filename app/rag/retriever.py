@@ -1,9 +1,10 @@
-"""LangChain FAISS adapter and the single retrieval implementation."""
+"""FAISS dense retriever and shared document/index helpers."""
 
 import hashlib
 import math
 from pathlib import Path
 from time import perf_counter
+from typing import Any
 
 from langchain_community.vectorstores import FAISS
 from langchain_community.vectorstores.utils import DistanceStrategy
@@ -19,6 +20,7 @@ from app.rag.contracts import (
     RetrievalResult,
     RetrievalTraceCandidate,
 )
+from app.rag.retrieval_utils import score_filter_reason, validate_min_score
 from app.rag.tracing import build_retrieval_trace
 
 
@@ -64,7 +66,6 @@ def load_and_split(
         if source_path.is_file():
             file_digest = hashlib.sha256(source_path.read_bytes()).hexdigest()
         else:
-            # Defensive fallback for synthetic documents and unavailable sources.
             file_digest = hashlib.sha256(source.encode("utf-8")).hexdigest()
 
         page = str(metadata.get("page") or "")
@@ -137,8 +138,11 @@ def load_vector_store(
     )
 
 
-class KnowledgeRetriever:
-    """Project-level retriever; Agent and evaluation must use this same class."""
+class FaissDenseRetriever:
+    """DenseRetriever adapter backed by the existing FAISS IndexFlatIP store."""
+
+    score_metric = "IP"
+    score_direction = "higher_is_better"
 
     def __init__(
         self,
@@ -150,22 +154,22 @@ class KnowledgeRetriever:
     def retrieve(
         self,
         query: str,
+        *,
         top_k: int = 5,
-        min_score: float = 0.40,
+        filters: dict | None = None,
+        min_score: float | None = 0.40,
     ) -> RetrievalResult:
         if not isinstance(query, str) or not query.strip():
             raise ValueError("query 不能为空，且必须是字符串")
         if isinstance(top_k, bool) or not isinstance(top_k, int) or top_k <= 0:
             raise ValueError("top_k 必须是正整数")
-        try:
-            threshold = float(min_score)
-        except (TypeError, ValueError) as exc:
-            raise ValueError("min_score 必须是有限数值") from exc
-        if not math.isfinite(threshold):
-            raise ValueError("min_score 必须是有限数值")
+        threshold = validate_min_score(min_score)
 
         started = perf_counter()
-        pairs = self.store.similarity_search_with_score(query, k=top_k)
+        search_kwargs: dict[str, Any] = {"k": top_k}
+        if filters:
+            search_kwargs["filter"] = filters
+        pairs = self.store.similarity_search_with_score(query, **search_kwargs)
         candidates: list[RetrievalCandidate] = []
         trace_candidates: list[RetrievalTraceCandidate] = []
         filter_reasons: dict[str, int] = {}
@@ -181,13 +185,7 @@ class KnowledgeRetriever:
                 dict(document.metadata),
                 fallback_rank=rank - 1,
             )
-
-            reason = None
-            if score is None or not math.isfinite(score):
-                reason = "invalid_score"
-            elif score < threshold:
-                reason = "below_min_score"
-
+            reason = score_filter_reason(score, threshold, self.score_direction)
             accepted = reason is None
             if accepted:
                 candidates.append(
@@ -196,9 +194,11 @@ class KnowledgeRetriever:
                         retriever="dense",
                         rank=rank,
                         raw_score=score,
+                        score_metric=self.score_metric,
+                        score_direction=self.score_direction,
                         dense_rank=rank,
                     )
-                ) # 通过阈值的 Chunk 才进入 candidates
+                )
             else:
                 filter_reasons[reason] = filter_reasons.get(reason, 0) + 1
 
@@ -206,11 +206,13 @@ class KnowledgeRetriever:
                 RetrievalTraceCandidate(
                     chunk_id=chunk.chunk_id,
                     rank=rank,
-                    raw_score=score if score is not None and math.isfinite(score) else None,
+                    raw_score=(
+                        score if score is not None and math.isfinite(score) else None
+                    ),
                     accepted=accepted,
                     filter_reason=reason,
                 )
-            ) # 无论候选是否通过过滤，都会留下过程记录。
+            )
 
         elapsed_ms = (perf_counter() - started) * 1000
         trace = build_retrieval_trace(
@@ -223,7 +225,13 @@ class KnowledgeRetriever:
             parameters={
                 "top_k": top_k,
                 "min_score": threshold,
-                "score_metric": "inner_product",
+                "score_metric": self.score_metric,
+                "score_direction": self.score_direction,
+                "filters": filters or {},
             },
         )
         return RetrievalResult(candidates=tuple(candidates), trace=trace)
+
+
+# Backward-compatible name used by existing scripts/tests during the migration.
+KnowledgeRetriever = FaissDenseRetriever

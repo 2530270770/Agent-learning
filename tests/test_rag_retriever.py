@@ -1,10 +1,10 @@
-"""Boundary tests for the structured LangChain FAISS retrieval adapter."""
+"""Boundary tests for the structured FAISS dense retrieval adapter."""
 
 from types import SimpleNamespace
 
 import pytest
 
-from app.rag.retriever import KnowledgeRetriever, load_and_split
+from app.rag.retriever import FaissDenseRetriever, KnowledgeRetriever, load_and_split
 
 
 class FakeStore:
@@ -17,8 +17,8 @@ class FakeStore:
         self.error = error
         self.calls = []
 
-    def similarity_search_with_score(self, query, k):
-        self.calls.append((query, k))
+    def similarity_search_with_score(self, query, k, **kwargs):
+        self.calls.append((query, k, kwargs))
         if self.error:
             raise self.error
         return self.pairs
@@ -26,32 +26,44 @@ class FakeStore:
 
 def test_retriever_returns_structured_candidates_and_trace():
     store = FakeStore()
-    result = KnowledgeRetriever(store=store).retrieve(
+    result = FaissDenseRetriever(store=store).retrieve(
         "test query", top_k=3, min_score=0.4
     )
     assert [item.chunk.content for item in result.candidates] == ["relevant", "boundary"]
     assert [item.rank for item in result.candidates] == [1, 2]
     assert [item.raw_score for item in result.candidates] == [0.91, 0.40]
+    assert result.candidates[0].score_metric == "IP"
+    assert result.candidates[0].score_direction == "higher_is_better"
     assert result.trace.candidate_count == 3
     assert result.trace.returned_count == 2
     assert result.trace.filtered_count == 1
     assert result.trace.filter_reasons == {"below_min_score": 1}
     assert result.trace.parameters == {
-        "top_k": 3, "min_score": 0.4, "score_metric": "inner_product"
+        "top_k": 3,
+        "min_score": 0.4,
+        "score_metric": "IP",
+        "score_direction": "higher_is_better",
+        "filters": {},
     }
     assert result.trace.candidates[2].accepted is False
     assert result.trace.candidates[2].filter_reason == "below_min_score"
     assert "content" not in result.trace.candidates[0].model_dump()
-    assert store.calls == [("test query", 3)]
+    assert store.calls == [("test query", 3, {})]
+
+
+def test_knowledge_retriever_remains_backward_compatible():
+    assert KnowledgeRetriever is FaissDenseRetriever
 
 
 def test_structured_result_has_legacy_projection():
-    result = KnowledgeRetriever(store=FakeStore()).retrieve(
+    result = FaissDenseRetriever(store=FakeStore()).retrieve(
         "test query", top_k=3, min_score=0.4
     )
     rows = result.to_legacy_dicts()
     assert [row["content"] for row in rows] == ["relevant", "boundary"]
     assert [row["score"] for row in rows] == [0.91, 0.40]
+    assert rows[0]["score_metric"] == "IP"
+    assert rows[0]["score_direction"] == "higher_is_better"
     assert [row["rank"] for row in rows] == [1, 2]
     assert all(row["chunk_id"].startswith("chunk_") for row in rows)
 
@@ -59,31 +71,31 @@ def test_structured_result_has_legacy_projection():
 @pytest.mark.parametrize("query", ["", "   ", None, 123])
 def test_retriever_rejects_invalid_query(query):
     with pytest.raises(ValueError, match="query"):
-        KnowledgeRetriever(store=FakeStore()).retrieve(query)
+        FaissDenseRetriever(store=FakeStore()).retrieve(query)
 
 
 @pytest.mark.parametrize("top_k", [0, -1, 1.5, True, None])
 def test_retriever_rejects_invalid_top_k(top_k):
     with pytest.raises(ValueError, match="top_k"):
-        KnowledgeRetriever(store=FakeStore()).retrieve("test query", top_k=top_k)
+        FaissDenseRetriever(store=FakeStore()).retrieve("test query", top_k=top_k)
 
 
 @pytest.mark.parametrize("threshold", [float("nan"), float("inf"), -float("inf"), "bad"])
 def test_retriever_rejects_non_finite_or_invalid_threshold(threshold):
     with pytest.raises(ValueError, match="min_score"):
-        KnowledgeRetriever(store=FakeStore()).retrieve(
+        FaissDenseRetriever(store=FakeStore()).retrieve(
             "test query", min_score=threshold
         )
 
 
 def test_retriever_preserves_store_ranking_and_accepts_negative_threshold():
     store = FakeStore()
-    result = KnowledgeRetriever(store=store).retrieve(
+    result = FaissDenseRetriever(store=store).retrieve(
         "test query", top_k=3, min_score=-0.5
     )
     assert [item.raw_score for item in result.candidates] == [0.91, 0.40, 0.21]
     assert [item.rank for item in result.candidates] == [1, 2, 3]
-    assert store.calls == [("test query", 3)]
+    assert store.calls == [("test query", 3, {})]
 
 
 def test_retriever_skips_nan_and_infinite_scores_but_traces_them():
@@ -92,7 +104,7 @@ def test_retriever_skips_nan_and_infinite_scores_but_traces_them():
         (SimpleNamespace(page_content="inf", metadata={}), float("inf")),
         (SimpleNamespace(page_content="valid", metadata={"source": "ok"}), 0.7),
     ]
-    result = KnowledgeRetriever(store=FakeStore(pairs)).retrieve(
+    result = FaissDenseRetriever(store=FakeStore(pairs)).retrieve(
         "test query", top_k=3, min_score=0.0
     )
     assert [item.chunk.content for item in result.candidates] == ["valid"]
@@ -101,7 +113,7 @@ def test_retriever_skips_nan_and_infinite_scores_but_traces_them():
 
 
 def test_retriever_returns_empty_when_nothing_meets_threshold():
-    result = KnowledgeRetriever(store=FakeStore()).retrieve(
+    result = FaissDenseRetriever(store=FakeStore()).retrieve(
         "test query", top_k=3, min_score=0.99
     )
     assert result.candidates == ()
@@ -112,19 +124,27 @@ def test_retriever_handles_fewer_results_than_top_k():
     store = FakeStore(pairs=[
         (SimpleNamespace(page_content="only one", metadata={}), 0.8)
     ])
-    result = KnowledgeRetriever(store=store).retrieve("test query", top_k=5)
+    result = FaissDenseRetriever(store=store).retrieve("test query", top_k=5)
     assert len(result.candidates) == 1
 
 
 def test_retriever_propagates_store_errors():
     store = FakeStore(error=RuntimeError("FAISS unavailable"))
     with pytest.raises(RuntimeError, match="FAISS unavailable"):
-        KnowledgeRetriever(store=store).retrieve("test query")
+        FaissDenseRetriever(store=store).retrieve("test query")
+
+
+def test_retriever_passes_metadata_filters_to_faiss():
+    store = FakeStore()
+    FaissDenseRetriever(store=store).retrieve(
+        "test query", top_k=3, min_score=None, filters={"source": "a.txt"}
+    )
+    assert store.calls == [("test query", 3, {"filter": {"source": "a.txt"}})]
 
 
 def test_retriever_does_not_mutate_document_metadata():
     document = SimpleNamespace(page_content="body", metadata={"source": "a.txt"})
-    KnowledgeRetriever(store=FakeStore(pairs=[(document, 0.8)])).retrieve("test query")
+    FaissDenseRetriever(store=FakeStore(pairs=[(document, 0.8)])).retrieve("test query")
     assert document.metadata == {"source": "a.txt"}
 
 

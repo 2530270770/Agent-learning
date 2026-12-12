@@ -6,9 +6,11 @@ from app.rag.contracts import (
     RetrievalResult,
     RetrievalTrace,
 )
+from app.rag.dense_retriever import DenseRetriever
 
 __all__ = [
     "ChunkRecord",
+    "DenseRetriever",
     "RetrievalCandidate",
     "RetrievalResult",
     "RetrievalTrace",

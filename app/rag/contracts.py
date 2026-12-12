@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -42,11 +42,7 @@ class ChunkRecord(BaseModel):
         *,
         fallback_rank: int = 0,
     ) -> "ChunkRecord":
-        """Build a record from current FAISS metadata, including legacy indexes.
-
-        New indexes carry source-file version hashes. Older indexes are assigned
-        deterministic legacy identities so they remain queryable until rebuilt.
-        """
+        """Build a record from current FAISS / Milvus metadata."""
         source = str(metadata.get("source") or "unknown")
         section = metadata.get("section_path") or metadata.get("section")
         page = metadata.get("page")
@@ -101,6 +97,8 @@ class RetrievalCandidate(BaseModel):
     retriever: str = "dense"
     rank: int = Field(ge=1)
     raw_score: float | None = None
+    score_metric: Literal["IP", "COSINE", "L2"] | None = None
+    score_direction: Literal["higher_is_better", "lower_is_better"] | None = None
     dense_rank: int | None = Field(default=None, ge=1)
     sparse_rank: int | None = Field(default=None, ge=1)
     rrf_score: float | None = None
@@ -131,6 +129,8 @@ class RetrievalCandidate(BaseModel):
                 "page": self.chunk.page,
                 "section_path": self.chunk.section_path,
                 "score": self.raw_score,
+                "score_metric": self.score_metric,
+                "score_direction": self.score_direction,
                 "rank": self.rank,
                 "retriever": self.retriever,
             }
