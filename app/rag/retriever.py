@@ -220,5 +220,10 @@ class KnowledgeRetriever:
             elapsed_ms=elapsed_ms,
             candidates=trace_candidates,
             filter_reasons=filter_reasons,
+            parameters={
+                "top_k": top_k,
+                "min_score": threshold,
+                "score_metric": "inner_product",
+            },
         )
         return RetrievalResult(candidates=tuple(candidates), trace=trace)

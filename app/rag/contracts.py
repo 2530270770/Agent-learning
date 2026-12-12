@@ -166,6 +166,7 @@ class RetrievalTrace(BaseModel):
     elapsed_ms: float = Field(ge=0)
     candidates: tuple[RetrievalTraceCandidate, ...] = ()
     filter_reasons: dict[str, int] = Field(default_factory=dict)
+    parameters: dict[str, Any] = Field(default_factory=dict)
 
 
 class RetrievalResult(BaseModel):

@@ -36,6 +36,9 @@ def test_retriever_returns_structured_candidates_and_trace():
     assert result.trace.returned_count == 2
     assert result.trace.filtered_count == 1
     assert result.trace.filter_reasons == {"below_min_score": 1}
+    assert result.trace.parameters == {
+        "top_k": 3, "min_score": 0.4, "score_metric": "inner_product"
+    }
     assert result.trace.candidates[2].accepted is False
     assert result.trace.candidates[2].filter_reason == "below_min_score"
     assert "content" not in result.trace.candidates[0].model_dump()

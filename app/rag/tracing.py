@@ -16,6 +16,7 @@ def build_retrieval_trace(
     candidates: list[RetrievalTraceCandidate],
     filter_reasons: dict[str, int],
     retrieval_mode: str = "dense",
+    parameters: dict | None = None,
 ) -> RetrievalTrace:
     """Create a trace summary without copying chunk bodies or provider payloads."""
     return RetrievalTrace(
@@ -28,4 +29,5 @@ def build_retrieval_trace(
         elapsed_ms=max(float(elapsed_ms), 0.0),
         candidates=tuple(candidates),
         filter_reasons=dict(filter_reasons),
+        parameters=dict(parameters or {}),
     )
