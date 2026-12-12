@@ -45,8 +45,8 @@ FAISS or Milvus storage adapter
 
 ### MilvusVectorStore
 
-- Collection 使用 VARCHAR 主键 `id`、FLOAT_VECTOR 字段 `embedding` 和 JSON 字段 `payload`。
-- Add 对应 `insert`，Update 对应 `upsert`，Delete 对应主键过滤删除。
+- Collection 与现有 `MilvusDenseRetriever` 共享 Schema：以 `chunk_id` 为 VARCHAR 主键，包含 Dense `embedding`、检索所需的文档字段和 JSON `metadata`。`VectorRecord.id` 映射到 `chunk_id`，payload 中的字段映射到 Collection 列。
+- Add 对应 `insert`，Update 对应 `upsert`，Delete 对应 `chunk_id` 主键过滤删除。这样写入的数据可直接被现有 `MilvusDenseRetriever` 检索。
 - 新 Collection 使用 AUTOINDEX，metric 由配置传入。
 - 构造器可以创建缺失 Collection 并加载 Collection；真实服务的 Collection Schema / Index 仍需集成验证。
 
