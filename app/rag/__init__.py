@@ -1,4 +1,4 @@
-"""Stable retrieval contracts and application services."""
+"""Stable retrieval contracts, vector storage abstractions, and services."""
 
 from app.rag.contracts import (
     ChunkRecord,
@@ -7,6 +7,7 @@ from app.rag.contracts import (
     RetrievalTrace,
 )
 from app.rag.dense_retriever import DenseRetriever
+from app.rag.vector_store import VectorRecord, VectorSearchHit, VectorStore
 
 __all__ = [
     "ChunkRecord",
@@ -14,4 +15,7 @@ __all__ = [
     "RetrievalCandidate",
     "RetrievalResult",
     "RetrievalTrace",
+    "VectorRecord",
+    "VectorSearchHit",
+    "VectorStore",
 ]
