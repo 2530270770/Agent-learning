@@ -51,7 +51,7 @@ class FakeMilvusClient:
                 "distance": sum(
                     a * b for a, b in zip(query, row["embedding"])
                 ),
-                "entity": {"payload": row["payload"]},
+                "entity": {key: value for key, value in row.items() if key != "embedding"},
             }
             for row in ordered[: kwargs["limit"]]
         ]]
@@ -93,11 +93,11 @@ def test_milvus_vector_store_add_search_update_delete_and_close():
     assert client.loaded == "test_chunks"
 
     hits = store.search([1.0, 0.0, 0.0], top_k=3)
-    assert hits == [
-        VectorSearchHit(
-            id="chunk-1", score=1.0, payload={"content": "example"}
-        )
-    ]
+    assert len(hits) == 1
+    assert hits[0].id == "chunk-1"
+    assert hits[0].score == 1.0
+    assert hits[0].payload["content"] == "example"
+    assert hits[0].payload["chunk_id"] == "chunk-1"
 
     store.update([
         record(
@@ -106,7 +106,7 @@ def test_milvus_vector_store_add_search_update_delete_and_close():
         )
     ])
     updated = store.search([0.0, 1.0, 0.0], top_k=1)
-    assert updated[0].payload == {"content": "updated"}
+    assert updated[0].payload["content"] == "updated"
 
     store.delete(["chunk-1"])
     assert store.search([0.0, 1.0, 0.0], top_k=1) == []
