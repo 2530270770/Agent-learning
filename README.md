@@ -107,6 +107,48 @@ uv run python -m scripts.build_knowledge_base_langchain
 
 默认使用 `.env` 中的 `VECTOR_STORE_BACKEND`（默认 `faiss`）。如需使用 Milvus，先执行 `uv sync --extra milvus` 并启动 Milvus 服务。每次构建默认全量重建所选后端。
 
+### 启动 Milvus（真实服务端）
+
+项目提供固定版本的 Milvus Standalone Compose，端口只绑定本机：
+
+```bash
+docker compose -f docker-compose.milvus.yml up -d
+docker compose -f docker-compose.milvus.yml ps
+uv sync --extra milvus
+```
+
+确认 `.env` 中的 Milvus 配置：
+
+```dotenv
+VECTOR_STORE_BACKEND=milvus
+MILVUS_URI=http://localhost:19530
+MILVUS_COLLECTION_NAME=knowledge_chunks
+MILVUS_METRIC_TYPE=IP
+```
+
+执行真实服务 Smoke Test。测试使用独立的 `knowledge_chunks_smoke` Collection，不会清空正式知识库：
+
+```bash
+uv run python -m scripts.milvus_smoke --mode write
+uv run python -m scripts.milvus_smoke --mode verify
+```
+
+持久化验证：先运行 `write`，重启 Milvus 容器，再运行 `verify`：
+
+```bash
+docker compose -f docker-compose.milvus.yml restart standalone
+uv run python -m scripts.milvus_smoke --mode verify
+```
+
+正式构建和检索：
+
+```bash
+uv run python -m scripts.build_knowledge_base_langchain --backend milvus
+uv run python -m scripts.evaluate_retrieval --top-k 1 3 5
+```
+
+Milvus 使用 FLAT 精确检索作为第一版基线；FAISS 保留作对照。更多验收步骤见 [阶段 2.4 真实 Milvus 集成验证](learning-note/阶段2.4真实Milvus集成验证.md)。
+
 ### 启动 Agent
 
 ```bash
