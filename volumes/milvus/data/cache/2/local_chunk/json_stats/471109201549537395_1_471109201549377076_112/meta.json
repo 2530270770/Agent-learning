@@ -1,1 +1,0 @@
-{"layout_type_map":{"/chunk_index_INT64":"TYPED","/chunk_level_INT64":"TYPED","/content_STRING":"TYPED","/content_hash_STRING":"TYPED","/document_id_STRING":"TYPED","/document_version_id_STRING":"TYPED","/source_STRING":"TYPED"},"num_rows":2,"num_shredding_columns":7,"version":"1"}
