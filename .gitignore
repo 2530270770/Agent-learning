@@ -32,3 +32,4 @@ data/raw/knowledge/kubernetes/*
 requesttohost.py
 logs/
 .vscode/
+volumes/
