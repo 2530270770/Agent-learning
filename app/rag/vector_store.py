@@ -258,8 +258,34 @@ class MilvusVectorStore:
             if not create_if_missing:
                 raise RuntimeError(f"Milvus Collection 不存在：{collection_name}")
             self._create_collection()
+        else:
+            self._validate_existing_collection()
         if load_collection:
             self.client.load_collection(collection_name=collection_name)
+
+    def _validate_existing_collection(self) -> None:
+        """Fail early when an existing Collection has an incompatible vector dimension."""
+        describe = getattr(self.client, "describe_collection", None)
+        if not callable(describe):
+            return
+        description = describe(collection_name=self.collection_name)
+        fields = (description.get("schema") or {}).get("fields") or []
+        vector_field = next(
+            (field for field in fields if field.get("name") == "embedding"),
+            None,
+        )
+        if vector_field is None:
+            raise RuntimeError(
+                f"Milvus Collection 缺少 embedding 字段：{self.collection_name}"
+            )
+        params = vector_field.get("params") or {}
+        actual_dimension = params.get("dim", vector_field.get("dim"))
+        if actual_dimension is not None and int(actual_dimension) != self.dimension:
+            raise ValueError(
+                "Milvus Collection 向量维度不匹配："
+                f"collection={actual_dimension}, model={self.dimension}。"
+                "请使用新的 Collection，或确认 Embedding 模型版本。"
+            )
 
     def _create_collection(self) -> None:
         from pymilvus import DataType
@@ -324,8 +350,10 @@ class MilvusVectorStore:
         index_params = self.client.prepare_index_params()
         index_params.add_index(
             field_name="embedding",
-            index_type="AUTOINDEX",
+            # FLAT is an exact-search baseline for the FAISS comparison.
+            index_type="FLAT",
             metric_type=self.metric_type,
+            params={},
         )
         self.client.create_collection(
             collection_name=self.collection_name,
@@ -338,6 +366,13 @@ class MilvusVectorStore:
         self.client.delete(
             collection_name=self.collection_name, filter='chunk_id != ""'
         )
+        self.flush()
+
+    def flush(self) -> None:
+        """Flush pending mutations so newly indexed vectors are queryable."""
+        flush = getattr(self.client, "flush", None)
+        if callable(flush):
+            flush(collection_name=self.collection_name)
 
     def add(self, records: Sequence[VectorRecord]) -> None:
         _validate_batch(records, self.dimension)

@@ -78,6 +78,12 @@ def build_knowledge_base(
             store.add(batch)
             inserted += len(batch)
 
+        # Flush once after all batches; this makes the completed Milvus build
+        # visible to subsequent queries before the indexing process exits.
+        flush = getattr(store, "flush", None)
+        if callable(flush):
+            flush()
+
         backend_name = (backend or settings.vector_store_backend).lower()
         manifest_dir = (
             Path(settings.faiss_index_dir)
