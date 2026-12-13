@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     tavily_api_key: str
 
     # Dense retrieval backend. FAISS remains the default local/test backend.
-    vector_store_backend: str = "faiss"
+    vector_store_backend: str 
     faiss_index_dir: str = "data/index/langchain_faiss"
     milvus_uri: str = "http://localhost:19530"
     milvus_collection_name: str = "knowledge_chunks"
