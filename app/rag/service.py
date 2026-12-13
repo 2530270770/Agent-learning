@@ -30,7 +30,7 @@ class RAGService:
         query: str,
         top_k: int = 5,
         min_score: float | None = 0.40,
-        max_tokens: int = 4000,
+        max_tokens: int = 10000,
         filters: dict | None = None,
     ) -> str:
         """Project structured results into the bounded text shown to the Agent."""
