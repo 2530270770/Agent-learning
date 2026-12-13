@@ -269,7 +269,16 @@ class MilvusVectorStore:
         if not callable(describe):
             return
         description = describe(collection_name=self.collection_name)
-        fields = (description.get("schema") or {}).get("fields") or []
+
+        # MilvusClient.describe_collection() returns fields at the top level.
+        # Some wrappers expose the same schema nested under schema.fields.
+        fields = description.get("fields") or (
+            (description.get("schema") or {}).get("fields") or []
+        )
+        # If a wrapper does not expose field details, avoid a false negative.
+        if not fields:
+            return
+
         vector_field = next(
             (field for field in fields if field.get("name") == "embedding"),
             None,
