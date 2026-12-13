@@ -163,3 +163,22 @@ def test_milvus_vector_store_reset_clears_collection():
     store.add([record()])
     store.reset()
     assert client.rows == {}
+
+
+
+def test_milvus_existing_collection_rejects_embedding_dimension_mismatch():
+    client = FakeMilvusClient()
+    client.describe_collection = lambda **kwargs: {
+        "schema": {
+            "fields": [
+                {"name": "chunk_id", "type": "VarChar"},
+                {"name": "embedding", "type": "FloatVector", "params": {"dim": 4}},
+            ]
+        }
+    }
+    with pytest.raises(ValueError, match="向量维度不匹配"):
+        MilvusVectorStore(
+            client=client,
+            collection_name="existing_chunks",
+            dimension=3,
+        )

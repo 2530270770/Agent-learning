@@ -62,4 +62,7 @@ def test_real_milvus_collection_insert_search_update_delete():
         store.flush()
         assert store.search([1.0, 0.0, 0.0], top_k=2) == []
     finally:
-        store.close()
+        try:
+            store.client.drop_collection(collection_name=collection)
+        finally:
+            store.close()
