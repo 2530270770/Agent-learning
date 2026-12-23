@@ -8,6 +8,8 @@ def create_vector_store(
     *,
     dimension: int,
     backend: str | None = None,
+    collection_name: str | None = None,
+    enable_bm25: bool = False,
 ) -> VectorStore:
     """Create a VectorStore for the configured FAISS or Milvus backend.
 
