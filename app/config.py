@@ -18,7 +18,10 @@ class Settings(BaseSettings):
     faiss_index_dir: str = "data/index/langchain_faiss"
     milvus_uri: str = "http://localhost:19530"
     milvus_collection_name: str = "knowledge_chunks"
+    milvus_sparse_collection_name: str = "knowledge_chunks_sparse"
     milvus_metric_type: str = "IP"
+    milvus_bm25_k1: float = 1.2
+    milvus_bm25_b: float = 0.75
     # Milvus ANN index configuration. FLAT is the exact-search default.
     milvus_index_type: str = "FLAT"
     milvus_ivf_nlist: int = 128
