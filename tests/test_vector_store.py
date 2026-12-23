@@ -241,6 +241,10 @@ def test_milvus_vector_store_pushes_metadata_filters_into_search():
     )
 
     assert client.last_search_kwargs["limit"] == 3
+    assert client.last_search_kwargs["search_params"] == {
+        "metric_type": "IP",
+        "params": {},
+    }
     assert client.last_search_kwargs["filter"] == (
         'source == "kubernetes" and document_id in ["doc-1", "doc-2"] '
         'and metadata["team"] == "infra"'
@@ -286,3 +290,53 @@ def test_faiss_vector_store_filters_metadata_before_top_k(tmp_path):
     assert len(hits) == 1
     assert hits[0].id == "kubernetes"
     store.close()
+
+
+
+@pytest.mark.parametrize(
+    ("index_type", "build_params", "search_params", "expected"),
+    [
+        ("IVF_FLAT", {"nlist": 128}, {"nprobe": 16}, {"nprobe": 16}),
+        ("HNSW", {"M": 16, "efConstruction": 200}, {"ef": 64}, {"ef": 64}),
+    ],
+)
+def test_milvus_vector_store_uses_configured_ann_search_params(
+    index_type, build_params, search_params, expected
+):
+    client = FakeMilvusClient()
+    store = MilvusVectorStore(
+        client=client,
+        dimension=3,
+        index_type=index_type,
+        index_build_params=build_params,
+        search_params=search_params,
+    )
+
+    store.search([1.0, 0.0, 0.0], top_k=10)
+
+    assert client.last_search_kwargs["search_params"] == {
+        "metric_type": "IP",
+        "params": expected,
+    }
+    if index_type == "HNSW":
+        assert client.last_search_kwargs["search_params"]["params"]["ef"] >= 10
+
+
+def test_milvus_vector_store_rejects_invalid_ivf_search_params():
+    with pytest.raises(ValueError, match="nprobe"):
+        MilvusVectorStore(
+            client=FakeMilvusClient(),
+            dimension=3,
+            index_type="IVF_FLAT",
+            index_build_params={"nlist": 16},
+            search_params={"nprobe": 32},
+        )
+
+
+def test_milvus_vector_store_rejects_unsupported_index_type():
+    with pytest.raises(ValueError, match="index_type"):
+        MilvusVectorStore(
+            client=FakeMilvusClient(),
+            dimension=3,
+            index_type="IVF_PQ",
+        )
