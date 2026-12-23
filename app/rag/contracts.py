@@ -97,7 +97,7 @@ class RetrievalCandidate(BaseModel):
     retriever: str = "dense"
     rank: int = Field(ge=1)
     raw_score: float | None = None
-    score_metric: Literal["IP", "COSINE", "L2"] | None = None
+    score_metric: Literal["IP", "COSINE", "L2", "BM25"] | None = None
     score_direction: Literal["higher_is_better", "lower_is_better"] | None = None
     dense_rank: int | None = Field(default=None, ge=1)
     sparse_rank: int | None = Field(default=None, ge=1)
