@@ -2,7 +2,7 @@
 from __future__ import annotations
 import math
 from time import perf_counter
-from typing import Any, Mapping, Protocol, runtime_checkable
+from typing import Mapping, Protocol, runtime_checkable
 from app.rag.contracts import ChunkRecord, RetrievalCandidate, RetrievalResult, RetrievalTraceCandidate
 from app.rag.retrieval_utils import score_filter_reason, validate_min_score
 from app.rag.tracing import build_retrieval_trace
