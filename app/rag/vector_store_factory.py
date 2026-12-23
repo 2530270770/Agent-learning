@@ -17,6 +17,8 @@ def create_vector_store(
     """
     selected = (backend or settings.vector_store_backend).lower()
     print(f"[RAG] 当前使用的向量数据库: {selected}")
+    if enable_bm25 and selected != "milvus":
+        raise ValueError("Milvus 原生 BM25 仅支持 backend=milvus")
     if selected == "faiss":
         return FaissVectorStore(
             dimension=dimension,
