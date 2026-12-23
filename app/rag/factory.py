@@ -1,36 +1,43 @@
-"""Composition root for selecting the configured dense retrieval backend."""
-
+"""Composition root for dense and Milvus-native sparse retrievers."""
 from functools import lru_cache
-
 from app.config import settings
 from app.knowledge.embeddings import EmbeddingModel
 from app.rag.dense_retriever import DenseRetriever
+from app.rag.sparse_retriever import MilvusSparseRetriever
 from app.rag.vector_store_factory import create_vector_store
 from app.rag.vector_store_retriever import VectorStoreDenseRetriever
 
-
 @lru_cache(maxsize=1)
 def get_dense_retriever() -> DenseRetriever:
-    # Both indexing and querying now use the same VectorStore factory and the
-    # same BGE embedding implementation/instruction.
     embedding_model = EmbeddingModel()
     dimension = embedding_model.model.get_sentence_embedding_dimension()
-    store = create_vector_store(dimension=int(dimension))
-    return VectorStoreDenseRetriever(store, embedding_model=embedding_model)
+    return VectorStoreDenseRetriever(
+        create_vector_store(dimension=int(dimension)), embedding_model=embedding_model
+    )
 
+@lru_cache(maxsize=1)
+def get_sparse_retriever() -> MilvusSparseRetriever:
+    """Create a dedicated BM25 Collection without touching the Dense Collection."""
+    embedding_model = EmbeddingModel()
+    dimension = embedding_model.model.get_sentence_embedding_dimension()
+    store = create_vector_store(
+        dimension=int(dimension), backend="milvus",
+        collection_name=settings.milvus_sparse_collection_name, enable_bm25=True,
+    )
+    return MilvusSparseRetriever(store)
 
 def get_retriever() -> DenseRetriever:
     """Backward-compatible factory name for older application imports."""
     return get_dense_retriever()
 
-
 def close_dense_retriever() -> None:
-    """Close the cached backend during application shutdown, if it was created."""
     if get_dense_retriever.cache_info().currsize == 0:
         return
-    retriever = get_dense_retriever()
-    close = getattr(retriever, "close", None)
-    if callable(close):
-        close()
+    get_dense_retriever().close()
     get_dense_retriever.cache_clear()
 
+def close_sparse_retriever() -> None:
+    if get_sparse_retriever.cache_info().currsize == 0:
+        return
+    get_sparse_retriever().close()
+    get_sparse_retriever.cache_clear()
