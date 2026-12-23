@@ -52,4 +52,13 @@ def test_bm25_schema_creates_analyzer_function_and_sparse_index(monkeypatch):
     assert content["analyzer_params"] == {"type":"chinese"}
     assert any(x["field_name"]=="sparse_embedding" for x in c.schema.fields)
     assert c.schema.functions[0].kwargs["function_type"] == "BM25"
-    assert any(x["field_name"]=="sparse_embedding" and x["metric_type"]=="BM25" for x in c.indexes.items)
+    assert "params" not in c.schema.functions[0].kwargs
+    sparse_index = next(
+        x for x in c.indexes.items if x["field_name"] == "sparse_embedding"
+    )
+    assert sparse_index["metric_type"] == "BM25"
+    assert sparse_index["params"] == {
+        "inverted_index_algo": "DAAT_MAXSCORE",
+        "bm25_k1": 1.2,
+        "bm25_b": 0.75,
+    }
