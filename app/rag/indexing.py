@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from app.config import settings
 from app.knowledge.embeddings import EmbeddingModel
 from app.knowledge.pipeline import load_and_split
 from app.rag.vector_store import VectorRecord
@@ -31,6 +32,12 @@ def build_knowledge_base(
     if batch_size <= 0:
         raise ValueError("batch_size 必须大于 0")
 
+    backend_name = (backend or settings.vector_store_backend).lower()
+    if backend_name not in {"faiss", "milvus"}:
+        raise ValueError(f"不支持的向量存储后端：{backend_name}")
+    if enable_bm25 and backend_name != "milvus":
+        raise ValueError("BM25 构建仅支持 Milvus 后端")
+
     documents = load_and_split(
         source_dir, chunk_size=chunk_size, chunk_overlap=chunk_overlap
     )
@@ -38,8 +45,6 @@ def build_knowledge_base(
         raise ValueError(f"没有在 {source_dir} 中找到可用文档")
 
     import json
-
-    from app.config import settings
 
     encoder = embedding_model or EmbeddingModel()
     records: list[VectorRecord] = []
@@ -71,7 +76,7 @@ def build_knowledge_base(
     store = None
     try:
         store = create_vector_store(
-            dimension=dimension, backend=backend,
+            dimension=dimension, backend=backend_name,
             collection_name=collection_name, enable_bm25=enable_bm25,
         )
         if reset:
@@ -89,9 +94,6 @@ def build_knowledge_base(
         if callable(flush):
             flush()
 
-        backend_name = (backend or settings.vector_store_backend).lower()
-        if enable_bm25 and backend_name != "milvus":
-            raise ValueError("BM25 构建仅支持 Milvus 后端")
         manifest_dir = (
             Path(settings.faiss_index_dir)
             if backend_name == "faiss"
@@ -105,7 +107,10 @@ def build_knowledge_base(
         )
         manifest = {
             "backend": backend_name,
-            "collection_name": collection_name or settings.milvus_collection_name,
+            "collection_name": (
+                collection_name or settings.milvus_collection_name
+                if backend_name == "milvus" else None
+            ),
             "bm25_enabled": enable_bm25,
             "bm25_k1": settings.milvus_bm25_k1 if enable_bm25 else None,
             "bm25_b": settings.milvus_bm25_b if enable_bm25 else None,
