@@ -21,10 +21,30 @@ def create_vector_store(
             index_dir=settings.faiss_index_dir,
         )
     if selected == "milvus":
+        index_type = settings.milvus_index_type.upper()
+        if index_type == "FLAT":
+            index_build_params = {}
+            search_params = {}
+        elif index_type == "IVF_FLAT":
+            index_build_params = {"nlist": settings.milvus_ivf_nlist}
+            search_params = {"nprobe": settings.milvus_ivf_nprobe}
+        elif index_type == "HNSW":
+            index_build_params = {
+                "M": settings.milvus_hnsw_m,
+                "efConstruction": settings.milvus_hnsw_ef_construction,
+            }
+            search_params = {"ef": settings.milvus_hnsw_ef}
+        else:
+            raise ValueError(
+                "MILVUS_INDEX_TYPE 仅支持 FLAT、IVF_FLAT、HNSW"
+            )
         return MilvusVectorStore(
             uri=settings.milvus_uri,
             collection_name=settings.milvus_collection_name,
             dimension=dimension,
             metric_type=settings.milvus_metric_type,
+            index_type=index_type,
+            index_build_params=index_build_params,
+            search_params=search_params,
         )
     raise ValueError(f"不支持的向量存储后端：{selected}")
