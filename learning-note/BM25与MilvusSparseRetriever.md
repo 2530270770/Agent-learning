@@ -116,6 +116,8 @@ schema.add_function(Function(
 ))
 ```
 
+注意：k1/b 是创建 Sparse 索引时写入的参数。修改 .env 中的值不会自动修改已有 Collection 的索引配置；当前构建脚本的 reset 只清空记录，不会重建 Schema 或索引。需要应用新的 k1/b 时，应先备份数据，再删除并重新创建独立的 `knowledge_chunks_sparse` Collection，然后重新构建。
+
 Sparse 字段建立倒排索引：
 
 ```python
