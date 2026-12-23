@@ -19,6 +19,13 @@ class Settings(BaseSettings):
     milvus_uri: str = "http://localhost:19530"
     milvus_collection_name: str = "knowledge_chunks"
     milvus_metric_type: str = "IP"
+    # Milvus ANN index configuration. FLAT is the exact-search default.
+    milvus_index_type: str = "FLAT"
+    milvus_ivf_nlist: int = 128
+    milvus_ivf_nprobe: int = 16
+    milvus_hnsw_m: int = 16
+    milvus_hnsw_ef_construction: int = 200
+    milvus_hnsw_ef: int = 64
 
 
 settings = Settings()
