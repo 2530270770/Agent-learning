@@ -52,9 +52,8 @@ class VectorStoreDenseRetriever:
             else list(query_vector)
         )
         started = perf_counter()
-        # VectorStore exposes a backend-neutral primitive. Metadata filters are
-        # applied here so both adapters have identical semantics.
-        hits = self.store.search(query_vector, top_k=max(top_k * 10, top_k) if filters else top_k)
+        # Milvus executes filters natively; FAISS applies the same contract locally.
+        hits = self.store.search(query_vector, top_k=top_k, filters=filters)
         candidates: list[RetrievalCandidate] = []
         trace_candidates: list[RetrievalTraceCandidate] = []
         filter_reasons: dict[str, int] = {}
@@ -65,15 +64,7 @@ class VectorStoreDenseRetriever:
             chunk = ChunkRecord.from_document(content, payload, fallback_rank=rank - 1)
             score = float(hit.score)
 
-            if filters and any(
-                payload.get(key) not in value
-                if isinstance(value, (list, tuple, set))
-                else payload.get(key) != value
-                for key, value in filters.items()
-            ):
-                reason = "metadata_filter"
-            else:
-                reason = score_filter_reason(score, threshold, self.score_direction)
+            reason = score_filter_reason(score, threshold, self.score_direction)
 
             accepted = reason is None and len(candidates) < top_k
             if reason is None and not accepted:

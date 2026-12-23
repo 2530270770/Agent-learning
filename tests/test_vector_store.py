@@ -42,6 +42,7 @@ class FakeMilvusClient:
             self.rows.pop(json.loads(raw_id), None)
 
     def search(self, **kwargs):
+        self.last_search_kwargs = kwargs
         query = kwargs["data"][0]
         ordered = sorted(
             self.rows.values(),
@@ -226,3 +227,62 @@ def test_milvus_existing_collection_rejects_top_level_dimension_mismatch():
             collection_name="existing_chunks",
             dimension=3,
         )
+
+
+
+def test_milvus_vector_store_pushes_metadata_filters_into_search():
+    client = FakeMilvusClient()
+    store = MilvusVectorStore(client=client, collection_name="test_chunks", dimension=3)
+
+    store.search(
+        [1.0, 0.0, 0.0],
+        top_k=3,
+        filters={"source": "kubernetes", "document_id": ["doc-1", "doc-2"], "team": "infra"},
+    )
+
+    assert client.last_search_kwargs["limit"] == 3
+    assert client.last_search_kwargs["filter"] == (
+        'source == "kubernetes" and document_id in ["doc-1", "doc-2"] '
+        'and metadata["team"] == "infra"'
+    )
+
+
+def test_milvus_filter_expression_rejects_unsafe_keys_and_values():
+    from app.rag.vector_store import _build_milvus_filter_expr
+
+    with pytest.raises(ValueError, match="字段名"):
+        _build_milvus_filter_expr({"source || true": "kubernetes"})
+    with pytest.raises(ValueError, match="仅支持"):
+        _build_milvus_filter_expr({"page": {"gte": 2}})
+    with pytest.raises(ValueError, match="不能为空"):
+        _build_milvus_filter_expr({"source": []})
+
+
+
+def test_faiss_vector_store_filters_metadata_before_top_k(tmp_path):
+    pytest.importorskip("faiss")
+    from app.rag.vector_store import FaissVectorStore
+
+    store = FaissVectorStore(dimension=3, index_dir=tmp_path)
+    store.add([
+        record(
+            "python",
+            embedding=[1.0, 0.0, 0.0],
+            payload={"content": "Python", "source": "python.md"},
+        ),
+        record(
+            "kubernetes",
+            embedding=[0.8, 0.6, 0.0],
+            payload={"content": "Kubernetes", "source": "kubernetes.md"},
+        ),
+    ])
+
+    hits = store.search(
+        [1.0, 0.0, 0.0],
+        top_k=1,
+        filters={"source": "kubernetes.md"},
+    )
+
+    assert len(hits) == 1
+    assert hits[0].id == "kubernetes"
+    store.close()

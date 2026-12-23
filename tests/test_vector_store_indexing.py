@@ -26,6 +26,7 @@ class FakeVectorStore:
         self.records = {}
         self.reset_called = False
         self.closed = False
+        self.last_search = None
 
     def reset(self):
         self.records.clear()
@@ -42,9 +43,19 @@ class FakeVectorStore:
         for record_id in ids:
             self.records.pop(record_id, None)
 
-    def search(self, query_vector, *, top_k=5):
+    def search(self, query_vector, *, top_k=5, filters=None):
+        self.last_search = {"top_k": top_k, "filters": filters}
+        eligible = [
+            record for record in self.records.values()
+            if not filters or all(
+                record.payload.get(key) in value
+                if isinstance(value, (list, tuple, set))
+                else record.payload.get(key) == value
+                for key, value in filters.items()
+            )
+        ]
         ranked = sorted(
-            self.records.values(),
+            eligible,
             key=lambda record: sum(
                 a * b for a, b in zip(query_vector, record.embedding)
             ),
@@ -141,3 +152,39 @@ def test_vector_store_dense_retriever_maps_hits_to_rag_contracts():
     assert result.candidates[0].chunk.chunk_id == "chunk-1"
     assert result.candidates[0].score_metric == "IP"
     assert result.trace.returned_count == 1
+
+
+
+def test_retriever_passes_filters_to_vector_store_without_oversampling():
+    store = FakeVectorStore()
+    from app.rag.vector_store import VectorRecord
+
+    store.add([
+        VectorRecord(
+            id="chunk-k8s",
+            embedding=[1.0, 0.0],
+            payload={
+                "chunk_id": "chunk-k8s",
+                "content": "Kubernetes Pod",
+                "source": "kubernetes.md",
+                "document_id": "doc-k8s",
+                "document_version_id": "ver-1",
+                "chunk_index": 0,
+                "content_hash": "hash-k8s",
+            },
+        )
+    ])
+    retriever = VectorStoreDenseRetriever(store, embedding_model=FakeEmbeddingModel())
+
+    result = retriever.retrieve(
+        "pod",
+        top_k=2,
+        filters={"source": "kubernetes.md"},
+        min_score=None,
+    )
+
+    assert len(result.candidates) == 1
+    assert store.last_search == {
+        "top_k": 2,
+        "filters": {"source": "kubernetes.md"},
+    }

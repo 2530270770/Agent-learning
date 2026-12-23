@@ -14,7 +14,7 @@ def create_vector_store(
     The caller owns the returned instance and must call close() at shutdown.
     """
     selected = (backend or settings.vector_store_backend).lower()
-    print(f"[RAG] 当前使用的向量数据库: {settings.vector_store_backend}")
+    print(f"[RAG] 当前使用的向量数据库: {selected}")
     if selected == "faiss":
         return FaissVectorStore(
             dimension=dimension,

@@ -66,7 +66,7 @@ Agent Tool / Evaluation
     -> FAISS / Milvus
 ```
 
-`VectorStore.search()` 只负责向量检索；`VectorStoreDenseRetriever` 负责 Query Embedding、阈值和 Metadata Filter 策略，以及将后端命中映射为统一 RAG 契约。不要绕过 Adapter 让上层业务直接依赖 FAISS / Milvus 返回结构。
+`VectorStore.search()` 接收统一的 `filters`：Milvus 将其编译为原生标量 / JSON Filter，在数据库检索时执行；FAISS 在本地元数据上先过滤，再对候选向量排序。`VectorStoreDenseRetriever` 负责 Query Embedding、分数阈值、Trace 和统一 RAG 契约映射。不要绕过 Adapter 让上层业务直接依赖 FAISS / Milvus 返回结构。
 
 ## 环境配置
 

@@ -8,8 +8,9 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from pathlib import Path
-from typing import Any, Literal, Protocol, Sequence, runtime_checkable
+from typing import Any, Literal, Mapping, Protocol, Sequence, runtime_checkable
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -59,7 +60,11 @@ class VectorStore(Protocol):
     def update(self, records: Sequence[VectorRecord]) -> None: ...
     def delete(self, ids: Sequence[str]) -> None: ...
     def search(
-        self, query_vector: Sequence[float], *, top_k: int = 5
+        self,
+        query_vector: Sequence[float],
+        *,
+        top_k: int = 5,
+        filters: Mapping[str, Any] | None = None,
     ) -> list[VectorSearchHit]: ...
     def close(self) -> None: ...
 
@@ -76,6 +81,70 @@ def _validate_batch(records: Sequence[VectorRecord], dimension: int) -> None:
                 f"向量维度不匹配：record={record.id}, "
                 f"expected={dimension}, actual={len(record.embedding)}"
             )
+
+
+
+_FILTER_KEY_PATTERN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_MILVUS_SCALAR_FIELDS = {
+    "chunk_id", "document_id", "document_version_id", "source",
+    "chunk_index", "page", "section_path", "parent_chunk_id",
+    "root_chunk_id", "chunk_level", "content_hash",
+}
+
+
+def _matches_filters(
+    payload: Mapping[str, Any], filters: Mapping[str, Any] | None
+) -> bool:
+    """Apply shared exact-match / any-of filter semantics to a payload."""
+    if not filters:
+        return True
+    for key, expected in filters.items():
+        actual = payload.get(key)
+        if isinstance(expected, (list, tuple, set)):
+            if not expected:
+                raise ValueError(f"过滤条件 {key!r} 的候选值不能为空")
+            if actual not in expected:
+                return False
+        elif actual != expected:
+            return False
+    return True
+
+
+def _milvus_literal(value: Any) -> str:
+    """Serialize one safe scalar value for a Milvus filter expression."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, str):
+        return json.dumps(value, ensure_ascii=False)
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, float) and math.isfinite(value):
+        return repr(value)
+    raise ValueError(
+        "Filter 仅支持字符串、整数、有限浮点数、布尔值或这些类型组成的列表"
+    )
+
+
+def _build_milvus_filter_expr(filters: Mapping[str, Any] | None) -> str:
+    """Compile backend-neutral filters into a Milvus scalar/JSON expression."""
+    if not filters:
+        return ""
+    expressions: list[str] = []
+    for key, expected in filters.items():
+        if not isinstance(key, str) or not _FILTER_KEY_PATTERN.fullmatch(key):
+            raise ValueError(f"非法的 metadata filter 字段名：{key!r}")
+        field = key if key in _MILVUS_SCALAR_FIELDS else f"metadata[{json.dumps(key)}]"
+        if isinstance(expected, (list, tuple, set)):
+            values = list(expected)
+            if not values:
+                raise ValueError(f"过滤条件 {key!r} 的候选值不能为空")
+            if isinstance(expected, set):
+                values.sort(key=lambda item: (type(item).__name__, repr(item)))
+            literals = ", ".join(_milvus_literal(value) for value in values)
+            expressions.append(f"{field} in [{literals}]")
+        else:
+            expressions.append(f"{field} == {_milvus_literal(expected)}")
+    return " and ".join(expressions)
 
 
 class FaissVectorStore:
@@ -175,7 +244,11 @@ class FaissVectorStore:
                 self._persist()
 
     def search(
-        self, query_vector: Sequence[float], *, top_k: int = 5
+        self,
+        query_vector: Sequence[float],
+        *,
+        top_k: int = 5,
+        filters: Mapping[str, Any] | None = None,
     ) -> list[VectorSearchHit]:
         if top_k <= 0:
             raise ValueError("top_k 必须是正整数")
@@ -183,8 +256,42 @@ class FaissVectorStore:
             raise ValueError("query_vector 维度与索引不匹配")
         if self._index.ntotal == 0:
             return []
-        query = self._np.asarray([query_vector], dtype="float32")
-        scores, ids = self._index.search(query, min(top_k, self._index.ntotal))
+        query = self._np.asarray(query_vector, dtype="float32")
+
+        if filters:
+            # FAISS has no native metadata predicate: filter local payloads
+            # first, then score only eligible vectors (IndexFlatIP is exact).
+            eligible = [
+                (internal_id, item)
+                for internal_id, item in self._int_to_record.items()
+                if _matches_filters(item["payload"], filters)
+            ]
+            if not eligible:
+                return []
+            vectors = self._np.asarray(
+                [self._index.reconstruct(internal_id) for internal_id, _ in eligible],
+                dtype="float32",
+            )
+            scores = vectors @ query
+            ranked = sorted(
+                zip(scores.tolist(), eligible, strict=True),
+                key=lambda pair: pair[0],
+                reverse=True,
+            )[:top_k]
+            return [
+                VectorSearchHit(
+                    id=item["id"],
+                    score=float(score),
+                    payload=item["payload"],
+                    score_metric=self.metric_type,
+                    score_direction=self.score_direction,
+                )
+                for score, (_, item) in ranked
+            ]
+
+        scores, ids = self._index.search(
+            query.reshape(1, -1), min(top_k, self._index.ntotal)
+        )
         hits = []
         for score, internal_id in zip(scores[0], ids[0], strict=True):
             if internal_id == -1:
@@ -404,13 +511,18 @@ class MilvusVectorStore:
         )
 
     def search(
-        self, query_vector: Sequence[float], *, top_k: int = 5
+        self,
+        query_vector: Sequence[float],
+        *,
+        top_k: int = 5,
+        filters: Mapping[str, Any] | None = None,
     ) -> list[VectorSearchHit]:
         if top_k <= 0:
             raise ValueError("top_k 必须是正整数")
         if len(query_vector) != self.dimension:
             raise ValueError("query_vector 维度与 Collection 不匹配")
-        response = self.client.search(
+        filter_expr = _build_milvus_filter_expr(filters)
+        search_kwargs = dict(
             collection_name=self.collection_name,
             data=[list(query_vector)],
             anns_field="embedding",
@@ -432,6 +544,9 @@ class MilvusVectorStore:
                 "metadata",
             ],
         )
+        if filter_expr:
+            search_kwargs["filter"] = filter_expr
+        response = self.client.search(**search_kwargs)
         hits = response[0] if response else []
         results = []
         for hit in hits:
