@@ -2,6 +2,7 @@
 
 import argparse
 
+from app.config import settings
 from app.rag.indexing import build_knowledge_base
 
 
@@ -19,7 +20,10 @@ def parse_args():
         default=None,
         help="覆盖 VECTOR_STORE_BACKEND；默认读取 .env",
     )
-    parser.add_argument("--bm25", action="store_true", help="构建独立的 Milvus BM25 Sparse Collection")
+    parser.add_argument(
+        "--bm25", action="store_true",
+        help="构建独立的 Milvus BM25 Sparse Collection",
+    )
     return parser.parse_args()
 
 
@@ -32,7 +36,7 @@ def main() -> None:
         batch_size=args.batch_size,
         backend=args.backend,
         collection_name=(
-            __import__("app.config", fromlist=["settings"]).settings.milvus_sparse_collection_name
+            settings.milvus_sparse_collection_name
             if args.bm25 else None
         ),
         enable_bm25=args.bm25,
