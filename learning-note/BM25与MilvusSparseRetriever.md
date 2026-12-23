@@ -113,7 +113,6 @@ schema.add_function(Function(
     input_field_names=["content"],
     output_field_names=["sparse_embedding"],
     function_type=FunctionType.BM25,
-    params={"bm25_k1": 1.2, "bm25_b": 0.75},
 ))
 ```
 
@@ -124,7 +123,11 @@ index_params.add_index(
     field_name="sparse_embedding",
     index_type="SPARSE_INVERTED_INDEX",
     metric_type="BM25",
-    params={"inverted_index_algo": "DAAT_MAXSCORE"},
+    params={
+        "inverted_index_algo": "DAAT_MAXSCORE",
+        "bm25_k1": 1.2,
+        "bm25_b": 0.75,
+    },
 )
 ```
 
