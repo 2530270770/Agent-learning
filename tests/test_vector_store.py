@@ -1,6 +1,8 @@
 """Contract tests for the backend-neutral VectorStore adapters."""
 
 import json
+import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -340,3 +342,62 @@ def test_milvus_vector_store_rejects_unsupported_index_type():
             dimension=3,
             index_type="IVF_PQ",
         )
+
+
+
+def test_milvus_collection_creation_uses_configured_index_build_params(monkeypatch):
+    class FakeSchema:
+        def add_field(self, **kwargs):
+            pass
+
+    class FakeIndexParams:
+        def __init__(self):
+            self.indexes = []
+
+        def add_index(self, **kwargs):
+            self.indexes.append(kwargs)
+
+    class NewCollectionClient(FakeMilvusClient):
+        def has_collection(self, name):
+            return False
+
+        def create_schema(self, **kwargs):
+            return FakeSchema()
+
+        def prepare_index_params(self):
+            self.index_params = FakeIndexParams()
+            return self.index_params
+
+        def create_collection(self, **kwargs):
+            self.created_collection = kwargs
+
+    monkeypatch.setitem(
+        sys.modules,
+        "pymilvus",
+        SimpleNamespace(
+            DataType=SimpleNamespace(
+                VARCHAR="VARCHAR",
+                INT64="INT64",
+                JSON="JSON",
+                FLOAT_VECTOR="FLOAT_VECTOR",
+            )
+        ),
+    )
+    client = NewCollectionClient()
+    MilvusVectorStore(
+        client=client,
+        dimension=3,
+        index_type="HNSW",
+        index_build_params={"M": 24, "efConstruction": 300},
+        search_params={"ef": 80},
+    )
+
+    assert client.index_params.indexes == [
+        {
+            "field_name": "embedding",
+            "index_type": "HNSW",
+            "metric_type": "IP",
+            "params": {"M": 24, "efConstruction": 300},
+        }
+    ]
+    assert client.created_collection["collection_name"] == "knowledge_chunks"
