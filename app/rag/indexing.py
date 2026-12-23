@@ -18,6 +18,8 @@ def build_knowledge_base(
     chunk_overlap: int = 80,
     batch_size: int = 64,
     backend: str | None = None,
+    collection_name: str | None = None,
+    enable_bm25: bool = False,
     embedding_model: EmbeddingModel | None = None,
     reset: bool = True,
 ) -> dict[str, Any]:
@@ -68,7 +70,10 @@ def build_knowledge_base(
 
     store = None
     try:
-        store = create_vector_store(dimension=dimension, backend=backend)
+        store = create_vector_store(
+            dimension=dimension, backend=backend,
+            collection_name=collection_name, enable_bm25=enable_bm25,
+        )
         if reset:
             store.reset()
 
@@ -85,6 +90,8 @@ def build_knowledge_base(
             flush()
 
         backend_name = (backend or settings.vector_store_backend).lower()
+        if enable_bm25 and backend_name != "milvus":
+            raise ValueError("BM25 构建仅支持 Milvus 后端")
         manifest_dir = (
             Path(settings.faiss_index_dir)
             if backend_name == "faiss"
@@ -94,10 +101,14 @@ def build_knowledge_base(
         manifest_path = (
             manifest_dir / "index_manifest.json"
             if backend_name == "faiss"
-            else manifest_dir / f"milvus_{settings.milvus_collection_name}_manifest.json"
+            else manifest_dir / f"milvus_{collection_name or settings.milvus_collection_name}_manifest.json"
         )
         manifest = {
             "backend": backend_name,
+            "collection_name": collection_name or settings.milvus_collection_name,
+            "bm25_enabled": enable_bm25,
+            "bm25_k1": settings.milvus_bm25_k1 if enable_bm25 else None,
+            "bm25_b": settings.milvus_bm25_b if enable_bm25 else None,
             "metric_type": store.metric_type,
             "source_dir": str(source_dir),
             "chunk_size": chunk_size,
