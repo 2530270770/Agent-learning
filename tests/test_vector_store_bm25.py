@@ -14,6 +14,17 @@ class FakeClient:
             "metadata":{"team":"infra"}}}]]
     def close(self): pass
 
+def test_bm25_parameters_are_validated_before_connecting():
+    import pytest
+
+    with pytest.raises(ValueError, match="bm25_k1"):
+        MilvusVectorStore(client=FakeClient(), dimension=3, enable_bm25=True,
+                          bm25_k1=1.0)
+    with pytest.raises(ValueError, match="bm25_b"):
+        MilvusVectorStore(client=FakeClient(), dimension=3, enable_bm25=True,
+                          bm25_b=1.1)
+
+
 def test_sparse_search_uses_raw_text_bm25_and_filter():
     client=FakeClient()
     store=MilvusVectorStore(client=client, dimension=3, enable_bm25=True,
