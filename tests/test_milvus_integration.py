@@ -30,12 +30,29 @@ def test_real_milvus_collection_insert_search_update_delete():
                 VectorRecord(
                     id="it-x",
                     embedding=[1.0, 0.0, 0.0],
-                    payload={"content": "x axis", "source": "integration"},
+                    payload={
+                        "content": "x axis",
+                        "source": "integration",
+                        "team": "platform",
+                    },
                 ),
                 VectorRecord(
                     id="it-y",
                     embedding=[0.0, 1.0, 0.0],
-                    payload={"content": "y axis", "source": "integration"},
+                    payload={
+                        "content": "y axis",
+                        "source": "integration",
+                        "team": "platform",
+                    },
+                ),
+                VectorRecord(
+                    id="it-z",
+                    embedding=[0.0, 1.1, 0.0],
+                    payload={
+                        "content": "z axis from another team",
+                        "source": "integration",
+                        "team": "infra",
+                    },
                 ),
             ]
         )
@@ -43,6 +60,15 @@ def test_real_milvus_collection_insert_search_update_delete():
         hits = store.search([1.0, 0.0, 0.0], top_k=2)
         assert hits[0].id == "it-x"
         assert hits[0].payload["content"] == "x axis"
+
+        # JSON metadata and scalar-column filters run inside Milvus before Top-K.
+        filtered = store.search(
+            [0.0, 1.0, 0.0],
+            top_k=1,
+            filters={"source": "integration", "team": "platform"},
+        )
+        assert len(filtered) == 1
+        assert filtered[0].id == "it-y"
 
         store.update(
             [
@@ -58,7 +84,7 @@ def test_real_milvus_collection_insert_search_update_delete():
         assert updated[0].id == "it-x"
         assert updated[0].payload["content"] == "updated z axis"
 
-        store.delete(["it-x", "it-y"])
+        store.delete(["it-x", "it-y", "it-z"])
         store.flush()
         assert store.search([1.0, 0.0, 0.0], top_k=2) == []
     finally:

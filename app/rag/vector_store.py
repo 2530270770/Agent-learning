@@ -83,7 +83,6 @@ def _validate_batch(records: Sequence[VectorRecord], dimension: int) -> None:
             )
 
 
-
 _FILTER_KEY_PATTERN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 _MILVUS_SCALAR_FIELDS = {
     "chunk_id", "document_id", "document_version_id", "source",
@@ -133,7 +132,11 @@ def _build_milvus_filter_expr(filters: Mapping[str, Any] | None) -> str:
     for key, expected in filters.items():
         if not isinstance(key, str) or not _FILTER_KEY_PATTERN.fullmatch(key):
             raise ValueError(f"非法的 metadata filter 字段名：{key!r}")
-        field = key if key in _MILVUS_SCALAR_FIELDS else f"metadata[{json.dumps(key)}]"
+        field = (
+            key
+            if key in _MILVUS_SCALAR_FIELDS
+            else f"metadata[{json.dumps(key)}]"
+        )
         if isinstance(expected, (list, tuple, set)):
             values = list(expected)
             if not values:
@@ -264,7 +267,9 @@ class FaissVectorStore:
             eligible = [
                 (internal_id, item)
                 for internal_id, item in self._int_to_record.items()
-                if _matches_filters(item["payload"], filters)
+                if _matches_filters(
+                    {**item["payload"], "chunk_id": item["id"]}, filters
+                )
             ]
             if not eligible:
                 return []
