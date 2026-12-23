@@ -342,6 +342,9 @@ class MilvusVectorStore:
         dimension: int,
         client: Any | None = None,
         metric_type: str = "IP",
+        index_type: str = "FLAT",
+        index_build_params: Mapping[str, Any] | None = None,
+        search_params: Mapping[str, Any] | None = None,
         create_if_missing: bool = True,
         load_collection: bool = True,
     ):
@@ -352,6 +355,13 @@ class MilvusVectorStore:
             raise ValueError("metric_type 仅支持 IP、COSINE、L2")
         self.dimension = dimension
         self.collection_name = collection_name
+        selected_index = index_type.upper()
+        if selected_index not in {"FLAT", "IVF_FLAT", "HNSW"}:
+            raise ValueError("index_type 仅支持 FLAT、IVF_FLAT、HNSW")
+        self.index_type = selected_index
+        self.index_build_params = dict(index_build_params or {})
+        self.search_params = dict(search_params or {})
+        self._validate_index_params()
         self.metric_type = metric
         self.score_direction = (
             "lower_is_better" if metric == "L2" else "higher_is_better"
@@ -374,6 +384,30 @@ class MilvusVectorStore:
             self._validate_existing_collection()
         if load_collection:
             self.client.load_collection(collection_name=collection_name)
+
+    def _validate_index_params(self) -> None:
+        """Validate index-specific build and search options before connecting."""
+        if self.index_type == "FLAT":
+            if self.index_build_params or self.search_params:
+                raise ValueError("FLAT 不需要 index_build_params 或 search_params")
+            return
+        if self.index_type == "IVF_FLAT":
+            nlist = self.index_build_params.get("nlist")
+            nprobe = self.search_params.get("nprobe")
+            if not isinstance(nlist, int) or nlist <= 0:
+                raise ValueError("IVF_FLAT 的 index_build_params 必须包含正整数 nlist")
+            if not isinstance(nprobe, int) or not 1 <= nprobe <= nlist:
+                raise ValueError("IVF_FLAT 的 search_params.nprobe 必须在 [1, nlist] 范围内")
+            return
+        m = self.index_build_params.get("M")
+        ef_construction = self.index_build_params.get("efConstruction")
+        ef = self.search_params.get("ef")
+        if not isinstance(m, int) or m <= 0:
+            raise ValueError("HNSW 的 index_build_params 必须包含正整数 M")
+        if not isinstance(ef_construction, int) or ef_construction <= 0:
+            raise ValueError("HNSW 的 index_build_params 必须包含正整数 efConstruction")
+        if not isinstance(ef, int) or ef <= 0:
+            raise ValueError("HNSW 的 search_params 必须包含正整数 ef")
 
     def _validate_existing_collection(self) -> None:
         """Fail early when an existing Collection has an incompatible vector dimension."""
@@ -471,10 +505,9 @@ class MilvusVectorStore:
         index_params = self.client.prepare_index_params()
         index_params.add_index(
             field_name="embedding",
-            # FLAT is an exact-search baseline for the FAISS comparison.
-            index_type="FLAT",
+            index_type=self.index_type,
             metric_type=self.metric_type,
-            params={},
+            params=self.index_build_params,
         )
         self.client.create_collection(
             collection_name=self.collection_name,
@@ -527,11 +560,20 @@ class MilvusVectorStore:
         if len(query_vector) != self.dimension:
             raise ValueError("query_vector 维度与 Collection 不匹配")
         filter_expr = _build_milvus_filter_expr(filters)
+        runtime_search_params = dict(self.search_params)
+        if self.index_type == "HNSW":
+            # Milvus requires HNSW ef >= limit for a regular KNN search.
+            runtime_search_params["ef"] = max(
+                int(runtime_search_params["ef"]), top_k
+            )
         search_kwargs = dict(
             collection_name=self.collection_name,
             data=[list(query_vector)],
             anns_field="embedding",
-            search_params={"metric_type": self.metric_type, "params": {}},
+            search_params={
+                "metric_type": self.metric_type,
+                "params": runtime_search_params,
+            },
             limit=top_k,
             output_fields=[
                 "chunk_id",
