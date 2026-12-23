@@ -92,3 +92,65 @@ def test_real_milvus_collection_insert_search_update_delete():
             store.client.drop_collection(collection_name=collection)
         finally:
             store.close()
+
+
+def test_real_milvus_bm25_collection_insert_and_search():
+    """Verify BM25 Function, analyzer, sparse index, and raw-text search."""
+    from app.config import settings
+
+    collection = f"milvus_bm25_it_{uuid.uuid4().hex[:10]}"
+    store = MilvusVectorStore(
+        uri=settings.milvus_uri,
+        collection_name=collection,
+        dimension=3,
+        enable_bm25=True,
+        bm25_k1=1.2,
+        bm25_b=0.75,
+    )
+    try:
+        store.add(
+            [
+                VectorRecord(
+                    id="bm25-pod",
+                    embedding=[1.0, 0.0, 0.0],
+                    payload={
+                        "content": "Kubernetes Pod 是 Kubernetes 中最小的部署和调度单元。",
+                        "source": "pods.md",
+                    },
+                ),
+                VectorRecord(
+                    id="bm25-service",
+                    embedding=[0.0, 1.0, 0.0],
+                    payload={
+                        "content": "Kubernetes Service 为一组 Pod 提供稳定的网络访问入口。",
+                        "source": "services.md",
+                    },
+                ),
+                VectorRecord(
+                    id="bm25-milvus",
+                    embedding=[0.0, 0.0, 1.0],
+                    payload={
+                        "content": "Milvus 使用 Collection 存储向量和标量字段。",
+                        "source": "milvus.md",
+                    },
+                ),
+            ]
+        )
+        store.flush()
+
+        hits = store.search_sparse("Kubernetes Pod", top_k=2)
+        assert hits
+        assert hits[0].id == "bm25-pod"
+        assert hits[0].score_metric == "BM25"
+        assert hits[0].score > 0
+
+        filtered = store.search_sparse(
+            "Kubernetes", top_k=3, filters={"source": "services.md"}
+        )
+        assert filtered
+        assert all(hit.payload["source"] == "services.md" for hit in filtered)
+    finally:
+        try:
+            store.client.drop_collection(collection_name=collection)
+        finally:
+            store.close()
