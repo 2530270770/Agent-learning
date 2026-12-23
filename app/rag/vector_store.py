@@ -42,7 +42,7 @@ class VectorSearchHit(BaseModel):
     id: str
     score: float
     payload: dict[str, Any] = Field(default_factory=dict)
-    score_metric: Literal["IP", "COSINE", "L2"] = "IP"
+    score_metric: Literal["IP", "COSINE", "L2", "BM25"] = "IP"
     score_direction: Literal["higher_is_better", "lower_is_better"] = (
         "higher_is_better"
     )
@@ -332,7 +332,7 @@ class FaissVectorStore:
 
 
 class MilvusVectorStore:
-    """Milvus CRUD adapter using a stable VARCHAR primary key and JSON payload."""
+    """Milvus CRUD adapter with optional native BM25 full-text retrieval."""
 
     def __init__(
         self,
@@ -345,6 +345,9 @@ class MilvusVectorStore:
         index_type: str = "FLAT",
         index_build_params: Mapping[str, Any] | None = None,
         search_params: Mapping[str, Any] | None = None,
+        enable_bm25: bool = False,
+        bm25_k1: float = 1.2,
+        bm25_b: float = 0.75,
         create_if_missing: bool = True,
         load_collection: bool = True,
     ):
@@ -355,6 +358,13 @@ class MilvusVectorStore:
             raise ValueError("metric_type 仅支持 IP、COSINE、L2")
         self.dimension = dimension
         self.collection_name = collection_name
+        self.enable_bm25 = enable_bm25
+        self.bm25_k1 = float(bm25_k1)
+        self.bm25_b = float(bm25_b)
+        if not math.isfinite(self.bm25_k1) or self.bm25_k1 <= 0:
+            raise ValueError("bm25_k1 必须是正的有限数值")
+        if not math.isfinite(self.bm25_b) or not 0 <= self.bm25_b <= 1:
+            raise ValueError("bm25_b 必须在 [0, 1] 范围内")
         selected_index = index_type.upper()
         if selected_index not in {"FLAT", "IVF_FLAT", "HNSW"}:
             raise ValueError("index_type 仅支持 FLAT、IVF_FLAT、HNSW")
@@ -441,9 +451,18 @@ class MilvusVectorStore:
                 f"collection={actual_dimension}, model={self.dimension}。"
                 "请使用新的 Collection，或确认 Embedding 模型版本。"
             )
+        if self.enable_bm25 and not any(
+            field.get("name") == "sparse_embedding" for field in fields
+        ):
+            raise RuntimeError(
+                f"Milvus Collection 缺少 sparse_embedding 字段：{self.collection_name}。"
+                "请使用独立 Sparse Collection 并重新构建。"
+            )
 
     def _create_collection(self) -> None:
         from pymilvus import DataType
+        if self.enable_bm25:
+            from pymilvus import Function, FunctionType
 
         schema = self.client.create_schema(
             auto_id=False, enable_dynamic_field=False
@@ -464,8 +483,13 @@ class MilvusVectorStore:
             datatype=DataType.VARCHAR,
             max_length=256,
         )
+        content_options = (
+            {"enable_analyzer": True, "analyzer_params": {"type": "chinese"}}
+            if self.enable_bm25 else {}
+        )
         schema.add_field(
-            field_name="content", datatype=DataType.VARCHAR, max_length=65535
+            field_name="content", datatype=DataType.VARCHAR,
+            max_length=65535, **content_options
         )
         schema.add_field(
             field_name="source", datatype=DataType.VARCHAR, max_length=4096
@@ -502,6 +526,20 @@ class MilvusVectorStore:
             datatype=DataType.FLOAT_VECTOR,
             dim=self.dimension,
         )
+        if self.enable_bm25:
+            schema.add_field(
+                field_name="sparse_embedding",
+                datatype=DataType.SPARSE_FLOAT_VECTOR,
+            )
+            schema.add_function(
+                Function(
+                    name="content_bm25",
+                    input_field_names=["content"],
+                    output_field_names=["sparse_embedding"],
+                    function_type=FunctionType.BM25,
+                    params={"bm25_k1": self.bm25_k1, "bm25_b": self.bm25_b},
+                )
+            )
         index_params = self.client.prepare_index_params()
         index_params.add_index(
             field_name="embedding",
@@ -509,6 +547,13 @@ class MilvusVectorStore:
             metric_type=self.metric_type,
             params=self.index_build_params,
         )
+        if self.enable_bm25:
+            index_params.add_index(
+                field_name="sparse_embedding",
+                index_type="SPARSE_INVERTED_INDEX",
+                metric_type="BM25",
+                params={"inverted_index_algo": "DAAT_MAXSCORE"},
+            )
         self.client.create_collection(
             collection_name=self.collection_name,
             schema=schema,
@@ -611,6 +656,47 @@ class MilvusVectorStore:
                     score_direction=self.score_direction,
                 )
             )
+        return results
+
+    def search_sparse(
+        self, query_text: str, *, top_k: int = 5,
+        filters: Mapping[str, Any] | None = None,
+    ) -> list[VectorSearchHit]:
+        """Search BM25 with raw text; Milvus applies the field Analyzer."""
+        if not self.enable_bm25:
+            raise RuntimeError("当前 Milvus Collection 未启用 BM25")
+        if not isinstance(query_text, str) or not query_text.strip():
+            raise ValueError("query_text 不能为空，且必须是字符串")
+        if isinstance(top_k, bool) or not isinstance(top_k, int) or top_k <= 0:
+            raise ValueError("top_k 必须是正整数")
+        kwargs = {
+            "collection_name": self.collection_name,
+            "data": [query_text],
+            "anns_field": "sparse_embedding",
+            "search_params": {"metric_type": "BM25", "params": {}},
+            "limit": top_k,
+            "output_fields": [
+                "chunk_id", "document_id", "document_version_id", "content",
+                "source", "chunk_index", "page", "section_path",
+                "parent_chunk_id", "root_chunk_id", "chunk_level",
+                "content_hash", "metadata",
+            ],
+        }
+        expr = _build_milvus_filter_expr(filters)
+        if expr:
+            kwargs["filter"] = expr
+        response = self.client.search(**kwargs)
+        hits = response[0] if response else []
+        results = []
+        for hit in hits:
+            entity = dict(hit.get("entity") or {})
+            payload = dict(entity.get("metadata") or {})
+            payload.update({k: v for k, v in entity.items() if k != "metadata"})
+            results.append(VectorSearchHit(
+                id=str(entity.get("chunk_id") or hit["id"]),
+                score=float(hit["distance"]), payload=payload,
+                score_metric="BM25", score_direction="higher_is_better",
+            ))
         return results
 
     @staticmethod
