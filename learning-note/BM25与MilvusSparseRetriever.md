@@ -54,7 +54,7 @@ BM25(Q,D)=\sum_{q_i\in Q} IDF(q_i)\cdot
 \frac{f(q_i,D)(k_1+1)}{f(q_i,D)+K}
 $$
 
-k1 常见起点 1.2，b 常见起点 0.75。它们是可调参数，不保证对所有语料最优。
+Milvus 2.6 的 k1 建议范围为 [1.2, 2.0]，默认 1.2；b 的范围为 [0, 1]，默认 0.75。它们是可调参数，不保证对所有语料最优。
 
 ## 3. 倒排索引与 Sparse Vector
 
@@ -177,7 +177,7 @@ MilvusSparseRetriever.retrieve(query)
   └─ RetrievalResult + RetrievalTrace(retrieval_mode=sparse)
 ```
 
-Sparse Retriever 不调用 EmbeddingModel。Dense Retriever 的 Query Embedding → Dense Search 路径保持不变，默认工厂也仍然返回 Dense Retriever。
+Sparse Retriever 的 retrieve() 查询路径不调用 EmbeddingModel.encode_query()，直接把原始文本交给 Milvus。不过当前 get_sparse_retriever() 工厂仍会实例化 BGE 模型，只为了读取 Dense 字段所需的向量维度；因此首次创建 Sparse Retriever 仍有模型加载开销。Dense Retriever 的 Query Embedding → Dense Search 路径保持不变，默认工厂也仍然返回 Dense Retriever。
 
 ## 8. 构建与查询
 
