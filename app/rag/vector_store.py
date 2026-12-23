@@ -361,8 +361,8 @@ class MilvusVectorStore:
         self.enable_bm25 = enable_bm25
         self.bm25_k1 = float(bm25_k1)
         self.bm25_b = float(bm25_b)
-        if not math.isfinite(self.bm25_k1) or self.bm25_k1 <= 0:
-            raise ValueError("bm25_k1 必须是正的有限数值")
+        if not math.isfinite(self.bm25_k1) or not 1.2 <= self.bm25_k1 <= 2.0:
+            raise ValueError("bm25_k1 必须在 Milvus 推荐范围 [1.2, 2.0] 内")
         if not math.isfinite(self.bm25_b) or not 0 <= self.bm25_b <= 1:
             raise ValueError("bm25_b 必须在 [0, 1] 范围内")
         selected_index = index_type.upper()
