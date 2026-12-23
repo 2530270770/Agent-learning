@@ -44,8 +44,11 @@ def create_vector_store(
             )
         return MilvusVectorStore(
             uri=settings.milvus_uri,
-            collection_name=settings.milvus_collection_name,
+            collection_name=collection_name or settings.milvus_collection_name,
             dimension=dimension,
+            enable_bm25=enable_bm25,
+            bm25_k1=settings.milvus_bm25_k1,
+            bm25_b=settings.milvus_bm25_b,
             metric_type=settings.milvus_metric_type,
             index_type=index_type,
             index_build_params=index_build_params,
