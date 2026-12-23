@@ -1,9 +1,10 @@
 """Composition root for dense and Milvus-native sparse retrievers."""
 from functools import lru_cache
+from typing import cast
 from app.config import settings
 from app.knowledge.embeddings import EmbeddingModel
 from app.rag.dense_retriever import DenseRetriever
-from app.rag.sparse_retriever import MilvusSparseRetriever
+from app.rag.sparse_retriever import MilvusSparseRetriever, SparseVectorStore
 from app.rag.vector_store_factory import create_vector_store
 from app.rag.vector_store_retriever import VectorStoreDenseRetriever
 
@@ -24,7 +25,7 @@ def get_sparse_retriever() -> MilvusSparseRetriever:
         dimension=int(dimension), backend="milvus",
         collection_name=settings.milvus_sparse_collection_name, enable_bm25=True,
     )
-    return MilvusSparseRetriever(store)
+    return MilvusSparseRetriever(cast(SparseVectorStore, store))
 
 def get_retriever() -> DenseRetriever:
     """Backward-compatible factory name for older application imports."""
