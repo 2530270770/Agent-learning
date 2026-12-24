@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import Iterable
+from collections.abc import Iterable
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
@@ -37,9 +37,7 @@ class HierarchicalSplitter:
         if leaf_chunk_size <= 0:
             raise ValueError("leaf_chunk_size 必须大于 0")
         if leaf_chunk_overlap < 0 or leaf_chunk_overlap >= leaf_chunk_size:
-            raise ValueError(
-                "leaf_chunk_overlap 必须大于等于 0 且小于 leaf_chunk_size"
-            )
+            raise ValueError("leaf_chunk_overlap 必须大于等于 0 且小于 leaf_chunk_size")
         if parent_chunk_size < leaf_chunk_size:
             raise ValueError("parent_chunk_size 不能小于 leaf_chunk_size")
 
@@ -100,9 +98,7 @@ class HierarchicalSplitter:
         metadata = dict(document.metadata)
         source = str(metadata.get("source") or "unknown")
         page = int(metadata["page"]) if metadata.get("page") is not None else None
-        document_id = str(
-            metadata.get("document_id") or self._stable_id("doc", source)
-        )
+        document_id = str(metadata.get("document_id") or self._stable_id("doc", source))
         content_hash = self._hash(content)
         document_version_id = str(
             metadata.get("document_version_id")
@@ -134,11 +130,7 @@ class HierarchicalSplitter:
         nodes = [root]
 
         is_markdown = source.lower().endswith((".md", ".markdown"))
-        sections = (
-            _split_markdown_sections(content)
-            if is_markdown
-            else [("", content)]
-        )
+        sections = _split_markdown_sections(content) if is_markdown else [("", content)]
         if not sections:
             sections = [("", content)]
 

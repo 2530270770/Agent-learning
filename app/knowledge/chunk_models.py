@@ -10,7 +10,6 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-
 ChunkLevel = Literal[1, 2, 3]
 
 
@@ -48,7 +47,7 @@ class ChunkNode(BaseModel):
     metadata: dict[str, Any] = Field(default_factory=dict)
 
     @model_validator(mode="after")
-    def validate_hierarchy(self) -> "ChunkNode":
+    def validate_hierarchy(self) -> ChunkNode:
         if self.chunk_level == 1:
             if self.parent_chunk_id is not None:
                 raise ValueError("L1 Document Chunk cannot have a parent")

@@ -81,9 +81,7 @@ def test_splitter_ids_are_reproducible_and_versioned():
     second = splitter.split_documents([source])
 
     assert [node.chunk_id for node in first] == [node.chunk_id for node in second]
-    changed = splitter.split_documents(
-        [_document("# Guide\n\nChanged content. " * 20)]
-    )
+    changed = splitter.split_documents([_document("# Guide\n\nChanged content. " * 20)])
     assert first[0].document_id == changed[0].document_id
     assert first[0].document_version_id != changed[0].document_version_id
     assert first[0].chunk_id != changed[0].chunk_id
