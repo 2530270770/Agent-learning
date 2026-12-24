@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import logging
 import os
 import uuid
 from pathlib import Path
@@ -58,6 +59,18 @@ def _print_agent_update(update) -> None:
 
 
 def run_agent(thread_id: str | None = None) -> None:
+    # Keep third-party logs quiet while exposing retrieval diagnostics.
+    logging.basicConfig(
+        level=logging.WARNING,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
+    for logger_name in (
+        "app.agent.tools",
+        "app.rag.vector_store",
+        "app.rag.hierarchical_retriever",
+    ):
+        logging.getLogger(logger_name).setLevel(logging.INFO)
+
     os.environ.setdefault("LANGGRAPH_STRICT_MSGPACK", "true")
     from langgraph.checkpoint.sqlite import SqliteSaver
 
