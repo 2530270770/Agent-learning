@@ -195,6 +195,10 @@ def main():
     parser.add_argument("--corpus", type=Path, default=Path("data/raw/knowledge"))
     parser.add_argument("--top-k", type=int, nargs="+", default=[1, 3, 5])
     parser.add_argument("--modes", nargs="+", choices=["dense", "sparse", "hybrid"], default=["dense", "sparse", "hybrid"])
+    parser.add_argument(
+        "--hybrid-candidate-multiplier", type=int, default=None,
+        help="Override HYBRID_CANDIDATE_MULTIPLIER for this evaluation (1 is the low-latency setting).",
+    )
     parser.add_argument("--output", type=Path, default=Path("eval/reports/hybrid_retrieval_comparison.json"))
     parser.add_argument("--markdown-output", type=Path, default=Path("eval/reports/hybrid_retrieval_comparison.md"))
     args = parser.parse_args()
@@ -203,6 +207,10 @@ def main():
         raise ValueError("所有 top-k 值都必须是正整数")
     if len(set(args.modes)) != len(args.modes):
         raise ValueError("--modes 不能重复")
+    if args.hybrid_candidate_multiplier is not None:
+        if args.hybrid_candidate_multiplier < 1:
+            raise ValueError("--hybrid-candidate-multiplier 必须大于等于 1")
+        settings.hybrid_candidate_multiplier = args.hybrid_candidate_multiplier
     if any(mode in args.modes for mode in ("sparse", "hybrid")) and settings.vector_store_backend.lower() != "milvus":
         raise ValueError("Sparse/Hybrid Evaluation 需要 VECTOR_STORE_BACKEND=milvus")
     dataset = load_dataset(args.dataset)
@@ -264,7 +272,9 @@ def main():
             "embedding_dimension": settings.embedding_dimension,
             "dense_metric": settings.milvus_metric_type,
             "top_k": args.top_k, "modes": args.modes,
-            "min_score": None, "hybrid_candidate_multiplier": 2, "hybrid_rrf_k": 60,
+            "min_score": None,
+            "hybrid_candidate_multiplier": settings.hybrid_candidate_multiplier,
+            "hybrid_rrf_k": settings.hybrid_rrf_k,
             "warmup_per_mode": 1,
         },
         "results": results,
