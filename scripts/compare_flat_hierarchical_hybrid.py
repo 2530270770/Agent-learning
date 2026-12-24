@@ -80,7 +80,7 @@ def evaluate_retriever(
             )
             round_latencies.append((perf_counter() - started) * 1000)
 
-            rows = [candidate.to_legacy_dict() for candidate in result.candidates][:max_k][:max_k]
+            rows = [candidate.to_legacy_dict() for candidate in result.candidates][:max_k]
             bounded = limit_context_by_tokens(rows, max_tokens=context_budget)
             context = format_retrieved_context(bounded)
             round_tokens.append(count_tokens(context))
@@ -361,15 +361,7 @@ def main() -> None:
     try:
         flat = get_hybrid_retriever()
         hierarchical = get_hierarchical_hybrid_retriever()
-        # Warm up both before collecting measurements.
-        for retriever in (flat, hierarchical):
-            retriever.retrieve(
-                dataset[0]["query"],
-                top_k=(max(args.top_k) * 4 if retriever is flat else max(args.top_k)),
-                min_score=None,
-            )
-
-        # Both retrievers have been warmed above; each is measured on the same ordered dataset.
+        # Each evaluator performs exactly one warm-up before measuring the same dataset.
         for mode, retriever in (
             ("flat_hybrid", flat),
             ("hierarchical_hybrid", hierarchical),
@@ -434,8 +426,6 @@ def main() -> None:
             "rrf_k": settings.hybrid_rrf_k,
             "hybrid_candidate_multiplier": settings.hybrid_candidate_multiplier,
             "hierarchical_leaf_candidate_multiplier": 4,
-            "flat_rrf_output_pool_multiplier": 4,
-            "matched_pre_final_candidate_budget": max(args.top_k) * 4,
             "flat_rrf_output_pool_multiplier": 4,
             "matched_pre_final_candidate_budget": max(args.top_k) * 4,
             "merge_threshold": 0.5,
