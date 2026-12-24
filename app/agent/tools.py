@@ -1,11 +1,15 @@
 """LangChain tool definitions. Tools delegate business work to application services."""
 from langchain.tools import tool
 from langchain_tavily import TavilySearch
+import logging
 
 from app.config import settings
 from app.rag.factory import get_hierarchical_hybrid_retriever
 from app.rag.service import RAGService
 from app.safe.get_json import safe_get_json
+
+
+logger = logging.getLogger(__name__)
 
 
 web_search = TavilySearch(
@@ -62,6 +66,7 @@ def get_weather(city: str, future: int = 1) -> str:
 @tool
 def retrieve_information(query: str) -> str:
     """使用三级分层 Hybrid Retrieval，在本地知识库中检索内部资料。"""
+    logger.info("Agent tool retrieve_information selected hierarchical hybrid retriever")
     return RAGService(
         retriever=get_hierarchical_hybrid_retriever()
     ).retrieve_context(

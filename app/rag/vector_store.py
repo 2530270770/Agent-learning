@@ -7,12 +7,15 @@ policy layer that adds query embedding, score filtering, and RetrievalTrace.
 from __future__ import annotations
 
 import json
+import logging
 import math
 import re
 from pathlib import Path
 from typing import Any, Literal, Mapping, Protocol, Sequence, runtime_checkable
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+logger = logging.getLogger(__name__)
 
 
 class VectorRecord(BaseModel):
@@ -641,8 +644,16 @@ class MilvusVectorStore:
         )
         if filter_expr:
             search_kwargs["filter"] = filter_expr
+        logger.info(
+            "Milvus dense search collection=%s top_k=%d metric=%s filters=%s",
+            self.collection_name, top_k, self.metric_type, bool(filter_expr),
+        )
         response = self.client.search(**search_kwargs)
         hits = response[0] if response else []
+        logger.info(
+            "Milvus dense search completed collection=%s hit_count=%d",
+            self.collection_name, len(hits),
+        )
         results = []
         for hit in hits:
             entity = dict(hit.get("entity") or {})
@@ -688,8 +699,16 @@ class MilvusVectorStore:
         expr = _build_milvus_filter_expr(filters)
         if expr:
             kwargs["filter"] = expr
+        logger.info(
+            "Milvus BM25 search collection=%s top_k=%d filters=%s",
+            self.collection_name, top_k, bool(expr),
+        )
         response = self.client.search(**kwargs)
         hits = response[0] if response else []
+        logger.info(
+            "Milvus BM25 search completed collection=%s hit_count=%d",
+            self.collection_name, len(hits),
+        )
         results = []
         for hit in hits:
             entity = dict(hit.get("entity") or {})
