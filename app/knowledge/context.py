@@ -20,7 +20,9 @@ def format_retrieved_context(results: list[dict]) -> str:
         score = item.get("score")
         score_display = score if score is not None else "未提供"
         score_label = (
-            "RRF 融合分数" if item.get("retriever") == "hybrid" else "相关度分数"
+            "RRF 融合分数"
+            if item.get("retriever") in {"hybrid", "hierarchical_auto_merge"}
+            else "相关度分数"
         )
 
         location = f"来源：{source}"

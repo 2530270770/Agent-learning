@@ -1,10 +1,14 @@
-"""Composition root for dense, sparse, and hybrid retrievers."""
+"""Composition root for flat and hierarchical retrieval pipelines."""
+
 from functools import lru_cache
 from typing import cast
+
 from app.config import settings
 from app.knowledge.embeddings import EmbeddingModel
 from app.rag.dense_retriever import DenseRetriever
+from app.rag.hierarchical_retriever import HierarchicalHybridRetriever
 from app.rag.hybrid_retriever import HybridRetriever
+from app.rag.parent_store_factory import create_parent_store
 from app.rag.sparse_retriever import MilvusSparseRetriever, SparseVectorStore
 from app.rag.vector_store_factory import create_vector_store
 from app.rag.vector_store_retriever import VectorStoreDenseRetriever
@@ -25,22 +29,66 @@ def get_dense_retriever() -> DenseRetriever:
 
 @lru_cache(maxsize=1)
 def get_sparse_retriever() -> MilvusSparseRetriever:
-    """Create a dedicated BM25 Collection without loading the embedding model."""
     store = create_vector_store(
-        dimension=settings.embedding_dimension, backend="milvus",
-        collection_name=settings.milvus_sparse_collection_name, enable_bm25=True,
+        dimension=settings.embedding_dimension,
+        backend="milvus",
+        collection_name=settings.milvus_sparse_collection_name,
+        enable_bm25=True,
     )
     return MilvusSparseRetriever(cast(SparseVectorStore, store))
 
 
 @lru_cache(maxsize=1)
 def get_hybrid_retriever() -> HybridRetriever:
+    """Keep the flat retriever available for baseline comparisons."""
     return HybridRetriever(
         dense_retriever=get_dense_retriever(),
         sparse_retriever=get_sparse_retriever(),
         rrf_k=settings.hybrid_rrf_k,
         candidate_multiplier=settings.hybrid_candidate_multiplier,
     )
+
+
+@lru_cache(maxsize=1)
+def get_hierarchical_hybrid_retriever() -> HierarchicalHybridRetriever:
+    embedding_model = EmbeddingModel(
+        query_cache_size=settings.query_embedding_cache_size,
+        query_cache_enabled=settings.query_embedding_cache_enabled,
+    )
+    dimension = int(embedding_model.model.get_sentence_embedding_dimension())
+    dense_store = create_vector_store(
+        dimension=dimension,
+        backend="milvus",
+        collection_name=settings.milvus_hierarchical_collection_name,
+    )
+    sparse_store = None
+    parent_store = None
+    try:
+        sparse_store = create_vector_store(
+            dimension=settings.embedding_dimension,
+            backend="milvus",
+            collection_name=settings.milvus_hierarchical_sparse_collection_name,
+            enable_bm25=True,
+        )
+        parent_store = create_parent_store()
+        dense = VectorStoreDenseRetriever(
+            dense_store, embedding_model=embedding_model
+        )
+        sparse = MilvusSparseRetriever(cast(SparseVectorStore, sparse_store))
+        return HierarchicalHybridRetriever(
+            dense,
+            sparse,
+            parent_store,
+            rrf_k=settings.hybrid_rrf_k,
+            candidate_multiplier=settings.hybrid_candidate_multiplier,
+        )
+    except Exception:
+        dense_store.close()
+        if sparse_store is not None:
+            sparse_store.close()
+        if parent_store is not None:
+            parent_store.close()
+        raise
 
 
 def get_retriever() -> DenseRetriever:
@@ -62,7 +110,6 @@ def close_sparse_retriever() -> None:
 
 
 def close_hybrid_retriever() -> None:
-    """Close cached hybrid resources, including partially initialized branches."""
     if get_hybrid_retriever.cache_info().currsize:
         hybrid = get_hybrid_retriever()
         get_hybrid_retriever.cache_clear()
@@ -72,3 +119,11 @@ def close_hybrid_retriever() -> None:
         return
     close_dense_retriever()
     close_sparse_retriever()
+
+
+def close_hierarchical_hybrid_retriever() -> None:
+    if get_hierarchical_hybrid_retriever.cache_info().currsize == 0:
+        return
+    retriever = get_hierarchical_hybrid_retriever()
+    get_hierarchical_hybrid_retriever.cache_clear()
+    retriever.close()

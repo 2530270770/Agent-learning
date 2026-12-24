@@ -14,16 +14,7 @@ from app.knowledge.splitter import _split_markdown_sections
 
 
 class HierarchicalSplitter:
-    """Create document roots, parent chunks, and retrieval leaf chunks.
-
-    L1: one root for each loaded KnowledgeDocument (a PDF page is a document
-        unit because the current loader emits one KnowledgeDocument per page).
-    L2: section-aware parent chunks, bounded by parent_chunk_size.
-    L3: leaf chunks split from each L2 parent and intended for retrieval.
-
-    This class deliberately does not write to Milvus or PostgreSQL. It only
-    defines the hierarchy; storage and retrieval integration are later steps.
-    """
+    """Create L1 roots, L2 parents, and L3 retrieval leaves."""
 
     def __init__(
         self,
@@ -72,7 +63,6 @@ class HierarchicalSplitter:
 
     @staticmethod
     def _scope(metadata: dict) -> dict:
-        """Copy known authorization scope without inventing defaults."""
         return {
             "tenant_id": metadata.get("tenant_id"),
             "user_id": metadata.get("user_id"),
@@ -84,7 +74,6 @@ class HierarchicalSplitter:
     def split_documents(
         self, documents: Iterable[KnowledgeDocument]
     ) -> list[ChunkNode]:
-        """Return nodes ordered by document, then L1, L2, and L3."""
         result: list[ChunkNode] = []
         for document in documents:
             result.extend(self._split_one(document))
@@ -100,21 +89,18 @@ class HierarchicalSplitter:
         page = int(metadata["page"]) if metadata.get("page") is not None else None
         document_id = str(metadata.get("document_id") or self._stable_id("doc", source))
         content_hash = self._hash(content)
-        document_version_id = str(
+        version_id = str(
             metadata.get("document_version_id")
             or self._stable_id("ver", source, content_hash)
         )
         scope = self._scope(metadata)
-
-        # Root identity is independent of chunk sizes, so tuning L2/L3
-        # boundaries does not change the identity of the source document.
         root_id = self._stable_id(
-            "chunk", document_version_id, "L1", str(page or ""), content_hash
+            "chunk", version_id, "L1", str(page or ""), content_hash
         )
         root = ChunkNode(
             chunk_id=root_id,
             document_id=document_id,
-            document_version_id=document_version_id,
+            document_version_id=version_id,
             content=content,
             source=source,
             chunk_level=1,
@@ -123,91 +109,72 @@ class HierarchicalSplitter:
             chunker_version=self.chunker_version,
             root_chunk_id=root_id,
             page=page,
-            section_path=None,
             metadata={**metadata, "chunk_level": 1},
             **scope,
         )
         nodes = [root]
-
         is_markdown = source.lower().endswith((".md", ".markdown"))
         sections = _split_markdown_sections(content) if is_markdown else [("", content)]
         if not sections:
             sections = [("", content)]
 
         parent_index = 0
-        leaf_index_by_parent: dict[str, int] = {}
         for section_path, section_content in sections:
             section_content = section_content.strip()
             if not section_content:
                 continue
-            parent_texts = self._parent_splitter.split_text(section_content)
-            for parent_text in parent_texts:
+            for parent_text in self._parent_splitter.split_text(section_content):
                 parent_text = parent_text.strip()
                 if not parent_text:
                     continue
-
-                # Match the legacy splitter's section prefix so retrieval text
-                # remains self-describing when indexed as a leaf.
                 parent_content = (
-                    f"【{section_path}】\n{parent_text}"
-                    if section_path
-                    else parent_text
+                    f"【{section_path}】\n{parent_text}" if section_path else parent_text
                 )
+                leaf_texts = [
+                    part.strip()
+                    for part in self._leaf_splitter.split_text(parent_content)
+                    if part.strip()
+                ]
                 parent_hash = self._hash(parent_content)
                 parent_id = self._stable_id(
-                    "chunk",
-                    document_version_id,
-                    self.chunker_version,
-                    "L2",
-                    root_id,
-                    str(parent_index),
-                    parent_hash,
+                    "chunk", version_id, self.chunker_version, "L2",
+                    root_id, str(parent_index), parent_hash,
                 )
-                parent = ChunkNode(
-                    chunk_id=parent_id,
-                    document_id=document_id,
-                    document_version_id=document_version_id,
-                    content=parent_content,
-                    source=source,
-                    chunk_level=2,
-                    chunk_index=parent_index,
-                    content_hash=parent_hash,
-                    chunker_version=self.chunker_version,
-                    parent_chunk_id=root_id,
-                    root_chunk_id=root_id,
-                    page=page,
-                    section_path=section_path or None,
-                    metadata={
-                        **metadata,
-                        "chunk_level": 2,
-                        "section_path": section_path or None,
-                    },
-                    **scope,
+                nodes.append(
+                    ChunkNode(
+                        chunk_id=parent_id,
+                        document_id=document_id,
+                        document_version_id=version_id,
+                        content=parent_content,
+                        source=source,
+                        chunk_level=2,
+                        chunk_index=parent_index,
+                        content_hash=parent_hash,
+                        chunker_version=self.chunker_version,
+                        parent_chunk_id=root_id,
+                        root_chunk_id=root_id,
+                        page=page,
+                        section_path=section_path or None,
+                        metadata={
+                            **metadata,
+                            "chunk_level": 2,
+                            "section_path": section_path or None,
+                            "leaf_count": len(leaf_texts),
+                        },
+                        **scope,
+                    )
                 )
-                nodes.append(parent)
-
-                leaf_texts = self._leaf_splitter.split_text(parent_content)
-                leaf_index_by_parent[parent_id] = 0
-                for leaf_text in leaf_texts:
-                    leaf_text = leaf_text.strip()
-                    if not leaf_text:
-                        continue
-                    leaf_index = leaf_index_by_parent[parent_id]
+                for leaf_index, leaf_text in enumerate(leaf_texts):
                     leaf_hash = self._hash(leaf_text)
                     leaf_id = self._stable_id(
-                        "chunk",
-                        document_version_id,
-                        self.chunker_version,
-                        "L3",
-                        parent_id,
-                        str(leaf_index),
-                        leaf_hash,
+                        "chunk", version_id, self.chunker_version, "L3",
+                        parent_id, str(leaf_index), leaf_hash,
                     )
                     nodes.append(
                         ChunkNode(
                             chunk_id=leaf_id,
                             document_id=document_id,
-                            document_version_id=document_version_id,
+                            document_version_id=version_id,
                             content=leaf_text,
                             source=source,
                             chunk_level=3,
@@ -228,19 +195,14 @@ class HierarchicalSplitter:
                             **scope,
                         )
                     )
-                    leaf_index_by_parent[parent_id] += 1
                 parent_index += 1
 
-        # Keep the output grouped by level: callers can persist all roots,
-        # then all parents, then all retrieval leaves in separate stores.
         return [
             nodes[0],
             *sorted(
                 nodes[1:],
                 key=lambda node: (
-                    node.chunk_level,
-                    node.chunk_index,
-                    node.parent_chunk_id or "",
+                    node.chunk_level, node.chunk_index, node.parent_chunk_id or ""
                 ),
             ),
         ]
@@ -253,7 +215,6 @@ def split_documents_hierarchical(
     leaf_chunk_size: int = 500,
     leaf_chunk_overlap: int = 80,
 ) -> list[ChunkNode]:
-    """Convenience function for callers that do not need a splitter instance."""
     return HierarchicalSplitter(
         parent_chunk_size=parent_chunk_size,
         leaf_chunk_size=leaf_chunk_size,

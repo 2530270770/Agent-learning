@@ -48,6 +48,9 @@ def test_splitter_builds_l1_l2_l3_relationships():
     for parent in parents:
         assert parent.parent_chunk_id == root.chunk_id
         assert parent.root_chunk_id == root.chunk_id
+    for parent in parents:
+        child_count = sum(leaf.parent_chunk_id == parent.chunk_id for leaf in leaves)
+        assert parent.metadata["leaf_count"] == child_count
     for leaf in leaves:
         assert leaf.parent_chunk_id in parent_ids
         assert leaf.root_chunk_id == root.chunk_id

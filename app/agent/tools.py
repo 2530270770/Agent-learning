@@ -56,5 +56,7 @@ def get_weather(city: str, future: int = 1) -> str:
 
 @tool
 def retrieve_information(query: str) -> str:
-    """在本地知识库中检索内部政策、产品文档、历史资料或团队知识。"""
-    return RAGService().retrieve_context(query, top_k=5, min_score=0.40, max_tokens=10000)
+    """使用三级分层 Hybrid Retrieval，在本地知识库中检索内部资料。"""
+    return RAGService().retrieve_context(
+        query, top_k=5, min_score=0.40, max_tokens=10000
+    )
