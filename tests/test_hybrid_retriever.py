@@ -168,3 +168,17 @@ def test_dense_and_sparse_retrieval_run_concurrently():
     assert len(thread_ids) == 2
     assert len(set(thread_ids)) == 2
 
+
+
+
+def test_candidate_multiplier_one_limits_each_branch_to_final_top_k():
+    dense = StubRetriever(make_result("pod", [("d1", 0.9), ("d2", 0.8)], "dense"))
+    sparse = StubRetriever(make_result("pod", [("s1", 5.0), ("s2", 4.0)], "sparse"))
+    hybrid = HybridRetriever(dense, sparse, candidate_multiplier=1)
+
+    result = hybrid.retrieve("pod", top_k=2)
+
+    assert dense.calls == [("pod", 2, None, 0.4)]
+    assert sparse.calls == [("pod", 2, None, None)]
+    assert result.trace.parameters["candidate_multiplier"] == 1
+    assert result.trace.parameters["candidate_k"] == 2
