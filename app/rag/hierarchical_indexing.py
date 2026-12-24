@@ -11,17 +11,19 @@ from pathlib import Path
 from typing import Any
 
 from app.config import settings
+from app.knowledge.chunk_models import ChunkNode
 from app.knowledge.embeddings import EmbeddingModel
 from app.knowledge.hierarchical_splitter import HierarchicalSplitter
 from app.knowledge.loader import load_documents
-from app.knowledge.chunk_models import ChunkNode
 from app.rag.parent_store import ParentStore
 from app.rag.parent_store_factory import create_parent_store
 from app.rag.vector_store import VectorRecord, VectorStore
 from app.rag.vector_store_factory import create_vector_store
 
 
-def _validate_hierarchy(nodes: list[ChunkNode]) -> tuple[list[ChunkNode], list[ChunkNode]]:
+def _validate_hierarchy(
+    nodes: list[ChunkNode],
+) -> tuple[list[ChunkNode], list[ChunkNode]]:
     """Validate all parent references before writing either backend."""
     by_id = {node.chunk_id: node for node in nodes}
     if len(by_id) != len(nodes):
@@ -40,11 +42,17 @@ def _validate_hierarchy(nodes: list[ChunkNode]) -> tuple[list[ChunkNode], list[C
         parent = by_id.get(node.parent_chunk_id or "")
         expected_level = 1 if node.chunk_level == 2 else 2
         if parent is None or parent.chunk_level != expected_level:
-            raise ValueError(f"节点 {node.chunk_id} 缺少合法的 L{expected_level} Parent")
+            raise ValueError(
+                f"节点 {node.chunk_id} 缺少合法的 L{expected_level} Parent"
+            )
         if parent.document_version_id != node.document_version_id:
-            raise ValueError(f"节点 {node.chunk_id} 与 Parent 的 document_version 不一致")
+            raise ValueError(
+                f"节点 {node.chunk_id} 与 Parent 的 document_version 不一致"
+            )
         if parent.root_chunk_id != node.root_chunk_id:
-            raise ValueError(f"节点 {node.chunk_id} 与 Parent 的 root_chunk_id 不一致")
+            raise ValueError(
+                f"节点 {node.chunk_id} 与 Parent 的 root_chunk_id 不一致"
+            )
     return parents, leaves
 
 
@@ -133,16 +141,20 @@ def build_hierarchical_knowledge_base(
     owned_parent = parent_store is None
     owned_dense = dense_store is None
     owned_sparse = build_bm25 and sparse_store is None
-    parents_adapter = parent_store or create_parent_store()
-    dense_adapter = dense_store or create_vector_store(
-        dimension=dimension,
-        backend="milvus",
-        collection_name=settings.milvus_hierarchical_collection_name,
-    )
-    sparse_adapter = None
+    parents_adapter = parent_store
+    dense_adapter = dense_store
+    sparse_adapter = sparse_store if build_bm25 else None
     try:
-        if build_bm25:
-            sparse_adapter = sparse_store or create_vector_store(
+        if parents_adapter is None:
+            parents_adapter = create_parent_store()
+        if dense_adapter is None:
+            dense_adapter = create_vector_store(
+                dimension=dimension,
+                backend="milvus",
+                collection_name=settings.milvus_hierarchical_collection_name,
+            )
+        if build_bm25 and sparse_adapter is None:
+            sparse_adapter = create_vector_store(
                 dimension=dimension,
                 backend="milvus",
                 collection_name=settings.milvus_hierarchical_sparse_collection_name,
@@ -171,7 +183,9 @@ def build_hierarchical_knowledge_base(
             "backend": "milvus",
             "dense_collection": settings.milvus_hierarchical_collection_name,
             "sparse_collection": (
-                settings.milvus_hierarchical_sparse_collection_name if build_bm25 else None
+                settings.milvus_hierarchical_sparse_collection_name
+                if build_bm25
+                else None
             ),
             "parent_store": "postgresql",
             "source_dir": str(source_dir),
@@ -198,9 +212,9 @@ def build_hierarchical_knowledge_base(
             "manifest_path": str(manifest_path),
         }
     finally:
-        if owned_dense:
+        if owned_dense and dense_adapter is not None:
             dense_adapter.close()
-        if sparse_adapter is not None and owned_sparse:
+        if owned_sparse and sparse_adapter is not None:
             sparse_adapter.close()
-        if owned_parent:
+        if owned_parent and parents_adapter is not None:
             parents_adapter.close()
