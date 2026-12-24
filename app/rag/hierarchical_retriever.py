@@ -209,7 +209,7 @@ class HierarchicalHybridRetriever:
         ]
         trace = build_retrieval_trace(
             query=query,
-            candidate_count=len(leaf_result.candidates),
+            candidate_count=len(final_scored),
             returned_count=len(output),
             elapsed_ms=(perf_counter() - started) * 1000,
             candidates=trace_candidates,
@@ -221,6 +221,7 @@ class HierarchicalHybridRetriever:
             parameters={
                 **leaf_result.trace.parameters,
                 "leaf_candidate_pool": leaf_pool_size,
+                "leaf_candidate_count": len(leaf_result.candidates),
                 "merge_threshold": self.merge_threshold,
                 "min_children_to_merge": self.min_children_to_merge,
                 "merged_parent_count": len(merge_stats),
