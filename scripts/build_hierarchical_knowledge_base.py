@@ -1,0 +1,48 @@
+"""CLI for the opt-in L1/L2/L3 hierarchical Milvus index build."""
+
+import argparse
+
+from app.rag.hierarchical_indexing import build_hierarchical_knowledge_base
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="构建 PostgreSQL ParentStore + Milvus L3 的三级知识库"
+    )
+    parser.add_argument("--source-dir", default="data/raw/knowledge")
+    parser.add_argument("--parent-chunk-size", type=int, default=2000)
+    parser.add_argument("--leaf-chunk-size", type=int, default=500)
+    parser.add_argument("--leaf-chunk-overlap", type=int, default=80)
+    parser.add_argument("--batch-size", type=int, default=64)
+    parser.add_argument(
+        "--backend",
+        choices=("milvus",),
+        default="milvus",
+        help="分层建库当前只支持 Milvus",
+    )
+    parser.add_argument(
+        "--bm25",
+        action="store_true",
+        help="同时构建独立的 Milvus BM25 Sparse Collection",
+    )
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    result = build_hierarchical_knowledge_base(
+        args.source_dir,
+        parent_chunk_size=args.parent_chunk_size,
+        leaf_chunk_size=args.leaf_chunk_size,
+        leaf_chunk_overlap=args.leaf_chunk_overlap,
+        batch_size=args.batch_size,
+        backend=args.backend,
+        build_bm25=args.bm25,
+    )
+    print("三级分层知识库构建完成")
+    for key, value in result.items():
+        print(f"{key}: {value}")
+
+
+if __name__ == "__main__":
+    main()
