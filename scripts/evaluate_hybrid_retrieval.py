@@ -46,7 +46,8 @@ def summarize(values: list[float]) -> dict:
     }
 
 
-def summarize_candidate_counts(rows: list[dict[str, int]]) -> dict:
+def summarize_candidate_counts(rows: list[dict]) -> dict:
+    """Summarize branch counts and overlap only where both branches exist."""
     keys = ("dense_candidate_count", "sparse_candidate_count", "unique_candidate_count")
     summary = {}
     for key in keys:
@@ -56,25 +57,62 @@ def summarize_candidate_counts(rows: list[dict[str, int]]) -> dict:
             "min": min(values) if values else 0,
             "max": max(values) if values else 0,
         }
-    overlaps = [
-        row["dense_candidate_count"] + row["sparse_candidate_count"] - row["unique_candidate_count"]
-        for row in rows
-    ]
+
+    overlaps = [row.get("overlap_count") for row in rows if row.get("overlap_count") is not None]
     summary["overlap_count"] = {
-        "mean": statistics.fmean(overlaps) if overlaps else 0.0,
-        "min": min(overlaps) if overlaps else 0,
-        "max": max(overlaps) if overlaps else 0,
+        "count": len(overlaps),
+        "mean": statistics.fmean(overlaps) if overlaps else None,
+        "min": min(overlaps) if overlaps else None,
+        "max": max(overlaps) if overlaps else None,
     }
+    overlap_ratios = [
+        row["overlap_count"] / (row["dense_candidate_count"] + row["sparse_candidate_count"])
+        for row in rows
+        if row.get("overlap_count") is not None
+        and row["dense_candidate_count"] + row["sparse_candidate_count"] > 0
+    ]
     summary["mean_overlap_ratio"] = (
-        statistics.fmean(
-            overlap / (row["dense_candidate_count"] + row["sparse_candidate_count"])
-            for overlap, row in zip(overlaps, rows)
-            if row["dense_candidate_count"] + row["sparse_candidate_count"] > 0
-        )
-        if any(row["dense_candidate_count"] + row["sparse_candidate_count"] > 0 for row in rows)
-        else 0.0
+        statistics.fmean(overlap_ratios) if overlap_ratios else None
     )
     return summary
+
+
+def candidate_counts_for_result(mode: str, result) -> dict:
+    """Return mode-correct candidate statistics for one retrieval result."""
+    returned_count = len(result.candidates)
+    if mode == "dense":
+        return {
+            "dense_candidate_count": returned_count,
+            "sparse_candidate_count": 0,
+            "unique_candidate_count": returned_count,
+            "overlap_count": None,
+        }
+    if mode == "sparse":
+        return {
+            "dense_candidate_count": 0,
+            "sparse_candidate_count": returned_count,
+            "unique_candidate_count": returned_count,
+            "overlap_count": None,
+        }
+    if mode != "hybrid":
+        raise ValueError("Unsupported retrieval mode: " + mode)
+
+    params = result.trace.parameters
+    dense_count = int(params.get("dense_candidate_count", 0))
+    sparse_count = int(params.get("sparse_candidate_count", 0))
+    unique_count = int(params.get("unique_candidate_count", result.trace.candidate_count))
+    overlap_count = dense_count + sparse_count - unique_count
+    if overlap_count < 0 or overlap_count > min(dense_count, sparse_count):
+        raise ValueError(
+            "Invalid Hybrid candidate statistics: "
+            f"dense={dense_count}, sparse={sparse_count}, unique={unique_count}"
+        )
+    return {
+        "dense_candidate_count": dense_count,
+        "sparse_candidate_count": sparse_count,
+        "unique_candidate_count": unique_count,
+        "overlap_count": overlap_count,
+    }
 
 
 def corpus_fingerprint(root: Path) -> dict:
@@ -102,7 +140,7 @@ def evaluate_mode(mode: str, dataset: list[dict], top_ks: list[int], *, repeats:
 
     latency_rounds: list[list[float]] = []
     final_results: list[list[dict]] = []
-    candidate_rows: list[dict[str, int]] = []
+    candidate_rows: list[dict] = []
     for _ in range(repeats):
         round_results, round_latencies = [], []
         round_candidate_rows = []
@@ -111,12 +149,7 @@ def evaluate_mode(mode: str, dataset: list[dict], top_ks: list[int], *, repeats:
             result = retriever.retrieve(sample["query"], top_k=max_k, min_score=None)
             round_latencies.append((perf_counter() - started) * 1000)
             round_results.append([candidate.to_legacy_dict() for candidate in result.candidates])
-            params = result.trace.parameters
-            round_candidate_rows.append({
-                "dense_candidate_count": int(params.get("dense_candidate_count", 0)),
-                "sparse_candidate_count": int(params.get("sparse_candidate_count", 0)),
-                "unique_candidate_count": int(params.get("unique_candidate_count", result.trace.candidate_count)),
-            })
+            round_candidate_rows.append(candidate_counts_for_result(mode, result))
         latency_rounds.append(round_latencies)
         final_results = round_results
         candidate_rows = round_candidate_rows
