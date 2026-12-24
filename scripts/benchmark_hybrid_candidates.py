@@ -28,6 +28,7 @@ def main() -> None:
     parser.add_argument("--corpus", type=Path, default=Path("data/raw/knowledge"))
     parser.add_argument("--top-k", type=int, nargs="+", default=[1, 3, 5])
     parser.add_argument("--multipliers", type=int, nargs="+", default=[1, 2, 3])
+    parser.add_argument("--repeats", type=int, default=3, help="Measured passes per query for stable latency percentiles.")
     parser.add_argument("--output", type=Path, default=Path("eval/reports/hybrid_candidate_benchmark.json"))
     parser.add_argument("--markdown-output", type=Path, default=Path("eval/reports/hybrid_candidate_benchmark.md"))
     args = parser.parse_args()
@@ -40,6 +41,8 @@ def main() -> None:
         raise ValueError("--multipliers 必须全部为正整数")
     if len(set(args.multipliers)) != len(args.multipliers):
         raise ValueError("--multipliers 不能重复")
+    if args.repeats <= 0:
+        raise ValueError("--repeats 必须是正整数")
     dataset = load_dataset(args.dataset)
     if not dataset or not any(row["answerable"] for row in dataset):
         raise ValueError("Dataset 必须包含 Query 和至少一个正样本")
@@ -53,18 +56,25 @@ def main() -> None:
     try:
         for multiplier in args.multipliers:
             retriever.candidate_multiplier = multiplier
-            # Warm the same bounded cache before each variant to remove cold-start bias.
-            for sample in dataset:
-                embedding_model.encode_query(sample["query"])
-            print(f"Evaluating candidate_multiplier={multiplier}...")
-            result = evaluate_mode("hybrid", dataset, args.top_k)
+            # Cache state is reset before every variant. The first measured pass
+            # is cold for this variant; later repeats measure the warm steady state.
+            embedding_model.clear_query_cache(reset_stats=True)
+            print(f"Evaluating candidate_multiplier={multiplier} ({args.repeats} rounds)...")
+            result = evaluate_mode("hybrid", dataset, args.top_k, repeats=args.repeats)
             result["query_embedding_cache"] = embedding_model.query_cache_info()
             results[str(multiplier)] = result
             k = str(max(args.top_k))
-            print(f"  Recall@{k}={result['metrics'][k]['recall']:.4f}; "
-                  f"MRR={result['metrics'][k]['mrr']:.4f}; "
-                  f"P50={result['latency']['p50_ms']:.2f}ms; "
-                  f"P95={result['latency']['p95_ms']:.2f}ms")
+            pool = result["candidate_pool"]
+            print(
+                f"  Recall@{k}={result['metrics'][k]['recall']:.4f}; "
+                f"MRR={result['metrics'][k]['mrr']:.4f}; "
+                f"P50={result['latency']['p50_ms']:.2f}ms; "
+                f"P95={result['latency']['p95_ms']:.2f}ms; "
+                f"Dense/Sparse/Unique="
+                f"{pool['dense_candidate_count']['mean']:.1f}/"
+                f"{pool['sparse_candidate_count']['mean']:.1f}/"
+                f"{pool['unique_candidate_count']['mean']:.1f}"
+            )
     finally:
         close_hybrid_retriever()
 
@@ -95,10 +105,9 @@ def main() -> None:
                                          stderr=subprocess.DEVNULL).strip()
     except (OSError, subprocess.CalledProcessError):
         commit = None
-    files = sorted(p for p in args.corpus.rglob("*") if p.is_file())
     corpus = fingerprint_corpus(args.corpus)
     report = {
-        "experiment": "hybrid-candidate-multiplier-v1",
+        "experiment": "hybrid-candidate-multiplier-v2",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "environment": {"python": platform.python_version(), "git_commit": commit},
         "dataset": {"path": args.dataset.as_posix(), "sha256": sha256_file(args.dataset),
@@ -114,10 +123,10 @@ def main() -> None:
             "embedding_dimension": settings.embedding_dimension,
             "dense_metric": settings.milvus_metric_type,
             "top_k": args.top_k, "multipliers": args.multipliers,
-            "rrf_k": settings.hybrid_rrf_k,
+            "repeats": args.repeats, "rrf_k": settings.hybrid_rrf_k,
             "cache_enabled": settings.query_embedding_cache_enabled,
             "cache_size": settings.query_embedding_cache_size,
-            "cache_policy": "warm each dataset query before every multiplier",
+            "cache_policy": "clear before each multiplier; first measured pass cold, remaining passes warm",
         },
         "baseline_multiplier": int(baseline_key), "results": results,
         "comparison": comparison,
@@ -129,18 +138,25 @@ def main() -> None:
         "# Hybrid Candidate Multiplier Benchmark", "",
         f"- Dataset: {args.dataset} ({len(dataset)} queries; SHA256 {report['dataset']['sha256']})",
         f"- Corpus: {corpus['file_count']} files; SHA256 {corpus['sha256']}",
-        f"- Top-K: {args.top_k}; RRF k: {settings.hybrid_rrf_k}",
+        f"- Top-K: {args.top_k}; RRF k: {settings.hybrid_rrf_k}; repeats: {args.repeats}",
         f"- Baseline: multiplier {baseline_key}",
-        "- Query embedding cache is warmed before each variant; latency excludes model cold start.",
-        "", "## Quality and latency", "",
-        "| Multiplier | K | Precision@K | Recall@K | MRR | P50 ms | P95 ms |",
-        "|---:|---:|---:|---:|---:|---:|---:|",
+        "- Cache is cleared per multiplier; the first measured pass is cold and subsequent passes are warm.",
+        "", "## Quality, latency and candidate pool", "",
+        "| Multiplier | K | Precision@K | Recall@K | MRR | P50 ms | P95 ms | Dense n | Sparse n | Unique union | Overlap |",
+        "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for multiplier, result in results.items():
+        pool = result["candidate_pool"]
         for k, metric in result["metrics"].items():
-            lines.append(f"| {multiplier} | {k} | {metric['precision']:.4f} | "
-                         f"{metric['recall']:.4f} | {metric['mrr']:.4f} | "
-                         f"{result['latency']['p50_ms']:.2f} | {result['latency']['p95_ms']:.2f} |")
+            lines.append(
+                f"| {multiplier} | {k} | {metric['precision']:.4f} | "
+                f"{metric['recall']:.4f} | {metric['mrr']:.4f} | "
+                f"{result['latency']['p50_ms']:.2f} | {result['latency']['p95_ms']:.2f} | "
+                f"{pool['dense_candidate_count']['mean']:.2f} | "
+                f"{pool['sparse_candidate_count']['mean']:.2f} | "
+                f"{pool['unique_candidate_count']['mean']:.2f} | "
+                f"{pool['overlap_count']['mean']:.2f} |"
+            )
     lines += ["", "## Delta versus baseline", "",
               "| Multiplier | K | Recall delta | MRR delta | P50 delta ms | P95 delta ms |",
               "|---:|---:|---:|---:|---:|---:|"]
@@ -155,9 +171,10 @@ def main() -> None:
                          f"{result['latency']['p95_delta_ms']:+.2f} |")
     lines += ["", "## Interpretation", "",
               "- candidate_k = top_k * candidate_multiplier for each branch.",
-              "- Dense and BM25 execute concurrently; RRF fuses rankings and returns final Top-K.",
-              "- Compare Recall/MRR with P50/P95 together; do not select from latency alone.",
-              "- Cache warm-up is repeated for every variant to avoid cold-start bias.",
+              "- Dense/Sparse counts are the actual returned branch candidates; Unique union is after chunk_id deduplication and before final Top-K clipping.",
+              "- Overlap = Dense count + Sparse count - Unique union.",
+              "- Latency percentiles pool all measured query-round samples; quality metrics use the final round only.",
+              "- Compare Recall/MRR with P50/P95 and candidate volume together.",
               "- Conclusions apply only to the recorded dataset and corpus fingerprints."]
     args.markdown_output.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"JSON report: {args.output}")
