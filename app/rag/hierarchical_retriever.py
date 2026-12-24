@@ -40,8 +40,12 @@ class HierarchicalHybridRetriever:
         merge_threshold: float = 0.5,
         min_children_to_merge: int = 2,
     ) -> None:
-        if leaf_candidate_multiplier < 1:
-            raise ValueError("leaf_candidate_multiplier 必须大于等于 1")
+        if (
+            isinstance(leaf_candidate_multiplier, bool)
+            or not isinstance(leaf_candidate_multiplier, int)
+            or leaf_candidate_multiplier < 1
+        ):
+            raise ValueError("leaf_candidate_multiplier 必须是正整数")
         if not 0 < merge_threshold <= 1:
             raise ValueError("merge_threshold 必须在 (0, 1] 之间")
         if min_children_to_merge < 2:
@@ -132,6 +136,8 @@ class HierarchicalHybridRetriever:
         filters: dict | None = None,
         min_score: float | None = 0.40,
     ) -> RetrievalResult:
+        if isinstance(top_k, bool) or not isinstance(top_k, int) or top_k <= 0:
+            raise ValueError("top_k 必须是正整数")
         started = perf_counter()
         leaf_pool_size = top_k * self.leaf_candidate_multiplier
         leaf_result = self.hybrid.retrieve(
@@ -152,7 +158,7 @@ class HierarchicalHybridRetriever:
 
         merged_children: set[tuple[tuple, str]] = set()
         merged_candidates: list[tuple[RetrievalCandidate, float]] = []
-        merge_stats: dict[str, dict[str, int | float]] = {}
+        merge_stats: list[dict[str, int | float | str]] = []
         for parent_key, children in children_by_parent.items():
             parent = parents[parent_key]
             parent_id = parent.chunk_id
@@ -184,11 +190,12 @@ class HierarchicalHybridRetriever:
                 rrf_score=score,
             )
             merged_candidates.append((merged, score))
-            merge_stats[f"{parent_id}:{parent_key[0]}"] = {
+            merge_stats.append({
+                "parent_chunk_id": parent_id,
                 "retrieved_children": count,
                 "expected_children": expected,
                 "ratio": ratio,
-            }
+            })
 
         final_scored = list(merged_candidates)
         final_scored.extend(
