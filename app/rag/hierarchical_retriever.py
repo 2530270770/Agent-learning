@@ -157,7 +157,11 @@ class HierarchicalHybridRetriever:
             parent = parents[parent_key]
             parent_id = parent.chunk_id
             expected = parent.metadata.get("leaf_count")
-            if isinstance(expected, bool) or not isinstance(expected, int) or expected <= 0:
+            if (
+                isinstance(expected, bool)
+                or not isinstance(expected, int)
+                or expected <= 0
+            ):
                 continue
             unique = {item.chunk.chunk_id: item for item in children}
             count = len(unique)
