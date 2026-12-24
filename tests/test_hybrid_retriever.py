@@ -1,5 +1,7 @@
 """Tests for dense + BM25 fusion and RRF ranking."""
 
+import threading
+
 import pytest
 
 from app.rag.contracts import (
@@ -144,3 +146,25 @@ def test_duplicate_chunk_ids_keep_best_rank_per_branch():
     assert shared.sparse_rank == 1
     assert shared.rrf_score == pytest.approx(2 / 61)
     assert len([item for item in result.candidates if item.chunk.chunk_id == "same"]) == 1
+
+def test_dense_and_sparse_retrieval_run_concurrently():
+    barrier = threading.Barrier(2)
+    thread_ids = []
+
+    class ConcurrentStubRetriever(StubRetriever):
+        def retrieve(self, query, *, top_k=5, filters=None, min_score=None):
+            self.calls.append((query, top_k, filters, min_score))
+            thread_ids.append(threading.get_ident())
+            barrier.wait(timeout=2)
+            return self.result
+
+    dense = ConcurrentStubRetriever(make_result("pod", [("dense", 0.9)], "dense"))
+    sparse = ConcurrentStubRetriever(make_result("pod", [("sparse", 5.0)], "sparse"))
+    hybrid = HybridRetriever(dense, sparse)
+
+    result = hybrid.retrieve("pod", top_k=2)
+
+    assert {item.chunk.chunk_id for item in result.candidates} == {"dense", "sparse"}
+    assert len(thread_ids) == 2
+    assert len(set(thread_ids)) == 2
+

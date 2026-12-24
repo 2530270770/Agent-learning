@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from concurrent.futures import ThreadPoolExecutor
 from time import perf_counter
 
 from app.rag.contracts import (
@@ -70,20 +71,30 @@ class HybridRetriever:
         started = perf_counter()
         candidate_k = max(top_k, top_k * self.candidate_multiplier)
 
-        # Keep score semantics local to each retriever. In particular, never
-        # pass the dense cosine/IP threshold to BM25.
-        dense_result = self.dense_retriever.retrieve(
-            query,
-            top_k=candidate_k,
-            filters=filters,
-            min_score=dense_threshold,
-        )
-        sparse_result = self.sparse_retriever.retrieve(
-            query,
-            top_k=candidate_k,
-            filters=filters,
-            min_score=None,
-        )
+        # Run the independent retrieval legs concurrently. Keep score semantics
+        # local to each retriever: the dense threshold must never be passed to BM25.
+        with ThreadPoolExecutor(
+            max_workers=2,
+            thread_name_prefix="hybrid-retrieval",
+        ) as executor:
+            dense_future = executor.submit(
+                self.dense_retriever.retrieve,
+                query,
+                top_k=candidate_k,
+                filters=filters,
+                min_score=dense_threshold,
+            )
+            sparse_future = executor.submit(
+                self.sparse_retriever.retrieve,
+                query,
+                top_k=candidate_k,
+                filters=filters,
+                min_score=None,
+            )
+            # Both tasks have already been submitted, so waiting for either
+            # result does not serialize the actual retrieval work.
+            dense_result = dense_future.result()
+            sparse_result = sparse_future.result()
 
         # A chunk may be found by either or both branches. Store its source
         # record once and retain each branch's independent rank.
