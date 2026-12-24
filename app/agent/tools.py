@@ -55,7 +55,7 @@ def get_weather(city: str, future: int = 1) -> str:
         daily = weather["daily"]
         forecast = {key: values[future - 1] for key, values in daily.items()}
         return str({"city": city, "date": forecast["time"], "forecast": forecast})
-    except Exception as exc:
+    except Exception as exc: 
         return f"查询{city}天气失败：{exc}"
 
 
