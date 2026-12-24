@@ -190,12 +190,14 @@ class HierarchicalHybridRetriever:
                 rrf_score=score,
             )
             merged_candidates.append((merged, score))
-            merge_stats.append({
-                "parent_chunk_id": parent_id,
-                "retrieved_children": count,
-                "expected_children": expected,
-                "ratio": ratio,
-            })
+            merge_stats.append(
+                {
+                    "parent_chunk_id": parent_id,
+                    "retrieved_children": count,
+                    "expected_children": expected,
+                    "ratio": ratio,
+                }
+            )
 
         final_scored = list(merged_candidates)
         final_scored.extend(
