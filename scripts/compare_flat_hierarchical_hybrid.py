@@ -53,10 +53,14 @@ def evaluate_retriever(
     *,
     repeats: int,
     context_budget: int,
+    retrieval_pool_multiplier: int = 4,
 ) -> dict:
     max_k = max(top_ks)
-    # Warm-up both systems once; warm-up is excluded from latency and quality.
-    retriever.retrieve(dataset[0]["query"], top_k=max_k, min_score=None)
+    # Both modes inspect the same pre-final Top-K candidate budget. Flat returns
+    # the widened RRF list directly; Hierarchical expands its Leaf pool internally.
+    retrieve_k = max_k * retrieval_pool_multiplier if name == "flat_hybrid" else max_k
+    # Warm-up is excluded from latency and quality.
+    retriever.retrieve(dataset[0]["query"], top_k=retrieve_k, min_score=None)
 
     latency_rounds: list[list[float]] = []
     final_rows: list[list[dict]] = []
@@ -72,11 +76,11 @@ def evaluate_retriever(
         for sample in dataset:
             started = perf_counter()
             result = retriever.retrieve(
-                sample["query"], top_k=max_k, min_score=None
+                sample["query"], top_k=retrieve_k, min_score=None
             )
             round_latencies.append((perf_counter() - started) * 1000)
 
-            rows = [candidate.to_legacy_dict() for candidate in result.candidates]
+            rows = [candidate.to_legacy_dict() for candidate in result.candidates][:max_k]
             bounded = limit_context_by_tokens(rows, max_tokens=context_budget)
             context = format_retrieved_context(bounded)
             round_tokens.append(count_tokens(context))
@@ -359,7 +363,11 @@ def main() -> None:
         hierarchical = get_hierarchical_hybrid_retriever()
         # Warm up both before collecting measurements.
         for retriever in (flat, hierarchical):
-            retriever.retrieve(dataset[0]["query"], top_k=max(args.top_k), min_score=None)
+            retriever.retrieve(
+                dataset[0]["query"],
+                top_k=(max(args.top_k) * 4 if retriever is flat else max(args.top_k)),
+                min_score=None,
+            )
 
         # Both retrievers have been warmed above; each is measured on the same ordered dataset.
         for mode, retriever in (
@@ -426,6 +434,8 @@ def main() -> None:
             "rrf_k": settings.hybrid_rrf_k,
             "hybrid_candidate_multiplier": settings.hybrid_candidate_multiplier,
             "hierarchical_leaf_candidate_multiplier": 4,
+            "flat_rrf_output_pool_multiplier": 4,
+            "matched_pre_final_candidate_budget": max(args.top_k) * 4,
             "merge_threshold": 0.5,
             "min_children_to_merge": 2,
             "top_k": args.top_k,
