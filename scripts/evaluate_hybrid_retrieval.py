@@ -111,7 +111,6 @@ def evaluate_mode(mode: str, dataset: list[dict], top_ks: list[int]) -> dict:
     return {
         "metrics": metrics,
         "latency": {"count": len(latencies), "mean_ms": statistics.fmean(latencies), "p50_ms": percentile(latencies, 0.5), "p95_ms": percentile(latencies, 0.95), "max_ms": max(latencies),},
-        "negative_query_candidate_rate": (sum(bool(rows) for rows in negatives) / len(negatives) if negatives else None),
         "negative_top1_score": summarize(negative_top1),
         "per_query": per_query,
     }
@@ -173,7 +172,7 @@ def markdown_report(report: dict) -> str:
         "- Absolute delta = Hybrid - Dense. Relative change = (Hybrid - Dense) / Dense. Relative change is N/A when Dense is zero.",
         "- Latency includes retrieval calls (embedding, Milvus query and RRF) but not LLM generation. One warm-up call per mode is excluded.",
         "- No shared min_score is applied: dense IP/COSINE, BM25 and RRF scores have different scales. RRF is rank-derived, not a probability.",
-        "- Negative candidate rate only indicates whether a negative query returned any candidate; it is NOT false-positive rate. Calibrate separate abstention thresholds on a validation set before reporting FPR.",
+        "- This ranking-only experiment does not report FPR: no abstention threshold has been calibrated. Calibrate separate thresholds on a validation set before reporting FPR / Abstention.",
         "- Negative Top-1 scores are diagnostic only and must not be compared across retrieval modes.",
         "- Dataset and corpus fingerprints are recorded. Conclusions apply only to this corpus and labeled query set; add exact-identifier, paraphrase, mixed-language and unanswerable cases before making broad claims.",
         "", "## Configuration", "",
