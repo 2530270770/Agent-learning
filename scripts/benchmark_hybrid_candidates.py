@@ -56,9 +56,11 @@ def main() -> None:
     try:
         for multiplier in args.multipliers:
             retriever.candidate_multiplier = multiplier
-            # Cache state is reset before every variant. The first measured pass
-            # is cold for this variant; later repeats measure the warm steady state.
+            # Candidate-pool comparison measures steady-state retrieval latency.
+            # The separate cache benchmark owns cold-vs-warm comparisons.
             embedding_model.clear_query_cache(reset_stats=True)
+            for sample in dataset:
+                embedding_model.encode_query(sample["query"])
             print(f"Evaluating candidate_multiplier={multiplier} ({args.repeats} rounds)...")
             result = evaluate_mode("hybrid", dataset, args.top_k, repeats=args.repeats)
             result["query_embedding_cache"] = embedding_model.query_cache_info()
@@ -126,7 +128,7 @@ def main() -> None:
             "repeats": args.repeats, "rrf_k": settings.hybrid_rrf_k,
             "cache_enabled": settings.query_embedding_cache_enabled,
             "cache_size": settings.query_embedding_cache_size,
-            "cache_policy": "clear before each multiplier; first measured pass cold, remaining passes warm",
+            "cache_policy": "clear and preload all dataset queries before each multiplier; all measured passes warm",
         },
         "baseline_multiplier": int(baseline_key), "results": results,
         "comparison": comparison,
@@ -140,7 +142,7 @@ def main() -> None:
         f"- Corpus: {corpus['file_count']} files; SHA256 {corpus['sha256']}",
         f"- Top-K: {args.top_k}; RRF k: {settings.hybrid_rrf_k}; repeats: {args.repeats}",
         f"- Baseline: multiplier {baseline_key}",
-        "- Cache is cleared per multiplier; the first measured pass is cold and subsequent passes are warm.",
+        "- Cache is cleared and all dataset queries are preloaded before each multiplier; measured latency is steady-state warm-cache latency.",
         "", "## Quality, latency and candidate pool", "",
         "| Multiplier | K | Precision@K | Recall@K | MRR | P50 ms | P95 ms | Dense n | Sparse n | Unique union | Overlap |",
         "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
