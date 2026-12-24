@@ -144,7 +144,7 @@ def markdown_report(report: dict) -> str:
         f"- Top-K: `{report['configuration']['top_k']}`", "",
         "## Retrieval quality and latency", "",
         "| Mode | K | Precision@K | Precision@Returned | Recall@K | MRR | P50 ms | P95 ms |",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for mode, result in report["results"].items():
         for k, metric in result["metrics"].items():
