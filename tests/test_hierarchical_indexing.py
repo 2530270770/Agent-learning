@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
+from app.knowledge.chunk_models import ChunkNode
 from app.knowledge.loader import KnowledgeDocument
 from app.rag import hierarchical_indexing as indexing
 
@@ -117,8 +119,14 @@ def test_build_hierarchical_index_can_populate_bm25_collection(monkeypatch, tmp_
     monkeypatch.setattr(indexing, "create_parent_store", lambda: parent_store)
     created = iter([dense_store, sparse_store])
     monkeypatch.setattr(indexing, "create_vector_store", lambda **_: next(created))
-    monkeypatch.setattr(indexing.settings, "milvus_collection_name", "dense_test")
-    monkeypatch.setattr(indexing.settings, "milvus_sparse_collection_name", "sparse_test")
+    monkeypatch.setattr(
+        indexing.settings, "milvus_hierarchical_collection_name", "dense_test"
+    )
+    monkeypatch.setattr(
+        indexing.settings,
+        "milvus_hierarchical_sparse_collection_name",
+        "sparse_test",
+    )
 
     result = indexing.build_hierarchical_knowledge_base(
         "unused",
@@ -134,9 +142,7 @@ def test_build_hierarchical_index_can_populate_bm25_collection(monkeypatch, tmp_
     assert dense_store.closed and sparse_store.closed and parent_store.closed
 
 
-def test_hierarchy_validator_rejects_missing_parent(monkeypatch):
-    from app.knowledge.chunk_models import ChunkNode
-
+def test_hierarchy_validator_rejects_missing_parent():
     root = ChunkNode(
         chunk_id="root",
         document_id="doc",
@@ -162,7 +168,5 @@ def test_hierarchy_validator_rejects_missing_parent(monkeypatch):
         parent_chunk_id="missing",
         root_chunk_id="root",
     )
-    import pytest
-
     with pytest.raises(ValueError, match="缺少合法的 L2 Parent"):
         indexing._validate_hierarchy([root, leaf])
