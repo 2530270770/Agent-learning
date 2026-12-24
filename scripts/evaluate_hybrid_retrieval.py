@@ -249,7 +249,7 @@ def main():
         "environment": {
             "python": platform.python_version(), "numpy": version("numpy"),
             "sentence_transformers": version("sentence-transformers"),
-            "pypilvus": version("pymilvus"), "git_commit": commit,
+            "pymilvus": version("pymilvus"), "git_commit": commit,
         },
         "dataset": {
             "path": args.dataset.as_posix(), "sha256": sha256_file(args.dataset),
