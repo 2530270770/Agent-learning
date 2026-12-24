@@ -77,8 +77,8 @@ def test_rrf_rewards_candidates_found_by_both_branches_and_preserves_ranks():
 
     assert [item.chunk.chunk_id for item in result.candidates] == [
         "shared",
-        "dense-only",
         "sparse-only",
+        "dense-only",
     ]
     shared = result.candidates[0]
     assert shared.retriever == "hybrid"
