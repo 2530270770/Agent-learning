@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     # Dense retrieval backend. FAISS remains the default local/test backend.
     vector_store_backend: str 
     faiss_index_dir: str = "data/index/langchain_faiss"
+    # Must match the output dimension of the configured dense embedding model.
+    # BGE-small-zh-v1.5 returns 512 dimensions by default.
+    embedding_dimension: int = 512
     milvus_uri: str = "http://localhost:19530"
     milvus_collection_name: str = "knowledge_chunks"
     milvus_sparse_collection_name: str = "knowledge_chunks_sparse"
