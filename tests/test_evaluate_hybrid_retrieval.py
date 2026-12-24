@@ -40,8 +40,8 @@ def test_relative_gain_is_undefined_for_zero_baseline():
 
 def test_candidate_pool_statistics_report_union_overlap_and_ratio():
     summary = summarize_candidate_counts([
-        {"dense_candidate_count": 4, "sparse_candidate_count": 4, "unique_candidate_count": 6},
-        {"dense_candidate_count": 2, "sparse_candidate_count": 3, "unique_candidate_count": 4},
+        {"dense_candidate_count": 4, "sparse_candidate_count": 4, "unique_candidate_count": 6, "overlap_count": 2},
+        {"dense_candidate_count": 2, "sparse_candidate_count": 3, "unique_candidate_count": 4, "overlap_count": 1},
     ])
     assert summary["dense_candidate_count"]["mean"] == pytest.approx(3)
     assert summary["unique_candidate_count"]["mean"] == pytest.approx(5)
