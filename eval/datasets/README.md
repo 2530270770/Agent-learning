@@ -76,3 +76,34 @@ uv run python -m scripts.evaluate_retrieval --top-k 1 3 5 --min-scores 0.0 0.2 0
 - Chunking：按 Markdown 标题路径分段，再在每个章节内递归切分；不同章节不会混合到同一个 chunk。每个 chunk 正文前保留完整章节路径。
 - 当前默认 chunk_size=500、chunk_overlap=80，单位为字符。应通过上面的 300/50、500/80、800/120 对照实验选择配置，而不是预设更大或更小一定更好。
 - 当前阶段先不把阈值调参和 Embedding 模型替换混在一起；固定模型、语料和评估集，单独比较 chunk 配置，才能判断变化来自哪里。
+
+## 扩展评估集：rag_qa_expanded.jsonl
+
+为避免原始 52 条 Query 主要集中在 Kubernetes 少数章节的问题，新增了跨主题扩展集：
+
+- 总计：143 条 Query。
+- 可回答正样本：95 条。
+- 不可回答负样本：48 条。
+- 组成：原始 `rag_qa.jsonl` 的 52 条 + 新增 91 条。
+- 新增正样本覆盖 Milvus、RAG、Agent、LangChain、Python Infra 等主题。
+- 新增负样本包含近邻主题和知识库范围外的问题。
+
+运行 Dense / Sparse / Hybrid 对比：
+
+```bash
+uv run python -m scripts.evaluate_hybrid_retrieval --dataset eval/datasets/rag_qa_expanded.jsonl
+```
+
+只对比 Dense 与 Hybrid：
+
+```bash
+uv run python -m scripts.evaluate_hybrid_retrieval --dataset eval/datasets/rag_qa_expanded.jsonl --modes dense hybrid
+```
+
+注意事项：
+
+1. 扩展集是人工编写的诊断性评估集，不是公开 benchmark；新增 Query 的相关章节标签按知识文档标题标注，仍建议抽样人工复核。
+2. 这份扩展集主要用于当前知识库的跨主题检索评估。负样本的 `answerable=false` 表示知识库没有足够证据回答，不代表检索器必须返回空候选；要评估拒答能力，仍需单独校准阈值。
+3. 不要用扩展集反复调参后再把同一份结果当作无偏最终测试结果。建议后续从真实用户 Query 建立独立测试集，并按 Query 类型分层报告指标。
+4. 如果知识文档发生修改，先检查所有 `relevant_items` 的 source / section 标注是否仍有效，再重建 Dense 与 BM25 索引。
+
