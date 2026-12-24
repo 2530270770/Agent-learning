@@ -95,6 +95,10 @@ def main() -> None:
     embedding_model = dense.embedding_model
     results = {"embedding_only": {}, "hybrid_retrieval": {}}
     try:
+        # Warm SentenceTransformer runtime once outside every timed phase.
+        embedding_model.query_cache = QueryEmbeddingCache(max_size=0)
+        embedding_model.encode_query(queries[0])
+
         # Embedding-only: no Milvus calls, so this isolates SentenceTransformer
         # query encoding and the cache lookup/copy overhead.
         embedding_model.query_cache = QueryEmbeddingCache(max_size=0)
@@ -113,6 +117,10 @@ def main() -> None:
         results["embedding_only"]["cache_on_warm"] = measure_embedding(
             embedding_model, queries, repeats=args.repeats
         )
+
+        # Warm Milvus/client execution path once outside timed retrieval phases.
+        embedding_model.query_cache = QueryEmbeddingCache(max_size=0)
+        hybrid.retrieve(queries[0], top_k=5, min_score=None)
 
         # End-to-end retrieval: compare the same query sequence and candidate
         # settings. Warm phase preloads vectors outside the measured interval.
