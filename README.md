@@ -11,7 +11,7 @@
 - **统一向量存储**：FAISS / Milvus 共用 `VectorStore` 接口；离线构建和在线检索走同一套存储抽象。
 - **检索契约**：`ChunkRecord`、`RetrievalCandidate`、`RetrievalResult`、`RetrievalTrace`。
 - **检索评估**：离线评估复用 Agent 使用的 DenseRetriever Adapter。
-- **三级 Chunk（进行中）**：HierarchicalSplitter 生成 L1/L2/L3；ParentStore Protocol + PostgreSQL adapter 保存 L1/L2，Milvus 继续负责 L3 检索。
+- **三级 Chunk（建库已接通）**：HierarchicalSplitter 生成 L1/L2/L3；PostgreSQL 保存 L1/L2，独立 Milvus Collection 保存 L3 Dense，可选构建 BM25 Sparse。Agent 检索尚未切换到分层 Collection。
 
 ## 目录结构
 
@@ -33,6 +33,7 @@ Agent-learning/
 ├── scripts/
 │   ├── assistant_langchain.py
 │   ├── build_knowledge_base_langchain.py
+│   ├── build_hierarchical_knowledge_base.py
 │   ├── evaluate_retrieval.py
 │   └── inspect_dense_vectors.py
 ├── tests/
@@ -105,7 +106,7 @@ uv sync --extra postgres
 docker compose -f docker-compose.postgres.yml up -d
 ```
 
-实现和使用说明见 [`learningnote/PostgreSQL Parent Store.md`](learningnote/PostgreSQL%20Parent%20Store.md)。当前标准建库命令仍使用扁平 Chunk；分层建库入口将在后续阶段接入。
+实现和使用说明见 [`learningnote/PostgreSQL Parent Store.md`](learningnote/PostgreSQL%20Parent%20Store.md)。分层建库说明见 [`learningnote/Hierarchical Indexing Pipeline.md`](learningnote/Hierarchical%20Indexing%20Pipeline.md)。
 
 ## 运行
 
@@ -160,6 +161,17 @@ uv run python -m scripts.evaluate_retrieval --top-k 1 3 5
 ```
 
 Milvus 使用 FLAT 精确检索作为第一版基线；FAISS 保留作对照。更多验收步骤见 [阶段 2.4 真实 Milvus 集成验证](learning-note/阶段2.4真实Milvus集成验证.md)。
+
+### 构建三级分层知识库
+
+分层建库使用独立 Collection，不会覆盖现有扁平知识库。先启动 PostgreSQL 和 Milvus，并配置 `POSTGRES_DSN`：
+
+```powershell
+docker compose -f docker-compose.postgres.yml up -d
+uv run python -m scripts.build_hierarchical_knowledge_base --backend milvus --bm25
+```
+
+L1/L2 写入 PostgreSQL，L3 写入 `knowledge_chunks_hierarchical`；`--bm25` 会额外写入 `knowledge_chunks_hierarchical_sparse`。当前 Agent 仍使用原有扁平 Collection，分层检索与 Auto-merging 是下一阶段。
 
 ### 启动 Agent
 
