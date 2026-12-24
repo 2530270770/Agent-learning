@@ -64,7 +64,7 @@ uv run python -m scripts.evaluate_hybrid_retrieval --top-k 1 3 5 10
 
 ## 重要实验边界
 
-Dense IP/COSINE、BM25 和 RRF 分数不是同一量纲。RRF 分数由排名计算，不是概率。因此本实验不为什上用同一个 `min_score` 过滤三种模式，而是比较无阈值排序质量。
+Dense IP/COSINE、BM25 和 RRF 分数不是同一量纲。RRF 分数由排名计算，不是概率。因此本实验不使用同一个 `min_score` 过滤三种模式，而是比较无阈值排序质量。
 
 负样本 Top-1 分数只用于同一模式内部观察分布；不同模式绝对分数不可横向比较。`negative_query_candidate_rate` 只表示负样本是否返回候选，不等于 False Positive Rate。若要评估拒答能力，应先在验证集上为 Dense、Sparse、Hybrid 分别校准拒答阈值，再在独立测试集报告 FPR / Abstention。
 
