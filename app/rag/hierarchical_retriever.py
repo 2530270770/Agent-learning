@@ -7,7 +7,12 @@ from time import perf_counter
 from typing import Any, Mapping
 
 from app.knowledge.chunk_models import ChunkNode
-from app.rag.contracts import ChunkRecord, RetrievalCandidate, RetrievalResult, RetrievalTraceCandidate
+from app.rag.contracts import (
+    ChunkRecord,
+    RetrievalCandidate,
+    RetrievalResult,
+    RetrievalTraceCandidate,
+)
 from app.rag.dense_retriever import DenseRetriever
 from app.rag.hybrid_retriever import HybridRetriever
 from app.rag.parent_store import ParentStore

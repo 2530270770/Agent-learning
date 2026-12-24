@@ -1,7 +1,12 @@
 from __future__ import annotations
 
 from app.knowledge.chunk_models import ChunkNode
-from app.rag.contracts import ChunkRecord, RetrievalCandidate, RetrievalResult, RetrievalTrace
+from app.rag.contracts import (
+    ChunkRecord,
+    RetrievalCandidate,
+    RetrievalResult,
+    RetrievalTrace,
+)
 from app.rag.hierarchical_retriever import HierarchicalHybridRetriever
 
 
