@@ -64,3 +64,17 @@ def test_rag_service_accepts_backend_agnostic_retriever():
     assert adapter.calls == [
         ("what is HNSW?", 3, {"source": "milvus.md"}, 0.2)
     ]
+
+
+def test_rag_service_defaults_to_hybrid_factory(monkeypatch):
+    import app.rag.service as service_module
+
+    hybrid = StubRetriever()
+    monkeypatch.setattr(
+        service_module,
+        "get_hybrid_retriever",
+        lambda: hybrid,
+    )
+
+    service = RAGService()
+    assert service.retriever is hybrid
