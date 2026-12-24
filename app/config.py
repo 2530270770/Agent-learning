@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     milvus_hnsw_ef_construction: int = 200
     milvus_hnsw_ef: int = 64
 
+    # PostgreSQL is optional and is only needed by hierarchical ParentStore.
+    postgres_dsn: str | None = None
+
     hybrid_candidate_multiplier: int = 2
     hybrid_rrf_k: int = 60
 

@@ -11,6 +11,7 @@
 - **统一向量存储**：FAISS / Milvus 共用 `VectorStore` 接口；离线构建和在线检索走同一套存储抽象。
 - **检索契约**：`ChunkRecord`、`RetrievalCandidate`、`RetrievalResult`、`RetrievalTrace`。
 - **检索评估**：离线评估复用 Agent 使用的 DenseRetriever Adapter。
+- **三级 Chunk（进行中）**：HierarchicalSplitter 生成 L1/L2/L3；ParentStore Protocol + PostgreSQL adapter 保存 L1/L2，Milvus 继续负责 L3 检索。
 
 ## 目录结构
 
@@ -94,6 +95,17 @@ MILVUS_METRIC_TYPE=IP
 ```
 
 不要将真实 API Key 或本地数据文件提交到 Git。
+
+PostgreSQL ParentStore 是可选能力，安装依赖并配置 `POSTGRES_DSN`：
+
+```bash
+uv sync --extra postgres
+# 在另一个终端启动本地 PostgreSQL
+
+docker compose -f docker-compose.postgres.yml up -d
+```
+
+实现和使用说明见 [`learningnote/PostgreSQL Parent Store.md`](learningnote/PostgreSQL%20Parent%20Store.md)。当前标准建库命令仍使用扁平 Chunk；分层建库入口将在后续阶段接入。
 
 ## 运行
 

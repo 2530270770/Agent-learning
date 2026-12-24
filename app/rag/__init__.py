@@ -1,4 +1,4 @@
-"""Stable retrieval contracts, vector storage abstractions, and services."""
+"""Stable retrieval contracts, vector and parent storage abstractions."""
 
 from app.rag.contracts import (
     ChunkRecord,
@@ -8,6 +8,7 @@ from app.rag.contracts import (
 )
 from app.rag.dense_retriever import DenseRetriever
 from app.rag.hybrid_retriever import HybridRetriever
+from app.rag.parent_store import ParentStore
 from app.rag.retriever import Retriever
 from app.rag.sparse_retriever import MilvusSparseRetriever
 from app.rag.vector_store import VectorRecord, VectorSearchHit, VectorStore
@@ -17,6 +18,7 @@ __all__ = [
     "DenseRetriever",
     "HybridRetriever",
     "MilvusSparseRetriever",
+    "ParentStore",
     "Retriever",
     "RetrievalCandidate",
     "RetrievalResult",
