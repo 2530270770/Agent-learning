@@ -62,7 +62,9 @@ class FakeVectorStore:
         self.flush_count += 1
 
 
-def test_build_hierarchical_index_writes_parents_and_leaf_vectors(monkeypatch, tmp_path):
+def test_build_hierarchical_index_writes_parents_and_leaf_vectors(
+    monkeypatch, tmp_path
+):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(
         indexing,
