@@ -25,3 +25,7 @@ class DenseRetriever(Protocol):
     ) -> RetrievalResult:
         """Return ranked dense candidates and a content-free retrieval trace."""
         ...
+
+    def close(self) -> None:
+        """Release resources owned by this dense retriever."""
+        ...

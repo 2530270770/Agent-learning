@@ -95,7 +95,8 @@ class HybridRetriever:
                 chunk_id,
                 {"chunk": candidate.chunk, "dense_rank": None, "sparse_rank": None},
             )
-            entry["dense_rank"] = candidate.dense_rank or candidate.rank
+            if entry["dense_rank"] is None:
+                entry["dense_rank"] = candidate.dense_rank or candidate.rank
 
         for candidate in sparse_result.candidates:
             chunk_id = candidate.chunk.chunk_id
@@ -103,7 +104,8 @@ class HybridRetriever:
                 chunk_id,
                 {"chunk": candidate.chunk, "dense_rank": None, "sparse_rank": None},
             )
-            entry["sparse_rank"] = candidate.sparse_rank or candidate.rank
+            if entry["sparse_rank"] is None:
+                entry["sparse_rank"] = candidate.sparse_rank or candidate.rank
 
         ranked: list[tuple[str, dict, float]] = []
         for chunk_id, entry in fused.items():

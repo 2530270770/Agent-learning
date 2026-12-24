@@ -78,3 +78,49 @@ def test_rag_service_defaults_to_hybrid_factory(monkeypatch):
 
     service = RAGService()
     assert service.retriever is hybrid
+
+
+def test_hybrid_rrf_score_is_rendered_in_agent_context(monkeypatch):
+    import app.rag.service as service_module
+
+    chunk = ChunkRecord.from_document(
+        "BM25 and dense retrieval are fused by RRF.",
+        {"source": "retrieval.md"},
+    )
+    rrf_score = 1 / 61 + 1 / 62
+    candidate = RetrievalCandidate(
+        chunk=chunk,
+        retriever="hybrid",
+        rank=1,
+        dense_rank=1,
+        sparse_rank=2,
+        rrf_score=rrf_score,
+    )
+    trace = RetrievalTrace(
+        trace_id="hybrid-trace",
+        query="RRF",
+        retrieval_mode="hybrid",
+        candidate_count=1,
+        returned_count=1,
+        filtered_count=0,
+        elapsed_ms=1.0,
+    )
+    result = RetrievalResult(candidates=(candidate,), trace=trace)
+
+    class ResultRetriever:
+        def retrieve(self, *args, **kwargs):
+            return result
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(
+        service_module,
+        "limit_context_by_tokens",
+        lambda rows, max_tokens: rows,
+    )
+    context = RAGService(retriever=ResultRetriever()).retrieve_context("RRF")
+
+    assert "RRF 融合分数：" in context
+    assert str(rrf_score) in context
+    assert "相关度分数：None" not in context

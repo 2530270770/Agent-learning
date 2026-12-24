@@ -68,9 +68,17 @@ def close_sparse_retriever() -> None:
 
 
 def close_hybrid_retriever() -> None:
-    """Clear the hybrid wrapper and close each shared branch exactly once."""
-    if get_hybrid_retriever.cache_info().currsize == 0:
+    """Close cached hybrid resources, including partially initialized branches."""
+    if get_hybrid_retriever.cache_info().currsize:
+        hybrid = get_hybrid_retriever()
+        get_hybrid_retriever.cache_clear()
+        # The wrapper owns both cached branch retrievers and closes each once.
+        hybrid.close()
+        get_dense_retriever.cache_clear()
+        get_sparse_retriever.cache_clear()
         return
-    get_hybrid_retriever.cache_clear()
+
+    # A branch may have been initialized before HybridRetriever construction
+    # failed (for example, if Milvus was unavailable). Clean up either cache.
     close_dense_retriever()
     close_sparse_retriever()

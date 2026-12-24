@@ -17,7 +17,11 @@ def format_retrieved_context(results: list[dict]) -> str:
     for index, item in enumerate(results, start=1):
         source = item.get("source", "未知来源")
         page = item.get("page")
-        score = item.get("score", "")
+        score = item.get("score")
+        score_display = score if score is not None else "未提供"
+        score_label = (
+            "RRF 融合分数" if item.get("retriever") == "hybrid" else "相关度分数"
+        )
 
         location = f"来源：{source}"
 
@@ -28,7 +32,7 @@ def format_retrieved_context(results: list[dict]) -> str:
             f"[资料{index}]\n"
             f"{location}\n"
             f"内容：\n{item['content']}\n"
-            f"相关度分数：{score}"
+            f"{score_label}：{score_display}"
         )
 
     return "\n\n".join(contexts)

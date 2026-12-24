@@ -41,3 +41,86 @@ def test_sparse_retriever_factory_does_not_load_embedding_model(monkeypatch):
         "collection_name": rag_factory.settings.milvus_sparse_collection_name,
         "enable_bm25": True,
     }
+
+
+def test_close_hybrid_retriever_closes_cached_branches_once(monkeypatch):
+    from functools import lru_cache
+
+    class FakeRetriever:
+        def __init__(self):
+            self.close_count = 0
+
+        def retrieve(self, *args, **kwargs):
+            raise NotImplementedError
+
+        def close(self):
+            self.close_count += 1
+
+    dense = FakeRetriever()
+    sparse = FakeRetriever()
+
+    @lru_cache(maxsize=1)
+    def cached_dense():
+        return dense
+
+    @lru_cache(maxsize=1)
+    def cached_sparse():
+        return sparse
+
+    @lru_cache(maxsize=1)
+    def cached_hybrid():
+        from app.rag.hybrid_retriever import HybridRetriever
+
+        return HybridRetriever(cached_dense(), cached_sparse())
+
+    monkeypatch.setattr(rag_factory, "get_dense_retriever", cached_dense)
+    monkeypatch.setattr(rag_factory, "get_sparse_retriever", cached_sparse)
+    monkeypatch.setattr(rag_factory, "get_hybrid_retriever", cached_hybrid)
+
+    cached_hybrid()
+    rag_factory.close_hybrid_retriever()
+
+    assert dense.close_count == 1
+    assert sparse.close_count == 1
+    assert cached_dense.cache_info().currsize == 0
+    assert cached_sparse.cache_info().currsize == 0
+    assert cached_hybrid.cache_info().currsize == 0
+
+
+def test_close_hybrid_retriever_cleans_up_partially_initialized_branches(monkeypatch):
+    from functools import lru_cache
+
+    class FakeRetriever:
+        def __init__(self):
+            self.close_count = 0
+
+        def close(self):
+            self.close_count += 1
+
+    dense = FakeRetriever()
+    sparse = FakeRetriever()
+
+    @lru_cache(maxsize=1)
+    def cached_dense():
+        return dense
+
+    @lru_cache(maxsize=1)
+    def cached_sparse():
+        return sparse
+
+    @lru_cache(maxsize=1)
+    def empty_hybrid():
+        raise RuntimeError("Milvus unavailable")
+
+    monkeypatch.setattr(rag_factory, "get_dense_retriever", cached_dense)
+    monkeypatch.setattr(rag_factory, "get_sparse_retriever", cached_sparse)
+    monkeypatch.setattr(rag_factory, "get_hybrid_retriever", empty_hybrid)
+    cached_dense()
+    cached_sparse()
+
+    rag_factory.close_hybrid_retriever()
+
+    assert dense.close_count == 1
+    assert sparse.close_count == 1
+    assert cached_dense.cache_info().currsize == 0
+    assert cached_sparse.cache_info().currsize == 0

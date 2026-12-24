@@ -129,3 +129,18 @@ def test_validation_and_close_lifecycle():
         HybridRetriever(dense, sparse, rrf_k=0)
     hybrid.close()
     assert dense.closed and sparse.closed
+
+
+def test_duplicate_chunk_ids_keep_best_rank_per_branch():
+    hybrid, _, _ = build_hybrid(
+        [("same", 0.9), ("same", 0.8)],
+        [("same", 4.0), ("other", 3.0)],
+    )
+
+    result = hybrid.retrieve("pod", top_k=3)
+
+    shared = next(item for item in result.candidates if item.chunk.chunk_id == "same")
+    assert shared.dense_rank == 1
+    assert shared.sparse_rank == 1
+    assert shared.rrf_score == pytest.approx(2 / 61)
+    assert len([item for item in result.candidates if item.chunk.chunk_id == "same"]) == 1

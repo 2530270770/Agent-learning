@@ -99,9 +99,9 @@ def run_agent(thread_id: str | None = None) -> None:
                 except Exception as exc:
                     print(f"\nAgent 流式请求失败：{exc}")
     finally:
-        from app.rag.factory import close_dense_retriever
+        from app.rag.factory import close_hybrid_retriever
 
-        close_dense_retriever()
+        close_hybrid_retriever()
 
 
 def main(argv: list[str] | None = None) -> int:
