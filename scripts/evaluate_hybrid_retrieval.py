@@ -42,7 +42,39 @@ def summarize(values: list[float]) -> dict:
         "median": percentile(values, 0.5),
         "p95": percentile(values, 0.95),
         "max": max(values) if values else None,
+        "mean": statistics.fmean(values) if values else None,
     }
+
+
+def summarize_candidate_counts(rows: list[dict[str, int]]) -> dict:
+    keys = ("dense_candidate_count", "sparse_candidate_count", "unique_candidate_count")
+    summary = {}
+    for key in keys:
+        values = [int(row.get(key, 0)) for row in rows]
+        summary[key] = {
+            "mean": statistics.fmean(values) if values else 0.0,
+            "min": min(values) if values else 0,
+            "max": max(values) if values else 0,
+        }
+    overlaps = [
+        row["dense_candidate_count"] + row["sparse_candidate_count"] - row["unique_candidate_count"]
+        for row in rows
+    ]
+    summary["overlap_count"] = {
+        "mean": statistics.fmean(overlaps) if overlaps else 0.0,
+        "min": min(overlaps) if overlaps else 0,
+        "max": max(overlaps) if overlaps else 0,
+    }
+    summary["mean_overlap_ratio"] = (
+        statistics.fmean(
+            overlap / (row["dense_candidate_count"] + row["sparse_candidate_count"])
+            for overlap, row in zip(overlaps, rows)
+            if row["dense_candidate_count"] + row["sparse_candidate_count"] > 0
+        )
+        if any(row["dense_candidate_count"] + row["sparse_candidate_count"] > 0 for row in rows)
+        else 0.0
+    )
+    return summary
 
 
 def corpus_fingerprint(root: Path) -> dict:
@@ -51,12 +83,8 @@ def corpus_fingerprint(root: Path) -> dict:
     files = sorted(path for path in root.rglob("*") if path.is_file())
     entries = [{"path": p.as_posix(), "sha256": sha256_file(p)} for p in files]
     payload = json.dumps(entries, ensure_ascii=False, sort_keys=True).encode()
-    return {
-        "root": root.as_posix(),
-        "file_count": len(entries),
-        "sha256": hashlib.sha256(payload).hexdigest(),
-        "files": entries,
-    }
+    return {"root": root.as_posix(), "file_count": len(entries),
+            "sha256": hashlib.sha256(payload).hexdigest(), "files": entries}
 
 
 def get_retriever(mode: str):
@@ -67,27 +95,42 @@ def get_retriever(mode: str):
     }[mode]()
 
 
-def evaluate_mode(mode: str, dataset: list[dict], top_ks: list[int]) -> dict:
+def evaluate_mode(mode: str, dataset: list[dict], top_ks: list[int], *, repeats: int = 1) -> dict:
     retriever = get_retriever(mode)
     max_k = max(top_ks)
-    # Warm up model/client; do not include this call in latency statistics.
     retriever.retrieve(dataset[0]["query"], top_k=max_k, min_score=None)
 
-    results, latencies = [], []
-    for sample in dataset:
-        started = perf_counter()
-        result = retriever.retrieve(sample["query"], top_k=max_k, min_score=None)
-        latencies.append((perf_counter() - started) * 1000)
-        results.append([candidate.to_legacy_dict() for candidate in result.candidates])
+    latency_rounds: list[list[float]] = []
+    final_results: list[list[dict]] = []
+    candidate_rows: list[dict[str, int]] = []
+    for _ in range(repeats):
+        round_results, round_latencies = [], []
+        round_candidate_rows = []
+        for sample in dataset:
+            started = perf_counter()
+            result = retriever.retrieve(sample["query"], top_k=max_k, min_score=None)
+            round_latencies.append((perf_counter() - started) * 1000)
+            round_results.append([candidate.to_legacy_dict() for candidate in result.candidates])
+            params = result.trace.parameters
+            round_candidate_rows.append({
+                "dense_candidate_count": int(params.get("dense_candidate_count", 0)),
+                "sparse_candidate_count": int(params.get("sparse_candidate_count", 0)),
+                "unique_candidate_count": int(params.get("unique_candidate_count", result.trace.candidate_count)),
+            })
+        latency_rounds.append(round_latencies)
+        final_results = round_results
+        candidate_rows = round_candidate_rows
 
-    positives = [(sample, rows) for sample, rows in zip(dataset, results) if sample["answerable"]]
-    negatives = [rows for sample, rows in zip(dataset, results) if not sample["answerable"]]
-    metrics = {}
-    for k in top_ks:
-        metrics[str(k)] = aggregate_metrics([
+    latencies = [elapsed for round_values in latency_rounds for elapsed in round_values]
+    positives = [(sample, rows) for sample, rows in zip(dataset, final_results) if sample["answerable"]]
+    negatives = [rows for sample, rows in zip(dataset, final_results) if not sample["answerable"]]
+    metrics = {
+        str(k): aggregate_metrics([
             retrieval_metrics(rows, sample["relevant_items"], k)
             for sample, rows in positives
         ])
+        for k in top_ks
+    }
 
     negative_top1 = []
     for rows in negatives:
@@ -99,18 +142,41 @@ def evaluate_mode(mode: str, dataset: list[dict], top_ks: list[int]) -> dict:
                 negative_top1.append(float(score))
 
     per_query = []
-    for sample, rows, elapsed in zip(dataset, results, latencies):
+    for index, (sample, rows, candidate_counts) in enumerate(zip(dataset, final_results, candidate_rows)):
+        query_latencies = [round_values[index] for round_values in latency_rounds]
+        first = rows[0] if rows else None
         per_query.append({
-            "id": sample["id"],
-            "query": sample["query"],
+            "id": sample["id"], "query": sample["query"],
             "answerable": sample["answerable"],
-            "latency_ms": round(elapsed, 4),
-            "retrieved": [{"rank": row["rank"], "source": row.get("source"), "section": row.get("section"), "raw_score": row.get("raw_score"), "rrf_score": row.get("rrf_score"), "dense_rank": row.get("dense_rank"), "sparse_rank": row.get("sparse_rank"), "score": row.get("raw_score") if row.get("raw_score") is not None else row.get("rrf_score")} for row in rows],
+            "latency_ms_median": round(percentile(query_latencies, 0.5), 4),
+            **candidate_counts,
+            "retrieved": [{
+                "rank": row["rank"], "source": row.get("source"),
+                "section": row.get("section"), "raw_score": row.get("raw_score"),
+                "rrf_score": row.get("rrf_score"), "dense_rank": row.get("dense_rank"),
+                "sparse_rank": row.get("sparse_rank"),
+                "score": row.get("raw_score") if row.get("raw_score") is not None else row.get("rrf_score"),
+            } for row in rows],
+            "top1": (
+                f"{first.get('source')} :: {first.get('section') or ''}"
+                if first else None
+            ),
         })
 
     return {
         "metrics": metrics,
-        "latency": {"count": len(latencies), "mean_ms": statistics.fmean(latencies), "p50_ms": percentile(latencies, 0.5), "p95_ms": percentile(latencies, 0.95), "max_ms": max(latencies),},
+        "latency": {
+            "count": len(latencies), "repeats": repeats,
+            "mean_ms": statistics.fmean(latencies),
+            "p50_ms": percentile(latencies, 0.5),
+            "p95_ms": percentile(latencies, 0.95),
+            "max_ms": max(latencies),
+            "per_query_median": summarize([
+                percentile([round_values[i] for round_values in latency_rounds], 0.5)
+                for i in range(len(dataset))
+            ]),
+        },
+        "candidate_pool": summarize_candidate_counts(candidate_rows),
         "negative_top1_score": summarize(negative_top1),
         "per_query": per_query,
     }
@@ -127,7 +193,10 @@ def compare_dense_hybrid(results: dict, top_ks: list[int]) -> dict:
             dense = results["dense"]["metrics"][key][metric]
             hybrid = results["hybrid"]["metrics"][key][metric]
             delta = hybrid - dense
-            comparison[key][metric] = {"dense": dense, "hybrid": hybrid, "absolute_delta": delta, "relative_improvement_percent": delta / abs(dense) * 100 if dense else None}
+            comparison[key][metric] = {
+                "dense": dense, "hybrid": hybrid, "absolute_delta": delta,
+                "relative_improvement_percent": delta / abs(dense) * 100 if dense else None,
+            }
     return comparison
 
 
@@ -141,7 +210,7 @@ def markdown_report(report: dict) -> str:
         f"- Dense collection: `{report['configuration']['dense_collection']}`",
         f"- Sparse collection: `{report['configuration']['sparse_collection']}`",
         f"- Embedding: `{report['configuration']['embedding_model']}` ({report['configuration']['embedding_dimension']} dims)",
-        f"- Top-K: `{report['configuration']['top_k']}`", "",
+        f"- Top-K: `{report['configuration']['top_k']}`; repeats: `{report['configuration']['repeats']}`", "",
         "## Retrieval quality and latency", "",
         "| Mode | K | Precision@K | Precision@Returned | Recall@K | MRR | P50 ms | P95 ms |",
         "|---|---:|---:|---:|---:|---:|---:|---:|",
@@ -153,6 +222,20 @@ def markdown_report(report: dict) -> str:
                 f"{metric['recall']:.4f} | {metric['mrr']:.4f} | "
                 f"{result['latency']['p50_ms']:.2f} | {result['latency']['p95_ms']:.2f} |"
             )
+    lines += ["", "## Hybrid candidate-pool statistics", "",
+              "| Metric | Mean | Min | Max |",
+              "|---|---:|---:|---:|"]
+    if "hybrid" in report["results"]:
+        pool = report["results"]["hybrid"]["candidate_pool"]
+        for key, label in (
+            ("dense_candidate_count", "Dense candidates"),
+            ("sparse_candidate_count", "Sparse candidates"),
+            ("unique_candidate_count", "Unique RRF union"),
+            ("overlap_count", "Dense/Sparse overlap"),
+        ):
+            row = pool[key]
+            lines.append(f"| {label} | {row['mean']:.2f} | {row['min']} | {row['max']} |")
+        lines.append(f"| Mean overlap ratio | {pool['mean_overlap_ratio']:.4f} | - | - |")
     lines += ["", "## Hybrid vs Dense", "",
               "| K | Metric | Dense | Hybrid | Absolute delta | Relative change |",
               "|---:|---|---:|---:|---:|---:|"]
@@ -166,15 +249,13 @@ def markdown_report(report: dict) -> str:
             )
     lines += [
         "", "## Interpretation and limitations", "",
-        "- Dense retrieves semantic neighbors; BM25 complements it with exact terms such as class/function names, config keys, error codes and version strings.",
-        "- Hybrid runs Dense and Sparse concurrently, retrieves a wider candidate pool in each branch, then fuses ranks with RRF. All modes return the same final Top-K.",
-        "- Recall@K measures recovery of labeled relevant sections; MRR measures how early the first relevant result appears; Precision@K uses fixed K as denominator.",
-        "- Absolute delta = Hybrid - Dense. Relative change = (Hybrid - Dense) / Dense. Relative change is N/A when Dense is zero.",
-        "- Latency includes retrieval calls (embedding, Milvus query and RRF) but not LLM generation. One warm-up call per mode is excluded.",
-        "- No shared min_score is applied: dense IP/COSINE, BM25 and RRF scores have different scales. RRF is rank-derived, not a probability.",
-        "- This ranking-only experiment does not report FPR: no abstention threshold has been calibrated. Calibrate separate thresholds on a validation set before reporting FPR / Abstention.",
-        "- Negative Top-1 scores are diagnostic only and must not be compared across retrieval modes.",
-        "- Dataset and corpus fingerprints are recorded. Conclusions apply only to this corpus and labeled query set; add exact-identifier, paraphrase, mixed-language and unanswerable cases before making broad claims.",
+        "- Dense and BM25 candidate counts are the post-retriever, pre-RRF candidate counts; unique count is the deduplicated union before final Top-K clipping.",
+        "- Overlap count = Dense count + Sparse count - unique union count. Overlap ratio divides this by the sum of both branch counts.",
+        "- Latency includes retrieval calls (embedding, Milvus query and RRF), excludes LLM generation and the single warm-up call. P50/P95 pool all measured query-round samples.",
+        "- Quality metrics use the final measured round; repeated rounds are for latency stability, not extra independent labeled samples.",
+        "- No shared min_score is applied: dense and BM25 score scales differ. RRF is rank-derived, not a probability.",
+        "- This ranking-only experiment does not report FPR; calibrate an abstention threshold on a validation set before reporting FPR.",
+        "- Dataset and corpus fingerprints are recorded. Conclusions apply only to the recorded corpus and labeled query set.",
         "", "## Configuration", "",
         "```json", json.dumps(report["configuration"], ensure_ascii=False, indent=2), "```",
         "", "## Per-query evidence", "",
@@ -182,9 +263,12 @@ def markdown_report(report: dict) -> str:
     for mode, result in report["results"].items():
         lines += [f"### {mode}", ""]
         for row in result["per_query"]:
-            first = row["retrieved"][0] if row["retrieved"] else None
-            hit = f"{first['source']} :: {first.get('section') or ''}" if first else "(no result)"
-            lines.append(f"- `{row['id']}` answerable={row['answerable']} latency={row['latency_ms']:.2f}ms top1={hit}")
+            lines.append(
+                f"- `{row['id']}` answerable={row['answerable']} "
+                f"median_latency={row['latency_ms_median']:.2f}ms "
+                f"dense={row['dense_candidate_count']} sparse={row['sparse_candidate_count']} "
+                f"unique={row['unique_candidate_count']} top1={row['top1'] or '(no result)'}"
+            )
         lines.append("")
     return "\n".join(lines)
 
@@ -195,16 +279,16 @@ def main():
     parser.add_argument("--corpus", type=Path, default=Path("data/raw/knowledge"))
     parser.add_argument("--top-k", type=int, nargs="+", default=[1, 3, 5])
     parser.add_argument("--modes", nargs="+", choices=["dense", "sparse", "hybrid"], default=["dense", "sparse", "hybrid"])
-    parser.add_argument(
-        "--hybrid-candidate-multiplier", type=int, default=None,
-        help="Override HYBRID_CANDIDATE_MULTIPLIER for this evaluation (1 is the low-latency setting).",
-    )
+    parser.add_argument("--repeats", type=int, default=3, help="Measured passes per query; latency samples are pooled.")
+    parser.add_argument("--hybrid-candidate-multiplier", type=int, default=None)
     parser.add_argument("--output", type=Path, default=Path("eval/reports/hybrid_retrieval_comparison.json"))
     parser.add_argument("--markdown-output", type=Path, default=Path("eval/reports/hybrid_retrieval_comparison.md"))
     args = parser.parse_args()
 
     if not args.top_k or any(k <= 0 for k in args.top_k):
         raise ValueError("所有 top-k 值都必须是正整数")
+    if args.repeats <= 0:
+        raise ValueError("--repeats 必须是正整数")
     if len(set(args.modes)) != len(args.modes):
         raise ValueError("--modes 不能重复")
     if args.hybrid_candidate_multiplier is not None:
@@ -217,19 +301,13 @@ def main():
     positives = [row for row in dataset if row["answerable"]]
     if not positives:
         raise ValueError("数据集至少需要一个正样本")
-    files = sorted(p for p in args.corpus.rglob("*") if p.is_file())
-    corpus_entries = [{"path": p.as_posix(), "sha256": sha256_file(p)} for p in files]
-    corpus_payload = json.dumps(corpus_entries, ensure_ascii=False, sort_keys=True).encode()
-    corpus = {
-        "root": args.corpus.as_posix(), "file_count": len(files),
-        "sha256": hashlib.sha256(corpus_payload).hexdigest(), "files": corpus_entries,
-    }
+    corpus = corpus_fingerprint(args.corpus)
 
     results = {}
     try:
         for mode in args.modes:
-            print(f"Evaluating {mode}...")
-            results[mode] = evaluate_mode(mode, dataset, args.top_k)
+            print(f"Evaluating {mode} ({args.repeats} measured rounds)...")
+            results[mode] = evaluate_mode(mode, dataset, args.top_k, repeats=args.repeats)
             largest_k = str(max(args.top_k))
             print(
                 f"  Recall@{largest_k}={results[mode]['metrics'][largest_k]['recall']:.4f}; "
@@ -251,7 +329,7 @@ def main():
         commit = None
 
     report = {
-        "experiment": "dense-sparse-hybrid-rrf-v1",
+        "experiment": "dense-sparse-hybrid-rrf-v2",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "environment": {
             "python": platform.python_version(), "numpy": version("numpy"),
@@ -275,7 +353,7 @@ def main():
             "min_score": None,
             "hybrid_candidate_multiplier": settings.hybrid_candidate_multiplier,
             "hybrid_rrf_k": settings.hybrid_rrf_k,
-            "warmup_per_mode": 1,
+            "warmup_per_mode": 1, "repeats": args.repeats,
         },
         "results": results,
         "dense_vs_hybrid": compare_dense_hybrid(results, args.top_k),
