@@ -10,7 +10,7 @@
 | Sparse | Milvus BM25 Function → Sparse Search | 类名、函数名、配置键、错误码等精确词项 |
 | Hybrid | Dense 与 Sparse 并发 → RRF | 两路互补候选是否改善排序 |
 
-三组使用相同 Dataset、知识库和最终 Top-K。Hybrid 内部每路取 `2 * top_k` 候选，再 RRF 融合并截取最终 Top-K。
+三组使用相同 Dataset、知识库和最终 Top-K。Hybrid 每路候选数由 `HYBRID_CANDIDATE_MULTIPLIER * top_k` 决定，默认 multiplier=2，再 RRF 融合并截取最终 Top-K。
 
 ## 运行前提
 
@@ -48,6 +48,15 @@ uv run python -m scripts.evaluate_hybrid_retrieval --modes dense hybrid
 ```powershell
 uv run python -m scripts.evaluate_hybrid_retrieval --top-k 1 3 5 10
 ```
+
+比较候选池大小（推荐先比较 1 和 2，观察质量/延迟折中）：
+
+```powershell
+uv run python -m scripts.evaluate_hybrid_retrieval --dataset eval/datasets/rag_qa_expanded.jsonl --modes sparse hybrid --hybrid-candidate-multiplier 1 --output eval/reports/hybrid_multiplier1.json --markdown-output eval/reports/hybrid_multiplier1.md
+uv run python -m scripts.evaluate_hybrid_retrieval --dataset eval/datasets/rag_qa_expanded.jsonl --modes sparse hybrid --hybrid-candidate-multiplier 2 --output eval/reports/hybrid_multiplier2.json --markdown-output eval/reports/hybrid_multiplier2.md
+```
+
+也可在服务运行时通过 `HYBRID_CANDIDATE_MULTIPLIER=1` 降低每路召回数量。该设置会减少 Dense/Sparse 两路返回的候选数和 RRF 输入规模，但可能损失 Recall；不要只看延迟，必须同时比较 Recall@K / MRR。默认仍为 2，避免未经验证就改变线上召回质量。
 
 默认输出：
 - `eval/reports/hybrid_retrieval_comparison.json`
