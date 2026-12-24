@@ -1,14 +1,15 @@
-"""RAG application service; depends only on the DenseRetriever contract."""
+"""RAG application service depending on the backend-agnostic Retriever contract."""
 
 from app.knowledge.context import format_retrieved_context, limit_context_by_tokens
 from app.rag.contracts import RetrievalResult
-from app.rag.dense_retriever import DenseRetriever
-from app.rag.factory import get_dense_retriever
+from app.rag.factory import get_hybrid_retriever
+from app.rag.retriever import Retriever
 
 
 class RAGService:
-    def __init__(self, retriever: DenseRetriever | None = None):
-        self.retriever = retriever if retriever is not None else get_dense_retriever()
+    def __init__(self, retriever: Retriever | None = None):
+        # Agent tools keep using RAGService; hybrid is the default retrieval path.
+        self.retriever = retriever if retriever is not None else get_hybrid_retriever()
 
     def retrieve(
         self,
@@ -17,7 +18,7 @@ class RAGService:
         min_score: float | None = 0.40,
         filters: dict | None = None,
     ) -> RetrievalResult:
-        """Return structured candidates and trace from the configured adapter."""
+        """Return structured candidates and trace from the configured retriever."""
         return self.retriever.retrieve(
             query,
             top_k=top_k,

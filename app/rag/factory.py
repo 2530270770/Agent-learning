@@ -1,10 +1,12 @@
-"""Composition root for dense and Milvus-native sparse retrievers."""
+"""Composition root for dense, sparse, and hybrid retrievers."""
+
 from functools import lru_cache
 from typing import cast
 
 from app.config import settings
 from app.knowledge.embeddings import EmbeddingModel
 from app.rag.dense_retriever import DenseRetriever
+from app.rag.hybrid_retriever import HybridRetriever
 from app.rag.sparse_retriever import MilvusSparseRetriever, SparseVectorStore
 from app.rag.vector_store_factory import create_vector_store
 from app.rag.vector_store_retriever import VectorStoreDenseRetriever
@@ -37,6 +39,15 @@ def get_sparse_retriever() -> MilvusSparseRetriever:
     return MilvusSparseRetriever(cast(SparseVectorStore, store))
 
 
+@lru_cache(maxsize=1)
+def get_hybrid_retriever() -> HybridRetriever:
+    """Build the application-default retriever from cached dense and sparse legs."""
+    return HybridRetriever(
+        dense_retriever=get_dense_retriever(),
+        sparse_retriever=get_sparse_retriever(),
+    )
+
+
 def get_retriever() -> DenseRetriever:
     """Backward-compatible factory name for older application imports."""
     return get_dense_retriever()
@@ -54,3 +65,12 @@ def close_sparse_retriever() -> None:
         return
     get_sparse_retriever().close()
     get_sparse_retriever.cache_clear()
+
+
+def close_hybrid_retriever() -> None:
+    """Clear the hybrid wrapper and close each shared branch exactly once."""
+    if get_hybrid_retriever.cache_info().currsize == 0:
+        return
+    get_hybrid_retriever.cache_clear()
+    close_dense_retriever()
+    close_sparse_retriever()

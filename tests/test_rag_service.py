@@ -1,4 +1,4 @@
-"""RAGService depends on the DenseRetriever contract, not a concrete backend."""
+"""RAGService depends on the generic Retriever contract, not a concrete backend."""
 
 from app.rag.contracts import (
     ChunkRecord,
@@ -6,11 +6,11 @@ from app.rag.contracts import (
     RetrievalResult,
     RetrievalTrace,
 )
-from app.rag.dense_retriever import DenseRetriever
+from app.rag.retriever import Retriever
 from app.rag.service import RAGService
 
 
-class StubDenseRetriever:
+class StubRetriever:
     def __init__(self):
         self.calls = []
 
@@ -44,10 +44,13 @@ class StubDenseRetriever:
         )
         return RetrievalResult(candidates=(candidate,), trace=trace)
 
+    def close(self):
+        pass
 
-def test_rag_service_accepts_backend_neutral_dense_retriever():
-    adapter = StubDenseRetriever()
-    assert isinstance(adapter, DenseRetriever)
+
+def test_rag_service_accepts_backend_agnostic_retriever():
+    adapter = StubRetriever()
+    assert isinstance(adapter, Retriever)
 
     service = RAGService(retriever=adapter)
     result = service.retrieve(
