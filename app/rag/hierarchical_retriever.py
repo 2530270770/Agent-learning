@@ -150,22 +150,24 @@ class HierarchicalHybridRetriever:
             if parent_key in parents:
                 children_by_parent[parent_key].append(candidate)
 
-        merged_children: set[str] = set()
+        merged_children: set[tuple[tuple, str]] = set()
         merged_candidates: list[tuple[RetrievalCandidate, float]] = []
         merge_stats: dict[str, dict[str, int | float]] = {}
         for parent_key, children in children_by_parent.items():
             parent = parents[parent_key]
             parent_id = parent.chunk_id
             expected = parent.metadata.get("leaf_count")
-            if not isinstance(expected, int) or expected <= 0:
+            if isinstance(expected, bool) or not isinstance(expected, int) or expected <= 0:
                 continue
             unique = {item.chunk.chunk_id: item for item in children}
             count = len(unique)
-            ratio = count / expected
+            ratio = min(count / expected, 1.0)
             if count < self.min_children_to_merge or ratio < self.merge_threshold:
                 continue
             items = list(unique.values())
-            merged_children.update(unique)
+            merged_children.update(
+                (parent_key[0], chunk_id) for chunk_id in unique
+            )
             score = sum(item.rrf_score or 0.0 for item in items)
             dense_ranks = [x.dense_rank for x in items if x.dense_rank]
             sparse_ranks = [x.sparse_rank for x in items if x.sparse_rank]
@@ -178,7 +180,7 @@ class HierarchicalHybridRetriever:
                 rrf_score=score,
             )
             merged_candidates.append((merged, score))
-            merge_stats[parent_id] = {
+            merge_stats[f"{parent_id}:{parent_key[0]}"] = {
                 "retrieved_children": count,
                 "expected_children": expected,
                 "ratio": ratio,
@@ -188,7 +190,10 @@ class HierarchicalHybridRetriever:
         final_scored.extend(
             (item, item.rrf_score or 0.0)
             for item in leaf_result.candidates
-            if item.chunk.chunk_id not in merged_children
+            if (
+                self._scope_key(self._parent_filters(item.chunk.metadata)),
+                item.chunk.chunk_id,
+            ) not in merged_children
         )
         final_scored.sort(
             key=lambda pair: (-pair[1], pair[0].rank, pair[0].chunk.chunk_id)
