@@ -102,7 +102,7 @@ class HierarchicalHybridRetriever:
 
     def _load_parents(
         self, candidates: tuple[RetrievalCandidate, ...]
-    ) -> dict[str, ChunkNode]:
+    ) -> dict[tuple, ChunkNode]:
         grouped: dict[tuple, dict[str, object]] = {}
         for candidate in candidates:
             parent_id = candidate.chunk.parent_chunk_id
@@ -114,10 +114,13 @@ class HierarchicalHybridRetriever:
             ids = entry["ids"]
             if parent_id not in ids:
                 ids.append(parent_id)
-        parents: dict[str, ChunkNode] = {}
-        for entry in grouped.values():
+        parents: dict[tuple, ChunkNode] = {}
+        for scope_key, entry in grouped.items():
+            found = self.parent_store.get_many(
+                entry["ids"], filters=entry["filters"]
+            )
             parents.update(
-                self.parent_store.get_many(entry["ids"], filters=entry["filters"])
+                {(scope_key, chunk_id): node for chunk_id, node in found.items()}
             )
         return parents
 
@@ -135,17 +138,24 @@ class HierarchicalHybridRetriever:
             query, top_k=leaf_pool_size, filters=filters, min_score=min_score
         )
         parents = self._load_parents(leaf_result.candidates)
-        children_by_parent: dict[str, list[RetrievalCandidate]] = defaultdict(list)
+        children_by_parent: dict[tuple, list[RetrievalCandidate]] = defaultdict(list)
         for candidate in leaf_result.candidates:
             parent_id = candidate.chunk.parent_chunk_id
-            if parent_id and parent_id in parents:
-                children_by_parent[parent_id].append(candidate)
+            if not parent_id:
+                continue
+            scope_key = self._scope_key(
+                self._parent_filters(candidate.chunk.metadata)
+            )
+            parent_key = (scope_key, parent_id)
+            if parent_key in parents:
+                children_by_parent[parent_key].append(candidate)
 
         merged_children: set[str] = set()
         merged_candidates: list[tuple[RetrievalCandidate, float]] = []
         merge_stats: dict[str, dict[str, int | float]] = {}
-        for parent_id, children in children_by_parent.items():
-            parent = parents[parent_id]
+        for parent_key, children in children_by_parent.items():
+            parent = parents[parent_key]
+            parent_id = parent.chunk_id
             expected = parent.metadata.get("leaf_count")
             if not isinstance(expected, int) or expected <= 0:
                 continue
