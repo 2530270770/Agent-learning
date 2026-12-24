@@ -239,7 +239,19 @@ class HierarchicalSplitter:
                     leaf_index_by_parent[parent_id] += 1
                 parent_index += 1
 
-        return nodes
+        # Keep the output grouped by level: callers can persist all roots,
+        # then all parents, then all retrieval leaves in separate stores.
+        return [
+            nodes[0],
+            *sorted(
+                nodes[1:],
+                key=lambda node: (
+                    node.chunk_level,
+                    node.chunk_index,
+                    node.parent_chunk_id or "",
+                ),
+            ),
+        ]
 
 
 def split_documents_hierarchical(
