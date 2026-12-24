@@ -6,13 +6,13 @@
 
 ## 在线调用链
 
-1. retrieve_information 调用 RAGService.retrieve_context。
-2. RAGService 默认从 get_hierarchical_hybrid_retriever 获取检索器。
+1. retrieve_information 显式调用 get_hierarchical_hybrid_retriever，并将检索器注入 RAGService.retrieve_context。
+2. RAGService 本身仍默认使用原有 Flat Hybrid，保证已有离线评估和服务调用不被静默切换。
 3. HierarchicalHybridRetriever 并发执行 Dense 与 BM25，使用 RRF 排序 L3 候选。
 4. 根据 Leaf 的 parent_chunk_id 查询 PostgreSQL ParentStore；Parent 查询按 leaf 上的 tenant/user/owner/knowledge-base/ACL scope 分组。
 5. 对每个 L2 Parent 计算 retrieved_leaf_count / leaf_count。达到最少命中子块数且覆盖率达到阈值时，合并为一个 Parent 候选。
 6. 未达到阈值时保留原始 Leaf。最终按聚合 RRF 分数排序并截取 top_k。
-7. 原有 get_hybrid_retriever 保留扁平检索，用于基线对照。
+7. 原有 get_hybrid_retriever 保留扁平检索，用于基线对照；Agent 退出时由 assistant_langchain.py 释放分层 Retriever 的 Milvus / PostgreSQL 资源。
 
 ## Auto-merging 参数
 
