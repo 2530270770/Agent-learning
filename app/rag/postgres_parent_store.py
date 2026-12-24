@@ -3,6 +3,7 @@
 The adapter stores L1/L2 only. It deliberately does not know about embeddings,
 Milvus, retrieval ranking, or Auto-merging policy.
 """
+
 from __future__ import annotations
 
 import json
@@ -132,10 +133,9 @@ class PostgresParentStore:
             ON parent_chunks (tenant_id, knowledge_base_id, document_version_id)
             """,
         )
-        with self._pool.connection() as connection:
-            with connection.cursor() as cursor:
-                for statement in statements:
-                    cursor.execute(statement)
+        with self._pool.connection() as connection, connection.cursor() as cursor:
+            for statement in statements:
+                cursor.execute(statement)
 
     @staticmethod
     def _validate_parent_nodes(nodes: Sequence[ChunkNode]) -> None:
@@ -147,8 +147,7 @@ class PostgresParentStore:
         invalid = [node.chunk_id for node in nodes if node.chunk_level == 3]
         if invalid:
             raise ValueError(
-                "ParentStore 只接受 L1/L2，不能写入 L3 Leaf："
-                + ", ".join(invalid[:3])
+                "ParentStore 只接受 L1/L2，不能写入 L3 Leaf：" + ", ".join(invalid[:3])
             )
 
     @staticmethod
@@ -192,9 +191,8 @@ class PostgresParentStore:
             f"ON CONFLICT (chunk_id) DO UPDATE SET {updates}"
         )
         rows = [self._to_row(node) for node in nodes]
-        with self._pool.connection() as connection:
-            with connection.cursor() as cursor:
-                cursor.executemany(statement, rows)
+        with self._pool.connection() as connection, connection.cursor() as cursor:
+            cursor.executemany(statement, rows)
 
     @staticmethod
     def _filter_clause(
@@ -246,13 +244,11 @@ class PostgresParentStore:
         filter_sql, filter_params = self._filter_clause(filters)
         columns = ", ".join(_COLUMNS)
         statement = (
-            f"SELECT {columns} FROM {_TABLE_NAME} "
-            f"WHERE chunk_id = ANY(%s){filter_sql}"
+            f"SELECT {columns} FROM {_TABLE_NAME} WHERE chunk_id = ANY(%s){filter_sql}"
         )
-        with self._pool.connection() as connection:
-            with connection.cursor() as cursor:
-                cursor.execute(statement, [ids, *filter_params])
-                rows = cursor.fetchall()
+        with self._pool.connection() as connection, connection.cursor() as cursor:
+            cursor.execute(statement, [ids, *filter_params])
+            rows = cursor.fetchall()
 
         by_id = {
             row["chunk_id"]: ChunkNode(
@@ -277,10 +273,9 @@ class PostgresParentStore:
         statement = (
             f"DELETE FROM {_TABLE_NAME} WHERE document_version_id = %s{filter_sql}"
         )
-        with self._pool.connection() as connection:
-            with connection.cursor() as cursor:
-                cursor.execute(statement, [document_version_id, *filter_params])
-                return max(int(cursor.rowcount), 0)
+        with self._pool.connection() as connection, connection.cursor() as cursor:
+            cursor.execute(statement, [document_version_id, *filter_params])
+            return max(int(cursor.rowcount), 0)
 
     def close(self) -> None:
         """Close only the pool created and owned by this adapter."""

@@ -3,6 +3,7 @@
 Only L1/L2 nodes belong in ParentStore. Retrieval leaves (L3) remain in
 VectorStore/Milvus and point back to their parent IDs.
 """
+
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence

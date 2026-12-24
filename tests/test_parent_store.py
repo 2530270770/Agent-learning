@@ -1,4 +1,5 @@
 """Contract tests for ParentStore and PostgreSQL adapter unit tests."""
+
 from __future__ import annotations
 
 from contextlib import contextmanager
@@ -143,9 +144,7 @@ def test_in_memory_parent_store_implements_protocol_and_scope_filtering():
     store.upsert(parents)
     parent = next(node for node in parents if node.chunk_level == 2)
     assert store.get_many([parent.chunk_id]) == {parent.chunk_id: parent}
-    assert store.get_many(
-        [parent.chunk_id], filters={"tenant_id": "tenant-b"}
-    ) == {}
+    assert store.get_many([parent.chunk_id], filters={"tenant_id": "tenant-b"}) == {}
     assert store.delete_document_version(parent.document_version_id) == len(parents)
     assert store.nodes == {}
 
