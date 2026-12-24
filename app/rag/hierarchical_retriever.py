@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections import defaultdict
-import logging
 from time import perf_counter
 from typing import Any, Mapping
 
@@ -20,7 +19,6 @@ from app.rag.parent_store import ParentStore
 from app.rag.sparse_retriever import MilvusSparseRetriever
 from app.rag.tracing import build_retrieval_trace
 
-logger = logging.getLogger(__name__)
 
 _PARENT_FILTER_KEYS = {
     "document_id", "document_version_id", "source", "tenant_id",
@@ -143,22 +141,10 @@ class HierarchicalHybridRetriever:
             raise ValueError("top_k 必须是正整数")
         started = perf_counter()
         leaf_pool_size = top_k * self.leaf_candidate_multiplier
-        logger.info(
-            "Hierarchical retrieval started top_k=%d leaf_candidate_pool=%d",
-            top_k, leaf_pool_size,
-        )
         leaf_result = self.hybrid.retrieve(
             query, top_k=leaf_pool_size, filters=filters, min_score=min_score
         )
-        logger.info(
-            "Hierarchical leaf retrieval completed candidate_count=%d",
-            len(leaf_result.candidates),
-        )
         parents = self._load_parents(leaf_result.candidates)
-        logger.info(
-            "Hierarchical parent lookup completed loaded_parent_count=%d",
-            len(parents),
-        )
         children_by_parent: dict[tuple, list[RetrievalCandidate]] = defaultdict(list)
         for candidate in leaf_result.candidates:
             parent_id = candidate.chunk.parent_chunk_id
@@ -227,11 +213,6 @@ class HierarchicalHybridRetriever:
             key=lambda pair: (-pair[1], pair[0].rank, pair[0].chunk.chunk_id)
         )
         selected = final_scored[:top_k]
-        logger.info(
-            "Hierarchical auto-merge completed merged_parent_count=%d "
-            "merged_leaf_count=%d final_candidate_count=%d returned_count=%d",
-            len(merge_stats), len(merged_children), len(final_scored), len(selected),
-        )
         output = tuple(
             candidate.model_copy(update={"rank": rank})
             for rank, (candidate, _) in enumerate(selected, start=1)
