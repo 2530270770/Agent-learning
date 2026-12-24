@@ -83,7 +83,12 @@ def main() -> None:
         raise ValueError("Dataset 不能为空")
     queries = [row["query"] for row in dataset]
     unique_queries = list(dict.fromkeys(queries))
-    cache_size = args.cache_size or settings.query_embedding_cache_size
+    configured_cache_size = settings.query_embedding_cache_size
+    cache_size = (
+        args.cache_size
+        if args.cache_size is not None
+        else (configured_cache_size if configured_cache_size > 0 else max(512, len(unique_queries)))
+    )
     if cache_size < len(unique_queries):
         print(
             f"WARNING: cache size ({cache_size}) 小于 unique query 数 ({len(unique_queries)}); "
