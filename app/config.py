@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     milvus_uri: str = "http://localhost:19530"
     milvus_collection_name: str = "knowledge_chunks"
     milvus_sparse_collection_name: str = "knowledge_chunks_sparse"
+    # Hierarchical indexes stay isolated from the existing flat RAG collections.
+    milvus_hierarchical_collection_name: str = "knowledge_chunks_hierarchical"
+    milvus_hierarchical_sparse_collection_name: str = "knowledge_chunks_hierarchical_sparse"
     milvus_metric_type: str = "IP"
     milvus_bm25_k1: float = 1.2
     milvus_bm25_b: float = 0.75
