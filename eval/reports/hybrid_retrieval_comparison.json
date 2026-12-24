@@ -1,12 +1,12 @@
 {
   "experiment": "dense-sparse-hybrid-rrf-v2",
-  "generated_at": "2026-12-24T11:26:47.687851+00:00",
+  "generated_at": "2026-12-24T11:34:42.044469+00:00",
   "environment": {
     "python": "3.14.6",
     "numpy": "2.5.5",
     "sentence_transformers": "6.3.0",
     "pymilvus": "2.6.18",
-    "git_commit": "e6b88c6ca6d65f4a2d061cff9f05832b15fe886b"
+    "git_commit": "f2449fc6ca393f2ecab37df9e5c16e178046fc6f"
   },
   "dataset": {
     "path": "eval/datasets/rag_qa.jsonl",
@@ -514,24 +514,24 @@
       "latency": {
         "count": 156,
         "repeats": 3,
-        "mean_ms": 8.429569871879767,
-        "p50_ms": 4.218699999910314,
-        "p95_ms": 19.317149995913496,
-        "max_ms": 21.832400001585484,
+        "mean_ms": 8.139444872190674,
+        "p50_ms": 4.208049998851493,
+        "p95_ms": 17.765100001270184,
+        "max_ms": 19.788399993558414,
         "per_query_median": {
           "count": 52,
-          "min": 3.519300007610582,
-          "median": 4.190350002318155,
-          "p95": 4.94745999967563,
-          "max": 5.053600005339831,
-          "mean": 4.245546153889825
+          "min": 3.376699998625554,
+          "median": 4.208049998851493,
+          "p95": 5.280949996813433,
+          "max": 6.0868000000482425,
+          "mean": 4.323980768766398
         }
       },
       "candidate_pool": {
         "dense_candidate_count": {
-          "mean": 0.0,
-          "min": 0,
-          "max": 0
+          "mean": 5.0,
+          "min": 5,
+          "max": 5
         },
         "sparse_candidate_count": {
           "mean": 0.0,
@@ -544,11 +544,12 @@
           "max": 5
         },
         "overlap_count": {
-          "mean": -5.0,
-          "min": -5,
-          "max": -5
+          "count": 0,
+          "mean": null,
+          "min": null,
+          "max": null
         },
-        "mean_overlap_ratio": 0.0
+        "mean_overlap_ratio": null
       },
       "negative_top1_score": {
         "count": 20,
@@ -563,10 +564,11 @@
           "id": "k8s-pod-001",
           "query": "Kubernetes 中最小的可部署计算单元是什么？一个 Pod 能否包含多个容器？",
           "answerable": true,
-          "latency_ms_median": 4.0169,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.0214,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -625,10 +627,11 @@
           "id": "k8s-pod-002",
           "query": "同一个 Pod 里的容器为什么可以通过 localhost 相互通信？",
           "answerable": true,
-          "latency_ms_median": 3.9295,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.2186,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -687,10 +690,11 @@
           "id": "k8s-pod-003",
           "query": "容器重启和 Pod 重启是一回事吗？Pod 会一直固定运行在节点上吗？",
           "answerable": true,
-          "latency_ms_median": 4.1662,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.7145,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -749,10 +753,11 @@
           "id": "k8s-pod-004",
           "query": "需要多个应用副本时，应该把多个容器放进同一个 Pod，还是交给工作负载控制器？",
           "answerable": true,
-          "latency_ms_median": 4.9093,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.2311,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -811,10 +816,11 @@
           "id": "k8s-svc-001",
           "query": "Pod IP 可能变化，Kubernetes 用什么对象为一组 Pod 提供稳定访问入口？",
           "answerable": true,
-          "latency_ms_median": 4.2995,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.349,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -873,10 +879,11 @@
           "id": "k8s-svc-002",
           "query": "Service 的 selector 如何找到后端 Pod？标签不匹配会发生什么？",
           "answerable": true,
-          "latency_ms_median": 4.2916,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.3789,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -935,10 +942,11 @@
           "id": "k8s-svc-003",
           "query": "Service 的 port 和 targetPort 有什么区别？",
           "answerable": true,
-          "latency_ms_median": 4.1017,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.0063,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -997,10 +1005,11 @@
           "id": "k8s-svc-004",
           "query": "ClusterIP、NodePort 和 LoadBalancer 分别适合什么访问场景？",
           "answerable": true,
-          "latency_ms_median": 4.2202,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.027,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -1059,10 +1068,11 @@
           "id": "k8s-vol-001",
           "query": "为什么容器重建后文件可能丢失？Kubernetes Volume 解决什么问题？",
           "answerable": true,
-          "latency_ms_median": 4.0592,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.6264,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -1121,10 +1131,11 @@
           "id": "k8s-vol-002",
           "query": "emptyDir 中的数据在容器崩溃重启后还在吗？Pod 删除后呢？",
           "answerable": true,
-          "latency_ms_median": 4.3169,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.511,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -1183,10 +1194,11 @@
           "id": "k8s-vol-003",
           "query": "PersistentVolume 和 PersistentVolumeClaim 分别代表什么？",
           "answerable": true,
-          "latency_ms_median": 4.1991,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.5235,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -1245,10 +1257,11 @@
           "id": "k8s-vol-004",
           "query": "Pod 的 volumes 和容器的 volumeMounts 有什么区别？",
           "answerable": true,
-          "latency_ms_median": 4.4782,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 3.9537,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -1307,10 +1320,11 @@
           "id": "k8s-cm-001",
           "query": "ConfigMap 用来存储什么类型的数据？能否保存密码和令牌？",
           "answerable": true,
-          "latency_ms_median": 4.0126,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.3167,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -1369,10 +1383,11 @@
           "id": "k8s-cm-002",
           "query": "Pod 如何把 ConfigMap 中的配置传递给容器？有哪些注入方式？",
           "answerable": true,
-          "latency_ms_median": 4.7188,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 3.9863,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -1431,10 +1446,11 @@
           "id": "k8s-cm-003",
           "query": "为什么 ConfigMap 能让同一个容器镜像在开发、测试和生产环境复用？",
           "answerable": true,
-          "latency_ms_median": 3.8056,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 3.3767,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -1493,10 +1509,11 @@
           "id": "k8s-cm-004",
           "query": "通过环境变量使用 ConfigMap 时，更新 ConfigMap 会自动修改已经运行的进程环境变量吗？",
           "answerable": true,
-          "latency_ms_median": 4.3062,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.03,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -1555,10 +1572,11 @@
           "id": "k8s-pod-005",
           "query": "一个 Pod 中的两个容器能否拥有不同的 Pod IP？",
           "answerable": true,
-          "latency_ms_median": 4.9363,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.8262,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -1617,10 +1635,11 @@
           "id": "k8s-pod-006",
           "query": "Pod 里的容器是否会被 Kubernetes 调度到不同节点？",
           "answerable": true,
-          "latency_ms_median": 4.121,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.1515,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -1679,10 +1698,11 @@
           "id": "k8s-pod-007",
           "query": "Pod 为什么不适合作为长期稳定的应用身份？",
           "answerable": true,
-          "latency_ms_median": 4.461,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 3.7204,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -1741,10 +1761,11 @@
           "id": "k8s-pod-008",
           "query": "Deployment 发现 Pod 副本数量不足时会怎么做？",
           "answerable": true,
-          "latency_ms_median": 4.2771,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.0289,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -1803,10 +1824,11 @@
           "id": "k8s-svc-005",
           "query": "如果 Service 的 selector 写成 app: api，但 Pod 标签是 app: web，会被选中吗？",
           "answerable": true,
-          "latency_ms_median": 4.1354,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.573,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -1865,10 +1887,11 @@
           "id": "k8s-svc-006",
           "query": "客户端应该直接记住每个后端 Pod 的 IP 吗？为什么？",
           "answerable": true,
-          "latency_ms_median": 3.9533,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.1269,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -1927,10 +1950,11 @@
           "id": "k8s-svc-007",
           "query": "targetPort 能不能使用命名端口，而不只是数字？",
           "answerable": true,
-          "latency_ms_median": 4.0627,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.2648,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -1989,10 +2013,11 @@
           "id": "k8s-svc-008",
           "query": "只需要集群内部访问的服务，通常选择哪种 Service 类型？",
           "answerable": true,
-          "latency_ms_median": 4.9611,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.6721,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -2051,10 +2076,11 @@
           "id": "k8s-vol-005",
           "query": "容器重建之后，之前写在容器自身文件系统里的数据一定还在吗？",
           "answerable": true,
-          "latency_ms_median": 4.9838,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 3.9742,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -2113,10 +2139,11 @@
           "id": "k8s-vol-006",
           "query": "同一个 Pod 中的两个容器可以通过同一个 emptyDir 交换文件吗？",
           "answerable": true,
-          "latency_ms_median": 4.2601,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.8332,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -2175,10 +2202,11 @@
           "id": "k8s-vol-007",
           "query": "Pod 被替换之后，原来的 PV 数据是否仍可能保留？",
           "answerable": true,
-          "latency_ms_median": 4.1413,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.4577,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -2237,10 +2265,11 @@
           "id": "k8s-vol-008",
           "query": "只在 Pod spec 中声明 volumes，容器就能直接看到卷里的文件吗？",
           "answerable": true,
-          "latency_ms_median": 5.0536,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 3.8738,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -2299,10 +2328,11 @@
           "id": "k8s-cm-005",
           "query": "ConfigMap 的数据是以键值对形式保存的吗？",
           "answerable": true,
-          "latency_ms_median": 3.9018,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.1865,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -2361,10 +2391,11 @@
           "id": "k8s-cm-006",
           "query": "能否把 ConfigMap 的某个键作为容器环境变量注入？",
           "answerable": true,
-          "latency_ms_median": 4.5007,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 3.9626,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -2423,10 +2454,11 @@
           "id": "k8s-cm-007",
           "query": "如果把不同环境的配置烘焙进不同镜像，会有什么维护问题？",
           "answerable": true,
-          "latency_ms_median": 4.0322,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 3.8196,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -2485,10 +2517,11 @@
           "id": "k8s-cm-008",
           "query": "ConfigMap 通过 Volume 挂载后，配置项会以什么形式出现在容器里？",
           "answerable": true,
-          "latency_ms_median": 4.363,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.0435,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -2547,10 +2580,11 @@
           "id": "k8s-neg-001",
           "query": "Kubernetes Ingress 如何配置基于域名和路径的七层路由？",
           "answerable": false,
-          "latency_ms_median": 4.7644,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 3.8691,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -2609,10 +2643,11 @@
           "id": "k8s-neg-002",
           "query": "Horizontal Pod Autoscaler 如何根据 CPU 使用率自动扩缩容？",
           "answerable": false,
-          "latency_ms_median": 4.1636,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.1547,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -2671,10 +2706,11 @@
           "id": "k8s-neg-003",
           "query": "NetworkPolicy 如何限制不同 Pod 之间的网络流量？",
           "answerable": false,
-          "latency_ms_median": 4.0508,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.05,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -2733,10 +2769,11 @@
           "id": "k8s-neg-004",
           "query": "RBAC 中 Role、ClusterRole 和 RoleBinding 有什么区别？",
           "answerable": false,
-          "latency_ms_median": 4.2172,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.0528,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -2795,10 +2832,11 @@
           "id": "k8s-neg-005",
           "query": "Pod 的 readinessProbe、livenessProbe 和 startupProbe 应该如何配置？",
           "answerable": false,
-          "latency_ms_median": 3.8025,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.8277,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -2857,10 +2895,11 @@
           "id": "k8s-neg-006",
           "query": "节点 taint 和 Pod toleration 如何共同影响调度？",
           "answerable": false,
-          "latency_ms_median": 4.423,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.3685,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -2919,10 +2958,11 @@
           "id": "k8s-neg-007",
           "query": "StatefulSet 的稳定网络标识和有序部署具体如何实现？",
           "answerable": false,
-          "latency_ms_median": 4.1161,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 3.8039,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -2981,10 +3021,11 @@
           "id": "k8s-neg-008",
           "query": "LimitRange 和 ResourceQuota 如何限制命名空间资源？",
           "answerable": false,
-          "latency_ms_median": 3.9411,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 3.7973,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -3043,10 +3084,11 @@
           "id": "k8s-neg-009",
           "query": "CoreDNS 如何解析集群内 Service 的 DNS 名称？",
           "answerable": false,
-          "latency_ms_median": 4.363,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.4851,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -3105,10 +3147,11 @@
           "id": "k8s-neg-010",
           "query": "一个 Pod 如何通过 initContainer 完成初始化任务？",
           "answerable": false,
-          "latency_ms_median": 4.2697,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.1975,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -3167,10 +3210,11 @@
           "id": "k8s-neg-011",
           "query": "Redis 的 RDB 和 AOF 持久化机制有什么区别？",
           "answerable": false,
-          "latency_ms_median": 4.1816,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 3.7277,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -3229,10 +3273,11 @@
           "id": "k8s-neg-012",
           "query": "PostgreSQL 如何使用 MVCC 实现多版本并发控制？",
           "answerable": false,
-          "latency_ms_median": 3.5193,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.7087,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -3291,10 +3336,11 @@
           "id": "k8s-neg-013",
           "query": "Linux cgroups v2 如何限制进程的 CPU 和内存？",
           "answerable": false,
-          "latency_ms_median": 4.1703,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.2491,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -3353,10 +3399,11 @@
           "id": "k8s-neg-014",
           "query": "Docker overlay2 存储驱动的分层文件系统如何工作？",
           "answerable": false,
-          "latency_ms_median": 3.9317,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.006,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -3415,10 +3462,11 @@
           "id": "k8s-neg-015",
           "query": "TCP 的拥塞控制算法 CUBIC 如何调整拥塞窗口？",
           "answerable": false,
-          "latency_ms_median": 4.3835,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.4882,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -3477,10 +3525,11 @@
           "id": "k8s-neg-016",
           "query": "Transformer 的多头注意力计算公式是什么？",
           "answerable": false,
-          "latency_ms_median": 4.326,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 6.0868,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -3539,10 +3588,11 @@
           "id": "k8s-neg-017",
           "query": "FAISS 的 IVF 索引如何训练聚类中心并执行近似搜索？",
           "answerable": false,
-          "latency_ms_median": 4.144,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 5.9771,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -3601,10 +3651,11 @@
           "id": "k8s-neg-018",
           "query": "Python asyncio 中 TaskGroup 如何处理并发任务异常？",
           "answerable": false,
-          "latency_ms_median": 3.8827,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 5.364,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -3663,10 +3714,11 @@
           "id": "k8s-neg-019",
           "query": "Kubernetes 中一个 Pod 的 CPU request 和 CPU limit 如何影响调度与节流？",
           "answerable": false,
-          "latency_ms_median": 4.2834,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 4.6338,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -3725,10 +3777,11 @@
           "id": "k8s-neg-020",
           "query": "Service Mesh 中 Istio sidecar 如何实现 mTLS 和流量治理？",
           "answerable": false,
-          "latency_ms_median": 3.8586,
-          "dense_candidate_count": 0,
+          "latency_ms_median": 5.213,
+          "dense_candidate_count": 5,
           "sparse_candidate_count": 0,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -3809,17 +3862,17 @@
       "latency": {
         "count": 156,
         "repeats": 3,
-        "mean_ms": 4.525108333603921,
-        "p50_ms": 4.479149996768683,
-        "p95_ms": 5.244575007964158,
-        "max_ms": 7.164800001191907,
+        "mean_ms": 4.746441666495043,
+        "p50_ms": 4.660500002501067,
+        "p95_ms": 5.5697999996482395,
+        "max_ms": 6.168299994897097,
         "per_query_median": {
           "count": 52,
-          "min": 3.8780000031692907,
-          "median": 4.4906000039190985,
-          "p95": 4.894089997833362,
-          "max": 5.288000000291504,
-          "mean": 4.474746154301101
+          "min": 4.149800006416626,
+          "median": 4.635750003217254,
+          "p95": 5.122999994637212,
+          "max": 5.279300006804988,
+          "mean": 4.6765173079060895
         }
       },
       "candidate_pool": {
@@ -3829,9 +3882,9 @@
           "max": 0
         },
         "sparse_candidate_count": {
-          "mean": 0.0,
-          "min": 0,
-          "max": 0
+          "mean": 5.0,
+          "min": 5,
+          "max": 5
         },
         "unique_candidate_count": {
           "mean": 5.0,
@@ -3839,11 +3892,12 @@
           "max": 5
         },
         "overlap_count": {
-          "mean": -5.0,
-          "min": -5,
-          "max": -5
+          "count": 0,
+          "mean": null,
+          "min": null,
+          "max": null
         },
-        "mean_overlap_ratio": 0.0
+        "mean_overlap_ratio": null
       },
       "negative_top1_score": {
         "count": 20,
@@ -3858,10 +3912,11 @@
           "id": "k8s-pod-001",
           "query": "Kubernetes 中最小的可部署计算单元是什么？一个 Pod 能否包含多个容器？",
           "answerable": true,
-          "latency_ms_median": 4.8088,
+          "latency_ms_median": 4.7636,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -3920,10 +3975,11 @@
           "id": "k8s-pod-002",
           "query": "同一个 Pod 里的容器为什么可以通过 localhost 相互通信？",
           "answerable": true,
-          "latency_ms_median": 5.288,
+          "latency_ms_median": 5.0618,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -3982,10 +4038,11 @@
           "id": "k8s-pod-003",
           "query": "容器重启和 Pod 重启是一回事吗？Pod 会一直固定运行在节点上吗？",
           "answerable": true,
-          "latency_ms_median": 4.8508,
+          "latency_ms_median": 4.5889,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -4044,10 +4101,11 @@
           "id": "k8s-pod-004",
           "query": "需要多个应用副本时，应该把多个容器放进同一个 Pod，还是交给工作负载控制器？",
           "answerable": true,
-          "latency_ms_median": 5.0164,
+          "latency_ms_median": 4.5369,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -4106,10 +4164,11 @@
           "id": "k8s-svc-001",
           "query": "Pod IP 可能变化，Kubernetes 用什么对象为一组 Pod 提供稳定访问入口？",
           "answerable": true,
-          "latency_ms_median": 4.753,
+          "latency_ms_median": 4.6103,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -4168,10 +4227,11 @@
           "id": "k8s-svc-002",
           "query": "Service 的 selector 如何找到后端 Pod？标签不匹配会发生什么？",
           "answerable": true,
-          "latency_ms_median": 4.5338,
+          "latency_ms_median": 4.3137,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -4230,10 +4290,11 @@
           "id": "k8s-svc-003",
           "query": "Service 的 port 和 targetPort 有什么区别？",
           "answerable": true,
-          "latency_ms_median": 4.5832,
+          "latency_ms_median": 5.081,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -4292,10 +4353,11 @@
           "id": "k8s-svc-004",
           "query": "ClusterIP、NodePort 和 LoadBalancer 分别适合什么访问场景？",
           "answerable": true,
-          "latency_ms_median": 4.668,
+          "latency_ms_median": 4.3365,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -4354,10 +4416,11 @@
           "id": "k8s-vol-001",
           "query": "为什么容器重建后文件可能丢失？Kubernetes Volume 解决什么问题？",
           "answerable": true,
-          "latency_ms_median": 4.2865,
+          "latency_ms_median": 4.3676,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -4416,10 +4479,11 @@
           "id": "k8s-vol-002",
           "query": "emptyDir 中的数据在容器崩溃重启后还在吗？Pod 删除后呢？",
           "answerable": true,
-          "latency_ms_median": 4.2344,
+          "latency_ms_median": 4.3256,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -4478,10 +4542,11 @@
           "id": "k8s-vol-003",
           "query": "PersistentVolume 和 PersistentVolumeClaim 分别代表什么？",
           "answerable": true,
-          "latency_ms_median": 3.9231,
+          "latency_ms_median": 4.9701,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -4540,10 +4605,11 @@
           "id": "k8s-vol-004",
           "query": "Pod 的 volumes 和容器的 volumeMounts 有什么区别？",
           "answerable": true,
-          "latency_ms_median": 4.494,
+          "latency_ms_median": 5.1657,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -4602,10 +4668,11 @@
           "id": "k8s-cm-001",
           "query": "ConfigMap 用来存储什么类型的数据？能否保存密码和令牌？",
           "answerable": true,
-          "latency_ms_median": 4.7253,
+          "latency_ms_median": 4.4289,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -4664,10 +4731,11 @@
           "id": "k8s-cm-002",
           "query": "Pod 如何把 ConfigMap 中的配置传递给容器？有哪些注入方式？",
           "answerable": true,
-          "latency_ms_median": 4.8086,
+          "latency_ms_median": 4.4873,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -4726,10 +4794,11 @@
           "id": "k8s-cm-003",
           "query": "为什么 ConfigMap 能让同一个容器镜像在开发、测试和生产环境复用？",
           "answerable": true,
-          "latency_ms_median": 4.5709,
+          "latency_ms_median": 4.7766,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -4788,10 +4857,11 @@
           "id": "k8s-cm-004",
           "query": "通过环境变量使用 ConfigMap 时，更新 ConfigMap 会自动修改已经运行的进程环境变量吗？",
           "answerable": true,
-          "latency_ms_median": 4.6187,
+          "latency_ms_median": 5.0718,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -4850,10 +4920,11 @@
           "id": "k8s-pod-005",
           "query": "一个 Pod 中的两个容器能否拥有不同的 Pod IP？",
           "answerable": true,
-          "latency_ms_median": 4.7988,
+          "latency_ms_median": 4.7667,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -4912,10 +4983,11 @@
           "id": "k8s-pod-006",
           "query": "Pod 里的容器是否会被 Kubernetes 调度到不同节点？",
           "answerable": true,
-          "latency_ms_median": 4.5606,
+          "latency_ms_median": 4.5818,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -4974,10 +5046,11 @@
           "id": "k8s-pod-007",
           "query": "Pod 为什么不适合作为长期稳定的应用身份？",
           "answerable": true,
-          "latency_ms_median": 4.4919,
+          "latency_ms_median": 4.679,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -5036,10 +5109,11 @@
           "id": "k8s-pod-008",
           "query": "Deployment 发现 Pod 副本数量不足时会怎么做？",
           "answerable": true,
-          "latency_ms_median": 4.5945,
+          "latency_ms_median": 4.5384,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -5098,10 +5172,11 @@
           "id": "k8s-svc-005",
           "query": "如果 Service 的 selector 写成 app: api，但 Pod 标签是 app: web，会被选中吗？",
           "answerable": true,
-          "latency_ms_median": 4.1949,
+          "latency_ms_median": 4.5766,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -5160,10 +5235,11 @@
           "id": "k8s-svc-006",
           "query": "客户端应该直接记住每个后端 Pod 的 IP 吗？为什么？",
           "answerable": true,
-          "latency_ms_median": 4.4923,
+          "latency_ms_median": 4.7216,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -5222,10 +5298,11 @@
           "id": "k8s-svc-007",
           "query": "targetPort 能不能使用命名端口，而不只是数字？",
           "answerable": true,
-          "latency_ms_median": 4.4065,
+          "latency_ms_median": 4.3997,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -5284,10 +5361,11 @@
           "id": "k8s-svc-008",
           "query": "只需要集群内部访问的服务，通常选择哪种 Service 类型？",
           "answerable": true,
-          "latency_ms_median": 4.4893,
+          "latency_ms_median": 4.6664,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -5346,10 +5424,11 @@
           "id": "k8s-vol-005",
           "query": "容器重建之后，之前写在容器自身文件系统里的数据一定还在吗？",
           "answerable": true,
-          "latency_ms_median": 4.311,
+          "latency_ms_median": 4.7739,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -5408,10 +5487,11 @@
           "id": "k8s-vol-006",
           "query": "同一个 Pod 中的两个容器可以通过同一个 emptyDir 交换文件吗？",
           "answerable": true,
-          "latency_ms_median": 4.947,
+          "latency_ms_median": 5.0317,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -5470,10 +5550,11 @@
           "id": "k8s-vol-007",
           "query": "Pod 被替换之后，原来的 PV 数据是否仍可能保留？",
           "answerable": true,
-          "latency_ms_median": 4.7212,
+          "latency_ms_median": 4.8159,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -5532,10 +5613,11 @@
           "id": "k8s-vol-008",
           "query": "只在 Pod spec 中声明 volumes，容器就能直接看到卷里的文件吗？",
           "answerable": true,
-          "latency_ms_median": 4.7979,
+          "latency_ms_median": 4.5683,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -5594,10 +5676,11 @@
           "id": "k8s-cm-005",
           "query": "ConfigMap 的数据是以键值对形式保存的吗？",
           "answerable": true,
-          "latency_ms_median": 4.2563,
+          "latency_ms_median": 5.2793,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -5656,10 +5739,11 @@
           "id": "k8s-cm-006",
           "query": "能否把 ConfigMap 的某个键作为容器环境变量注入？",
           "answerable": true,
-          "latency_ms_median": 4.1952,
+          "latency_ms_median": 5.0383,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -5718,10 +5802,11 @@
           "id": "k8s-cm-007",
           "query": "如果把不同环境的配置烘焙进不同镜像，会有什么维护问题？",
           "answerable": true,
-          "latency_ms_median": 4.5895,
+          "latency_ms_median": 5.1158,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -5780,10 +5865,11 @@
           "id": "k8s-cm-008",
           "query": "ConfigMap 通过 Volume 挂载后，配置项会以什么形式出现在容器里？",
           "answerable": true,
-          "latency_ms_median": 4.2849,
+          "latency_ms_median": 4.7962,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -5842,10 +5928,11 @@
           "id": "k8s-neg-001",
           "query": "Kubernetes Ingress 如何配置基于域名和路径的七层路由？",
           "answerable": false,
-          "latency_ms_median": 4.4478,
+          "latency_ms_median": 4.8084,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -5904,10 +5991,11 @@
           "id": "k8s-neg-002",
           "query": "Horizontal Pod Autoscaler 如何根据 CPU 使用率自动扩缩容？",
           "answerable": false,
-          "latency_ms_median": 4.3534,
+          "latency_ms_median": 5.1318,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -5966,10 +6054,11 @@
           "id": "k8s-neg-003",
           "query": "NetworkPolicy 如何限制不同 Pod 之间的网络流量？",
           "answerable": false,
-          "latency_ms_median": 4.2464,
+          "latency_ms_median": 4.6896,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -6028,10 +6117,11 @@
           "id": "k8s-neg-004",
           "query": "RBAC 中 Role、ClusterRole 和 RoleBinding 有什么区别？",
           "answerable": false,
-          "latency_ms_median": 4.2862,
+          "latency_ms_median": 4.3426,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -6090,10 +6180,11 @@
           "id": "k8s-neg-005",
           "query": "Pod 的 readinessProbe、livenessProbe 和 startupProbe 应该如何配置？",
           "answerable": false,
-          "latency_ms_median": 4.3696,
+          "latency_ms_median": 4.4959,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -6152,10 +6243,11 @@
           "id": "k8s-neg-006",
           "query": "节点 taint 和 Pod toleration 如何共同影响调度？",
           "answerable": false,
-          "latency_ms_median": 4.6275,
+          "latency_ms_median": 4.2799,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -6214,10 +6306,11 @@
           "id": "k8s-neg-007",
           "query": "StatefulSet 的稳定网络标识和有序部署具体如何实现？",
           "answerable": false,
-          "latency_ms_median": 4.595,
+          "latency_ms_median": 4.783,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -6276,10 +6369,11 @@
           "id": "k8s-neg-008",
           "query": "LimitRange 和 ResourceQuota 如何限制命名空间资源？",
           "answerable": false,
-          "latency_ms_median": 4.5187,
+          "latency_ms_median": 4.6061,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -6338,10 +6432,11 @@
           "id": "k8s-neg-009",
           "query": "CoreDNS 如何解析集群内 Service 的 DNS 名称？",
           "answerable": false,
-          "latency_ms_median": 4.3803,
+          "latency_ms_median": 4.956,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -6400,10 +6495,11 @@
           "id": "k8s-neg-010",
           "query": "一个 Pod 如何通过 initContainer 完成初始化任务？",
           "answerable": false,
-          "latency_ms_median": 4.3403,
+          "latency_ms_median": 4.9529,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -6462,10 +6558,11 @@
           "id": "k8s-neg-011",
           "query": "Redis 的 RDB 和 AOF 持久化机制有什么区别？",
           "answerable": false,
-          "latency_ms_median": 4.104,
+          "latency_ms_median": 4.1498,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -6524,10 +6621,11 @@
           "id": "k8s-neg-012",
           "query": "PostgreSQL 如何使用 MVCC 实现多版本并发控制？",
           "answerable": false,
-          "latency_ms_median": 3.9393,
+          "latency_ms_median": 4.6467,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -6586,10 +6684,11 @@
           "id": "k8s-neg-013",
           "query": "Linux cgroups v2 如何限制进程的 CPU 和内存？",
           "answerable": false,
-          "latency_ms_median": 4.1643,
+          "latency_ms_median": 4.3835,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -6648,10 +6747,11 @@
           "id": "k8s-neg-014",
           "query": "Docker overlay2 存储驱动的分层文件系统如何工作？",
           "answerable": false,
-          "latency_ms_median": 4.3615,
+          "latency_ms_median": 4.6248,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -6710,10 +6810,11 @@
           "id": "k8s-neg-015",
           "query": "TCP 的拥塞控制算法 CUBIC 如何调整拥塞窗口？",
           "answerable": false,
-          "latency_ms_median": 4.3329,
+          "latency_ms_median": 4.6005,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -6772,10 +6873,11 @@
           "id": "k8s-neg-016",
           "query": "Transformer 的多头注意力计算公式是什么？",
           "answerable": false,
-          "latency_ms_median": 3.878,
+          "latency_ms_median": 4.5139,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -6834,10 +6936,11 @@
           "id": "k8s-neg-017",
           "query": "FAISS 的 IVF 索引如何训练聚类中心并执行近似搜索？",
           "answerable": false,
-          "latency_ms_median": 4.8143,
+          "latency_ms_median": 4.7765,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -6896,10 +6999,11 @@
           "id": "k8s-neg-018",
           "query": "Python asyncio 中 TaskGroup 如何处理并发任务异常？",
           "answerable": false,
-          "latency_ms_median": 4.2986,
+          "latency_ms_median": 4.4168,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -6958,10 +7062,11 @@
           "id": "k8s-neg-019",
           "query": "Kubernetes 中一个 Pod 的 CPU request 和 CPU limit 如何影响调度与节流？",
           "answerable": false,
-          "latency_ms_median": 4.248,
+          "latency_ms_median": 4.346,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -7020,10 +7125,11 @@
           "id": "k8s-neg-020",
           "query": "Service Mesh 中 Istio sidecar 如何实现 mTLS 和流量治理？",
           "answerable": false,
-          "latency_ms_median": 4.0854,
+          "latency_ms_median": 4.4383,
           "dense_candidate_count": 0,
-          "sparse_candidate_count": 0,
+          "sparse_candidate_count": 5,
           "unique_candidate_count": 5,
+          "overlap_count": null,
           "retrieved": [
             {
               "rank": 1,
@@ -7104,17 +7210,17 @@
       "latency": {
         "count": 156,
         "repeats": 3,
-        "mean_ms": 7.202337821161984,
-        "p50_ms": 7.03320000320673,
-        "p95_ms": 8.139400000800379,
-        "max_ms": 18.79880001069978,
+        "mean_ms": 7.134458974271697,
+        "p50_ms": 7.115550004527904,
+        "p95_ms": 8.167350002622698,
+        "max_ms": 9.354599998914637,
         "per_query_median": {
           "count": 52,
-          "min": 6.2753999955020845,
-          "median": 7.040850003249943,
-          "p95": 7.644299997627967,
-          "max": 8.340900007169694,
-          "mean": 7.112132693481936
+          "min": 6.307500007096678,
+          "median": 7.1126000038930215,
+          "p95": 7.770579993666614,
+          "max": 8.813399996142834,
+          "mean": 7.1116769224597824
         }
       },
       "candidate_pool": {
@@ -7134,6 +7240,7 @@
           "max": 20
         },
         "overlap_count": {
+          "count": 52,
           "mean": 4.096153846153846,
           "min": 0,
           "max": 8
@@ -7153,10 +7260,11 @@
           "id": "k8s-pod-001",
           "query": "Kubernetes 中最小的可部署计算单元是什么？一个 Pod 能否包含多个容器？",
           "answerable": true,
-          "latency_ms_median": 6.8892,
+          "latency_ms_median": 7.6075,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 13,
+          "overlap_count": 7,
           "retrieved": [
             {
               "rank": 1,
@@ -7215,10 +7323,11 @@
           "id": "k8s-pod-002",
           "query": "同一个 Pod 里的容器为什么可以通过 localhost 相互通信？",
           "answerable": true,
-          "latency_ms_median": 6.8614,
+          "latency_ms_median": 7.1325,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 16,
+          "overlap_count": 4,
           "retrieved": [
             {
               "rank": 1,
@@ -7277,10 +7386,11 @@
           "id": "k8s-pod-003",
           "query": "容器重启和 Pod 重启是一回事吗？Pod 会一直固定运行在节点上吗？",
           "answerable": true,
-          "latency_ms_median": 8.3409,
+          "latency_ms_median": 7.0826,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 12,
+          "overlap_count": 8,
           "retrieved": [
             {
               "rank": 1,
@@ -7339,10 +7449,11 @@
           "id": "k8s-pod-004",
           "query": "需要多个应用副本时，应该把多个容器放进同一个 Pod，还是交给工作负载控制器？",
           "answerable": true,
-          "latency_ms_median": 7.7902,
+          "latency_ms_median": 7.1007,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 15,
+          "overlap_count": 5,
           "retrieved": [
             {
               "rank": 1,
@@ -7401,10 +7512,11 @@
           "id": "k8s-svc-001",
           "query": "Pod IP 可能变化，Kubernetes 用什么对象为一组 Pod 提供稳定访问入口？",
           "answerable": true,
-          "latency_ms_median": 7.6938,
+          "latency_ms_median": 6.7733,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 14,
+          "overlap_count": 6,
           "retrieved": [
             {
               "rank": 1,
@@ -7463,10 +7575,11 @@
           "id": "k8s-svc-002",
           "query": "Service 的 selector 如何找到后端 Pod？标签不匹配会发生什么？",
           "answerable": true,
-          "latency_ms_median": 7.0177,
+          "latency_ms_median": 7.4373,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 17,
+          "overlap_count": 3,
           "retrieved": [
             {
               "rank": 1,
@@ -7525,10 +7638,11 @@
           "id": "k8s-svc-003",
           "query": "Service 的 port 和 targetPort 有什么区别？",
           "answerable": true,
-          "latency_ms_median": 7.2211,
+          "latency_ms_median": 7.2497,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 14,
+          "overlap_count": 6,
           "retrieved": [
             {
               "rank": 1,
@@ -7587,10 +7701,11 @@
           "id": "k8s-svc-004",
           "query": "ClusterIP、NodePort 和 LoadBalancer 分别适合什么访问场景？",
           "answerable": true,
-          "latency_ms_median": 6.8246,
+          "latency_ms_median": 6.4035,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 18,
+          "overlap_count": 2,
           "retrieved": [
             {
               "rank": 1,
@@ -7649,10 +7764,11 @@
           "id": "k8s-vol-001",
           "query": "为什么容器重建后文件可能丢失？Kubernetes Volume 解决什么问题？",
           "answerable": true,
-          "latency_ms_median": 6.9452,
+          "latency_ms_median": 8.8134,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 16,
+          "overlap_count": 4,
           "retrieved": [
             {
               "rank": 1,
@@ -7711,10 +7827,11 @@
           "id": "k8s-vol-002",
           "query": "emptyDir 中的数据在容器崩溃重启后还在吗？Pod 删除后呢？",
           "answerable": true,
-          "latency_ms_median": 7.0165,
+          "latency_ms_median": 7.9699,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 14,
+          "overlap_count": 6,
           "retrieved": [
             {
               "rank": 1,
@@ -7773,10 +7890,11 @@
           "id": "k8s-vol-003",
           "query": "PersistentVolume 和 PersistentVolumeClaim 分别代表什么？",
           "answerable": true,
-          "latency_ms_median": 7.2906,
+          "latency_ms_median": 7.1311,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 19,
+          "overlap_count": 1,
           "retrieved": [
             {
               "rank": 1,
@@ -7835,10 +7953,11 @@
           "id": "k8s-vol-004",
           "query": "Pod 的 volumes 和容器的 volumeMounts 有什么区别？",
           "answerable": true,
-          "latency_ms_median": 7.1324,
+          "latency_ms_median": 8.1509,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 12,
+          "overlap_count": 8,
           "retrieved": [
             {
               "rank": 1,
@@ -7897,10 +8016,11 @@
           "id": "k8s-cm-001",
           "query": "ConfigMap 用来存储什么类型的数据？能否保存密码和令牌？",
           "answerable": true,
-          "latency_ms_median": 7.5262,
+          "latency_ms_median": 7.0588,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 16,
+          "overlap_count": 4,
           "retrieved": [
             {
               "rank": 1,
@@ -7959,10 +8079,11 @@
           "id": "k8s-cm-002",
           "query": "Pod 如何把 ConfigMap 中的配置传递给容器？有哪些注入方式？",
           "answerable": true,
-          "latency_ms_median": 7.357,
+          "latency_ms_median": 7.5701,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 13,
+          "overlap_count": 7,
           "retrieved": [
             {
               "rank": 1,
@@ -8021,10 +8142,11 @@
           "id": "k8s-cm-003",
           "query": "为什么 ConfigMap 能让同一个容器镜像在开发、测试和生产环境复用？",
           "answerable": true,
-          "latency_ms_median": 7.1942,
+          "latency_ms_median": 6.6907,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 16,
+          "overlap_count": 4,
           "retrieved": [
             {
               "rank": 1,
@@ -8083,10 +8205,11 @@
           "id": "k8s-cm-004",
           "query": "通过环境变量使用 ConfigMap 时，更新 ConfigMap 会自动修改已经运行的进程环境变量吗？",
           "answerable": true,
-          "latency_ms_median": 6.9864,
+          "latency_ms_median": 6.6356,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 15,
+          "overlap_count": 5,
           "retrieved": [
             {
               "rank": 1,
@@ -8145,10 +8268,11 @@
           "id": "k8s-pod-005",
           "query": "一个 Pod 中的两个容器能否拥有不同的 Pod IP？",
           "answerable": true,
-          "latency_ms_median": 6.8127,
+          "latency_ms_median": 6.932,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 13,
+          "overlap_count": 7,
           "retrieved": [
             {
               "rank": 1,
@@ -8207,10 +8331,11 @@
           "id": "k8s-pod-006",
           "query": "Pod 里的容器是否会被 Kubernetes 调度到不同节点？",
           "answerable": true,
-          "latency_ms_median": 6.2754,
+          "latency_ms_median": 7.1858,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 12,
+          "overlap_count": 8,
           "retrieved": [
             {
               "rank": 1,
@@ -8269,10 +8394,11 @@
           "id": "k8s-pod-007",
           "query": "Pod 为什么不适合作为长期稳定的应用身份？",
           "answerable": true,
-          "latency_ms_median": 7.0148,
+          "latency_ms_median": 7.3627,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 15,
+          "overlap_count": 5,
           "retrieved": [
             {
               "rank": 1,
@@ -8331,10 +8457,11 @@
           "id": "k8s-pod-008",
           "query": "Deployment 发现 Pod 副本数量不足时会怎么做？",
           "answerable": true,
-          "latency_ms_median": 7.2238,
+          "latency_ms_median": 7.0786,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 16,
+          "overlap_count": 4,
           "retrieved": [
             {
               "rank": 1,
@@ -8393,10 +8520,11 @@
           "id": "k8s-svc-005",
           "query": "如果 Service 的 selector 写成 app: api，但 Pod 标签是 app: web，会被选中吗？",
           "answerable": true,
-          "latency_ms_median": 6.8811,
+          "latency_ms_median": 6.9707,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 15,
+          "overlap_count": 5,
           "retrieved": [
             {
               "rank": 1,
@@ -8455,10 +8583,11 @@
           "id": "k8s-svc-006",
           "query": "客户端应该直接记住每个后端 Pod 的 IP 吗？为什么？",
           "answerable": true,
-          "latency_ms_median": 7.5607,
+          "latency_ms_median": 6.7783,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 17,
+          "overlap_count": 3,
           "retrieved": [
             {
               "rank": 1,
@@ -8517,10 +8646,11 @@
           "id": "k8s-svc-007",
           "query": "targetPort 能不能使用命名端口，而不只是数字？",
           "answerable": true,
-          "latency_ms_median": 7.1276,
+          "latency_ms_median": 7.3316,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 19,
+          "overlap_count": 1,
           "retrieved": [
             {
               "rank": 1,
@@ -8579,10 +8709,11 @@
           "id": "k8s-svc-008",
           "query": "只需要集群内部访问的服务，通常选择哪种 Service 类型？",
           "answerable": true,
-          "latency_ms_median": 7.5388,
+          "latency_ms_median": 7.4039,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 15,
+          "overlap_count": 5,
           "retrieved": [
             {
               "rank": 1,
@@ -8641,10 +8772,11 @@
           "id": "k8s-vol-005",
           "query": "容器重建之后，之前写在容器自身文件系统里的数据一定还在吗？",
           "answerable": true,
-          "latency_ms_median": 6.9536,
+          "latency_ms_median": 7.1038,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 18,
+          "overlap_count": 2,
           "retrieved": [
             {
               "rank": 1,
@@ -8703,10 +8835,11 @@
           "id": "k8s-vol-006",
           "query": "同一个 Pod 中的两个容器可以通过同一个 emptyDir 交换文件吗？",
           "answerable": true,
-          "latency_ms_median": 7.3479,
+          "latency_ms_median": 7.1558,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 16,
+          "overlap_count": 4,
           "retrieved": [
             {
               "rank": 1,
@@ -8765,10 +8898,11 @@
           "id": "k8s-vol-007",
           "query": "Pod 被替换之后，原来的 PV 数据是否仍可能保留？",
           "answerable": true,
-          "latency_ms_median": 6.5179,
+          "latency_ms_median": 7.2174,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 14,
+          "overlap_count": 6,
           "retrieved": [
             {
               "rank": 1,
@@ -8827,10 +8961,11 @@
           "id": "k8s-vol-008",
           "query": "只在 Pod spec 中声明 volumes，容器就能直接看到卷里的文件吗？",
           "answerable": true,
-          "latency_ms_median": 6.9326,
+          "latency_ms_median": 7.243,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 14,
+          "overlap_count": 6,
           "retrieved": [
             {
               "rank": 1,
@@ -8889,10 +9024,11 @@
           "id": "k8s-cm-005",
           "query": "ConfigMap 的数据是以键值对形式保存的吗？",
           "answerable": true,
-          "latency_ms_median": 7.1675,
+          "latency_ms_median": 7.2655,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 16,
+          "overlap_count": 4,
           "retrieved": [
             {
               "rank": 1,
@@ -8951,10 +9087,11 @@
           "id": "k8s-cm-006",
           "query": "能否把 ConfigMap 的某个键作为容器环境变量注入？",
           "answerable": true,
-          "latency_ms_median": 6.685,
+          "latency_ms_median": 6.8181,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 16,
+          "overlap_count": 4,
           "retrieved": [
             {
               "rank": 1,
@@ -9013,10 +9150,11 @@
           "id": "k8s-cm-007",
           "query": "如果把不同环境的配置烘焙进不同镜像，会有什么维护问题？",
           "answerable": true,
-          "latency_ms_median": 6.6953,
+          "latency_ms_median": 7.1743,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 19,
+          "overlap_count": 1,
           "retrieved": [
             {
               "rank": 1,
@@ -9075,10 +9213,11 @@
           "id": "k8s-cm-008",
           "query": "ConfigMap 通过 Volume 挂载后，配置项会以什么形式出现在容器里？",
           "answerable": true,
-          "latency_ms_median": 7.0446,
+          "latency_ms_median": 6.8718,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 13,
+          "overlap_count": 7,
           "retrieved": [
             {
               "rank": 1,
@@ -9137,10 +9276,11 @@
           "id": "k8s-neg-001",
           "query": "Kubernetes Ingress 如何配置基于域名和路径的七层路由？",
           "answerable": false,
-          "latency_ms_median": 7.1239,
+          "latency_ms_median": 7.4391,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 13,
+          "overlap_count": 7,
           "retrieved": [
             {
               "rank": 1,
@@ -9199,10 +9339,11 @@
           "id": "k8s-neg-002",
           "query": "Horizontal Pod Autoscaler 如何根据 CPU 使用率自动扩缩容？",
           "answerable": false,
-          "latency_ms_median": 7.0371,
+          "latency_ms_median": 6.8138,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 15,
+          "overlap_count": 5,
           "retrieved": [
             {
               "rank": 1,
@@ -9261,10 +9402,11 @@
           "id": "k8s-neg-003",
           "query": "NetworkPolicy 如何限制不同 Pod 之间的网络流量？",
           "answerable": false,
-          "latency_ms_median": 7.4303,
+          "latency_ms_median": 6.3075,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 18,
+          "overlap_count": 2,
           "retrieved": [
             {
               "rank": 1,
@@ -9323,10 +9465,11 @@
           "id": "k8s-neg-004",
           "query": "RBAC 中 Role、ClusterRole 和 RoleBinding 有什么区别？",
           "answerable": false,
-          "latency_ms_median": 7.4184,
+          "latency_ms_median": 6.8385,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 18,
+          "overlap_count": 2,
           "retrieved": [
             {
               "rank": 1,
@@ -9385,10 +9528,11 @@
           "id": "k8s-neg-005",
           "query": "Pod 的 readinessProbe、livenessProbe 和 startupProbe 应该如何配置？",
           "answerable": false,
-          "latency_ms_median": 7.6038,
+          "latency_ms_median": 6.5761,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 16,
+          "overlap_count": 4,
           "retrieved": [
             {
               "rank": 1,
@@ -9447,10 +9591,11 @@
           "id": "k8s-neg-006",
           "query": "节点 taint 和 Pod toleration 如何共同影响调度？",
           "answerable": false,
-          "latency_ms_median": 7.0283,
+          "latency_ms_median": 7.2457,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 17,
+          "overlap_count": 3,
           "retrieved": [
             {
               "rank": 1,
@@ -9509,10 +9654,11 @@
           "id": "k8s-neg-007",
           "query": "StatefulSet 的稳定网络标识和有序部署具体如何实现？",
           "answerable": false,
-          "latency_ms_median": 6.8978,
+          "latency_ms_median": 6.9312,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 20,
+          "overlap_count": 0,
           "retrieved": [
             {
               "rank": 1,
@@ -9571,10 +9717,11 @@
           "id": "k8s-neg-008",
           "query": "LimitRange 和 ResourceQuota 如何限制命名空间资源？",
           "answerable": false,
-          "latency_ms_median": 7.0585,
+          "latency_ms_median": 6.7304,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 18,
+          "overlap_count": 2,
           "retrieved": [
             {
               "rank": 1,
@@ -9633,10 +9780,11 @@
           "id": "k8s-neg-009",
           "query": "CoreDNS 如何解析集群内 Service 的 DNS 名称？",
           "answerable": false,
-          "latency_ms_median": 7.3662,
+          "latency_ms_median": 7.3171,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 15,
+          "overlap_count": 5,
           "retrieved": [
             {
               "rank": 1,
@@ -9695,10 +9843,11 @@
           "id": "k8s-neg-010",
           "query": "一个 Pod 如何通过 initContainer 完成初始化任务？",
           "answerable": false,
-          "latency_ms_median": 7.3466,
+          "latency_ms_median": 7.1408,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 15,
+          "overlap_count": 5,
           "retrieved": [
             {
               "rank": 1,
@@ -9757,10 +9906,11 @@
           "id": "k8s-neg-011",
           "query": "Redis 的 RDB 和 AOF 持久化机制有什么区别？",
           "answerable": false,
-          "latency_ms_median": 7.5533,
+          "latency_ms_median": 7.119,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 16,
+          "overlap_count": 4,
           "retrieved": [
             {
               "rank": 1,
@@ -9819,10 +9969,11 @@
           "id": "k8s-neg-012",
           "query": "PostgreSQL 如何使用 MVCC 实现多版本并发控制？",
           "answerable": false,
-          "latency_ms_median": 6.6241,
+          "latency_ms_median": 7.2519,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 20,
+          "overlap_count": 0,
           "retrieved": [
             {
               "rank": 1,
@@ -9881,10 +10032,11 @@
           "id": "k8s-neg-013",
           "query": "Linux cgroups v2 如何限制进程的 CPU 和内存？",
           "answerable": false,
-          "latency_ms_median": 6.5456,
+          "latency_ms_median": 6.3467,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 17,
+          "overlap_count": 3,
           "retrieved": [
             {
               "rank": 1,
@@ -9943,10 +10095,11 @@
           "id": "k8s-neg-014",
           "query": "Docker overlay2 存储驱动的分层文件系统如何工作？",
           "answerable": false,
-          "latency_ms_median": 6.7764,
+          "latency_ms_median": 6.5565,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 19,
+          "overlap_count": 1,
           "retrieved": [
             {
               "rank": 1,
@@ -10005,10 +10158,11 @@
           "id": "k8s-neg-015",
           "query": "TCP 的拥塞控制算法 CUBIC 如何调整拥塞窗口？",
           "answerable": false,
-          "latency_ms_median": 6.9362,
+          "latency_ms_median": 7.1312,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 19,
+          "overlap_count": 1,
           "retrieved": [
             {
               "rank": 1,
@@ -10067,10 +10221,11 @@
           "id": "k8s-neg-016",
           "query": "Transformer 的多头注意力计算公式是什么？",
           "answerable": false,
-          "latency_ms_median": 6.8668,
+          "latency_ms_median": 7.0156,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 20,
+          "overlap_count": 0,
           "retrieved": [
             {
               "rank": 1,
@@ -10129,10 +10284,11 @@
           "id": "k8s-neg-017",
           "query": "FAISS 的 IVF 索引如何训练聚类中心并执行近似搜索？",
           "answerable": false,
-          "latency_ms_median": 7.3166,
+          "latency_ms_median": 6.9663,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 14,
+          "overlap_count": 6,
           "retrieved": [
             {
               "rank": 1,
@@ -10191,10 +10347,11 @@
           "id": "k8s-neg-018",
           "query": "Python asyncio 中 TaskGroup 如何处理并发任务异常？",
           "answerable": false,
-          "latency_ms_median": 6.7229,
+          "latency_ms_median": 7.1062,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 14,
+          "overlap_count": 6,
           "retrieved": [
             {
               "rank": 1,
@@ -10253,10 +10410,11 @@
           "id": "k8s-neg-019",
           "query": "Kubernetes 中一个 Pod 的 CPU request 和 CPU limit 如何影响调度与节流？",
           "answerable": false,
-          "latency_ms_median": 7.2946,
+          "latency_ms_median": 7.0914,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 16,
+          "overlap_count": 4,
           "retrieved": [
             {
               "rank": 1,
@@ -10315,10 +10473,11 @@
           "id": "k8s-neg-020",
           "query": "Service Mesh 中 Istio sidecar 如何实现 mTLS 和流量治理？",
           "answerable": false,
-          "latency_ms_median": 7.0168,
+          "latency_ms_median": 7.1813,
           "dense_candidate_count": 10,
           "sparse_candidate_count": 10,
           "unique_candidate_count": 19,
+          "overlap_count": 1,
           "retrieved": [
             {
               "rank": 1,
