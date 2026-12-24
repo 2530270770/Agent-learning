@@ -1,0 +1,148 @@
+{
+  "experiment": "query-embedding-cache-isolation-v1",
+  "generated_at": "2026-12-24T11:25:39.511099+00:00",
+  "environment": {
+    "python": "3.14.6",
+    "numpy": "2.5.5",
+    "sentence_transformers": "6.3.0",
+    "pymilvus": "2.6.18",
+    "git_commit": "e6b88c6ca6d65f4a2d061cff9f05832b15fe886b"
+  },
+  "dataset": {
+    "path": "eval/datasets/rag_qa_expanded.jsonl",
+    "sha256": "4877bb52f371d94ab80da2a92f50f10ef594638c895326ed9f7d5ab08196b996",
+    "query_count": 143,
+    "unique_query_count": 143,
+    "duplicate_query_count": 0
+  },
+  "configuration": {
+    "backend": "milvus",
+    "embedding_model": "BAAI/bge-small-zh-v1.5",
+    "cache_size": 512,
+    "repeats": 3,
+    "retrieval_top_k": 5,
+    "min_score": null,
+    "warm_policy": "preload each unique query outside measured interval"
+  },
+  "results": {
+    "embedding_only": {
+      "cache_off": {
+        "latency": {
+          "count": 429,
+          "mean_ms": 11.93585990682393,
+          "p50_ms": 11.75649999640882,
+          "p95_ms": 13.851819993578829,
+          "max_ms": 21.459300012793392
+        },
+        "cache": {
+          "max_size": 0,
+          "currsize": 0,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "cache_on_cold": {
+        "latency": {
+          "count": 143,
+          "mean_ms": 11.51152657333947,
+          "p50_ms": 11.584799998672679,
+          "p95_ms": 12.54273999365978,
+          "max_ms": 13.195499996072613
+        },
+        "cache": {
+          "max_size": 512,
+          "currsize": 143,
+          "hits": 0,
+          "misses": 143,
+          "evictions": 0
+        }
+      },
+      "cache_on_warm": {
+        "latency": {
+          "count": 429,
+          "mean_ms": 0.0034454548316258755,
+          "p50_ms": 0.0033999967854470015,
+          "p95_ms": 0.0037999998312443495,
+          "max_ms": 0.012200005585327744
+        },
+        "cache": {
+          "max_size": 512,
+          "currsize": 143,
+          "hits": 429,
+          "misses": 143,
+          "evictions": 0
+        }
+      }
+    },
+    "hybrid_retrieval": {
+      "cache_off": {
+        "latency": {
+          "count": 429,
+          "mean_ms": 30.60097156176919,
+          "p50_ms": 29.281600000103936,
+          "p95_ms": 37.55513999494723,
+          "max_ms": 110.17899999569636
+        },
+        "candidate_pool_mean": {
+          "dense": 10.0,
+          "sparse": 10.0,
+          "unique_union": 16.37062937062937
+        },
+        "cache": {
+          "max_size": 0,
+          "currsize": 0,
+          "hits": 0,
+          "misses": 0,
+          "evictions": 0
+        }
+      },
+      "cache_on_cold": {
+        "latency": {
+          "count": 143,
+          "mean_ms": 31.138977622230687,
+          "p50_ms": 29.206499995780177,
+          "p95_ms": 38.79559000051813,
+          "max_ms": 87.67889998853207
+        },
+        "candidate_pool_mean": {
+          "dense": 10.0,
+          "sparse": 10.0,
+          "unique_union": 16.37062937062937
+        },
+        "cache": {
+          "max_size": 512,
+          "currsize": 143,
+          "hits": 0,
+          "misses": 143,
+          "evictions": 0
+        }
+      },
+      "cache_on_warm": {
+        "latency": {
+          "count": 429,
+          "mean_ms": 7.445263636454784,
+          "p50_ms": 7.238399994093925,
+          "p95_ms": 8.932340005412698,
+          "max_ms": 16.374200000427663
+        },
+        "candidate_pool_mean": {
+          "dense": 10.0,
+          "sparse": 10.0,
+          "unique_union": 16.37062937062937
+        },
+        "cache": {
+          "max_size": 512,
+          "currsize": 143,
+          "hits": 429,
+          "misses": 143,
+          "evictions": 0
+        }
+      }
+    }
+  },
+  "derived": {
+    "embedding_warm_p50_reduction_percent": 99.97107985551409,
+    "hybrid_warm_p50_reduction_percent": 75.28003936237012
+  }
+}
