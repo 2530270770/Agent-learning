@@ -3,9 +3,11 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.metadata
 import json
 import platform
 import statistics
+import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 from time import perf_counter
@@ -152,10 +154,29 @@ def main() -> None:
     warm = results["embedding_only"]["cache_on_warm"]["latency"]["p50_ms"]
     retrieval_off = results["hybrid_retrieval"]["cache_off"]["latency"]["p50_ms"]
     retrieval_warm = results["hybrid_retrieval"]["cache_on_warm"]["latency"]["p50_ms"]
+    try:
+        commit = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        commit = None
+
+    def version(package: str):
+        try:
+            return importlib.metadata.version(package)
+        except importlib.metadata.PackageNotFoundError:
+            return None
+
     report = {
         "experiment": "query-embedding-cache-isolation-v1",
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "environment": {"python": platform.python_version()},
+        "environment": {
+            "python": platform.python_version(),
+            "numpy": version("numpy"),
+            "sentence_transformers": version("sentence-transformers"),
+            "pymilvus": version("pymilvus"),
+            "git_commit": commit,
+        },
         "dataset": {
             "path": args.dataset.as_posix(), "sha256": sha256_file(args.dataset),
             "query_count": len(queries), "unique_query_count": len(unique_queries),
