@@ -80,7 +80,7 @@ def evaluate_retriever(
             )
             round_latencies.append((perf_counter() - started) * 1000)
 
-            rows = [candidate.to_legacy_dict() for candidate in result.candidates][:max_k]
+            rows = [candidate.to_legacy_dict() for candidate in result.candidates][:max_k][:max_k]
             bounded = limit_context_by_tokens(rows, max_tokens=context_budget)
             context = format_retrieved_context(bounded)
             round_tokens.append(count_tokens(context))
@@ -434,6 +434,8 @@ def main() -> None:
             "rrf_k": settings.hybrid_rrf_k,
             "hybrid_candidate_multiplier": settings.hybrid_candidate_multiplier,
             "hierarchical_leaf_candidate_multiplier": 4,
+            "flat_rrf_output_pool_multiplier": 4,
+            "matched_pre_final_candidate_budget": max(args.top_k) * 4,
             "flat_rrf_output_pool_multiplier": 4,
             "matched_pre_final_candidate_budget": max(args.top_k) * 4,
             "merge_threshold": 0.5,
