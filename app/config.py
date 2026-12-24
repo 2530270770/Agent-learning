@@ -33,5 +33,10 @@ class Settings(BaseSettings):
     milvus_hnsw_ef_construction: int = 200
     milvus_hnsw_ef: int = 64
 
+    # Hybrid retrieval candidate pool. Lower values reduce Milvus result transfer
+    # and RRF work, at the possible cost of recall.
+    hybrid_candidate_multiplier: int = 2
+    hybrid_rrf_k: int = 60
+
 
 settings = Settings()
