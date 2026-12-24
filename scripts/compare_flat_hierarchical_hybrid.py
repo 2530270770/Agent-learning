@@ -85,6 +85,7 @@ def evaluate_retriever(
                 "parameters": dict(result.trace.parameters),
                 "returned_count": result.trace.returned_count,
                 "candidate_count": result.trace.candidate_count,
+                "filter_reasons": dict(result.trace.filter_reasons),
             })
 
         latency_rounds.append(round_latencies)
@@ -118,7 +119,7 @@ def evaluate_retriever(
         for trace in final_traces
     ]
     merged_leaf_counts = [
-        int(trace["parameters"].get("auto_merged_leaf_chunks", 0))
+        int(trace["filter_reasons"].get("auto_merged_leaf_chunks", 0))
         for trace in final_traces
     ]
     leaf_candidate_counts = [
@@ -152,7 +153,7 @@ def evaluate_retriever(
             ),
             "merged_parent_count": int(params.get("merged_parent_count", 0)),
             "auto_merged_leaf_chunks": int(
-                params.get("auto_merged_leaf_chunks", 0)
+                trace["filter_reasons"].get("auto_merged_leaf_chunks", 0)
             ),
             "leaf_candidate_count": int(params.get("leaf_candidate_count", 0)),
             "retrieved": [{
@@ -360,7 +361,7 @@ def main() -> None:
         for retriever in (flat, hierarchical):
             retriever.retrieve(dataset[0]["query"], top_k=max(args.top_k), min_score=None)
 
-        # Alternate the order each round to reduce systematic order/cache bias.
+        # Both retrievers have been warmed above; each is measured on the same ordered dataset.
         for mode, retriever in (
             ("flat_hybrid", flat),
             ("hierarchical_hybrid", hierarchical),
