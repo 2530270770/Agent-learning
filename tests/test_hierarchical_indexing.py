@@ -137,6 +137,18 @@ def test_build_hierarchical_index_can_populate_bm25_collection(monkeypatch, tmp_
 def test_hierarchy_validator_rejects_missing_parent(monkeypatch):
     from app.knowledge.chunk_models import ChunkNode
 
+    root = ChunkNode(
+        chunk_id="root",
+        document_id="doc",
+        document_version_id="version",
+        content="root",
+        source="x.txt",
+        chunk_level=1,
+        chunk_index=0,
+        content_hash="root-hash",
+        chunker_version="v1",
+        root_chunk_id="root",
+    )
     leaf = ChunkNode(
         chunk_id="leaf",
         document_id="doc",
@@ -153,4 +165,4 @@ def test_hierarchy_validator_rejects_missing_parent(monkeypatch):
     import pytest
 
     with pytest.raises(ValueError, match="缺少合法的 L2 Parent"):
-        indexing._validate_hierarchy([leaf])
+        indexing._validate_hierarchy([root, leaf])
