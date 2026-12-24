@@ -33,6 +33,9 @@
 | 最终上下文 Token Budget | 10000 | 10000 |
 | 重复轮数 | 默认 3 | 默认 3 |
 | 输出层级 | L3 Leaf | L3 Leaf 或合并后的 L2 Parent |
+| 预最终候选预算 | 最终 Top-K × 4 的 RRF 候选池，再截取最终 Top-K | 最终 Top-K × 4 的 L3 Leaf 候选池，合并后截取最终 Top-K |
+
+为了避免 Hierarchical 因为先取回更多 Leaf 而获得不公平的召回优势，Flat Hybrid 的 RRF 输出池也扩大到最终 Top-K 的 4 倍，再截取相同的最终 Top-K。这样两组在最终截断前拥有相同的候选预算；区别在于 Hierarchical 会利用额外 Leaf 候选寻找兄弟块并执行 Parent Merge，而 Flat 直接按 RRF 排名取前 K 条。
 
 分层方案额外使用：
 - `leaf_candidate_multiplier=4`
