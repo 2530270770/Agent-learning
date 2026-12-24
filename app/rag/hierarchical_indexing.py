@@ -135,7 +135,9 @@ def build_hierarchical_knowledge_base(
     owned_sparse = build_bm25 and sparse_store is None
     parents_adapter = parent_store or create_parent_store()
     dense_adapter = dense_store or create_vector_store(
-        dimension=dimension, backend="milvus"
+        dimension=dimension,
+        backend="milvus",
+        collection_name=settings.milvus_hierarchical_collection_name,
     )
     sparse_adapter = None
     try:
@@ -143,7 +145,7 @@ def build_hierarchical_knowledge_base(
             sparse_adapter = sparse_store or create_vector_store(
                 dimension=dimension,
                 backend="milvus",
-                collection_name=settings.milvus_sparse_collection_name,
+                collection_name=settings.milvus_hierarchical_sparse_collection_name,
                 enable_bm25=True,
             )
 
@@ -167,9 +169,9 @@ def build_hierarchical_knowledge_base(
         version_ids = sorted({node.document_version_id for node in nodes})
         manifest = {
             "backend": "milvus",
-            "dense_collection": settings.milvus_collection_name,
+            "dense_collection": settings.milvus_hierarchical_collection_name,
             "sparse_collection": (
-                settings.milvus_sparse_collection_name if build_bm25 else None
+                settings.milvus_hierarchical_sparse_collection_name if build_bm25 else None
             ),
             "parent_store": "postgresql",
             "source_dir": str(source_dir),
