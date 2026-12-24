@@ -45,6 +45,8 @@ def get_hybrid_retriever() -> HybridRetriever:
     return HybridRetriever(
         dense_retriever=get_dense_retriever(),
         sparse_retriever=get_sparse_retriever(),
+        rrf_k=settings.hybrid_rrf_k,
+        candidate_multiplier=settings.hybrid_candidate_multiplier,
     )
 
 
