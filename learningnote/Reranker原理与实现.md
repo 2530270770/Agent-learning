@@ -112,6 +112,8 @@ RERANKER_ENABLED=false
 uv run python -m scripts.evaluate_reranker --top-k 1 3 5 --repeats 3
 ```
 
+默认 `--retrieval-path hierarchical`，与当前 Agent Tool 的实际检索路径一致；该路径需要 Milvus Hierarchical Dense / Sparse Collections 和 PostgreSQL ParentStore。若要单独评估默认 `RAGService` 的 Flat Hybrid，可传 `--retrieval-path flat`，它只依赖 Flat Dense / Sparse Collections。
+
 输出：
 
 - `eval/reports/reranker_comparison.json`
