@@ -11,7 +11,9 @@ from pathlib import Path
 from time import perf_counter
 
 from app.config import settings
-from app.rag.factory import (\n    close_hierarchical_hybrid_retriever,\n    close_hybrid_retriever,\n    get_hierarchical_hybrid_retriever,\n    get_hybrid_retriever,\n    get_reranker,\n)
+from app.rag.factory import (
+    close_hierarchical_hybrid_retriever,\n    close_hybrid_retriever,\n    get_hierarchical_hybrid_retriever,\n    get_hybrid_retriever,\n    get_reranker,
+)
 from app.rag.reranker import RerankingRetriever
 from eval.retrieval.metrics import aggregate_metrics, ndcg_at_k, retrieval_metrics
 from scripts.evaluate_retrieval import load_dataset
@@ -63,7 +65,8 @@ def main() -> None:
         description="Compare the same RRF candidate pool before and after Cross-Encoder reranking."
     )
     parser.add_argument("--dataset", type=Path, default=Path("eval/datasets/rag_qa_expanded.jsonl"))
-    parser.add_argument("--retrieval-path", choices=["hierarchical", "flat"], default="hierarchical")\n    parser.add_argument("--top-k", type=int, nargs="+", default=[1, 3, 5])
+    parser.add_argument("--retrieval-path", choices=["hierarchical", "flat"], default="hierarchical")
+    parser.add_argument("--top-k", type=int, nargs="+", default=[1, 3, 5])
     parser.add_argument("--candidate-multiplier", type=int, default=None)
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--output", type=Path, default=Path("eval/reports/reranker_comparison.json"))
