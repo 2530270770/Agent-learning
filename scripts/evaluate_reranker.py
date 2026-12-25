@@ -74,7 +74,11 @@ def main() -> None:
         raise ValueError("所有 top-k 值都必须是正整数")
     if args.repeats <= 0:
         raise ValueError("--repeats 必须是正整数")
-    multiplier = args.candidate_multiplier or settings.reranker_candidate_multiplier
+    multiplier = (
+        settings.reranker_candidate_multiplier
+        if args.candidate_multiplier is None
+        else args.candidate_multiplier
+    )
     if multiplier <= 0:
         raise ValueError("--candidate-multiplier 必须是正整数")
 
@@ -83,9 +87,15 @@ def main() -> None:
     reranked = RerankingRetriever(base, get_reranker(), candidate_multiplier=multiplier)
     max_k = max(args.top_k)
 
-    # Warm up both retrieval and the Cross-Encoder before collecting latency.
-    base.retrieve(dataset[0]["query"], top_k=max_k * multiplier, min_score=None)
-    reranked.retrieve(dataset[0]["query"], top_k=max_k, min_score=None)
+    # Warm every query in both paths before timing so the L1 query-embedding
+    # cache does not systematically favor the second path in each measured pair.
+    for sample in dataset:
+        base.retrieve(
+            sample["query"], top_k=max_k * multiplier, min_score=None
+        )
+        reranked.retrieve(
+            sample["query"], top_k=max_k, min_score=None
+        )
 
     measured: dict[str, list[list[float]]] = {"rrf": [], "reranked": []}
     final_rows: dict[str, list[list[dict]]] = {"rrf": [], "reranked": []}
@@ -214,7 +224,7 @@ def main() -> None:
         "",
         json.dumps(report["delta_reranked_minus_rrf"], ensure_ascii=False, indent=2),
         "",
-        "> Retrieval latency includes Dense, BM25, RRF and Cross-Encoder scoring; it excludes LLM generation.",
+        "> Retrieval latency includes Dense, BM25, RRF and Cross-Encoder scoring; it excludes LLM generation. All dataset queries are pre-warmed in both paths.",
         "> The first warm-up request is excluded. Metrics are macro-averaged over answerable queries only.",
         "> This script records the measured result; it does not assume reranking improves every dataset.",
     ]
