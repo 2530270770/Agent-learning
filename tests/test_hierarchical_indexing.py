@@ -151,6 +151,8 @@ def test_build_hierarchical_index_can_populate_bm25_collection(monkeypatch, tmp_
 
     assert result["bm25_enabled"] is True
     assert len(dense_store.records) == len(sparse_store.records) == result["l3_count"]
+    assert dense_store.update_batch_sizes == sparse_store.update_batch_sizes
+    assert [r.id for r in dense_store.records] == [r.id for r in sparse_store.records]
     assert dense_store.closed and sparse_store.closed and parent_store.closed
 
 
