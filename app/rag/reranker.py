@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import math
+from threading import Lock
 from time import perf_counter
-from typing import Protocol, Sequence, runtime_checkable
+from typing import Any, Protocol, Sequence, runtime_checkable
 
 from sentence_transformers import CrossEncoder
 
@@ -45,13 +46,16 @@ class CrossEncoderReranker:
         self.max_length = max_length
         self.device = device
         self._model: CrossEncoder | None = None
+        self._model_lock = Lock()
 
     def _get_model(self) -> CrossEncoder:
         if self._model is None:
-            kwargs = {"max_length": self.max_length}
-            if self.device:
-                kwargs["device"] = self.device
-            self._model = CrossEncoder(self.model_name, **kwargs)
+            with self._model_lock:
+                if self._model is None:
+                    kwargs: dict[str, Any] = {"max_length": self.max_length}
+                    if self.device:
+                        kwargs["device"] = self.device
+                    self._model = CrossEncoder(self.model_name, **kwargs)
         return self._model
 
     def score(
