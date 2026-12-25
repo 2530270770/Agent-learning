@@ -120,3 +120,35 @@ def test_reranker_empty_candidate_set_is_valid():
     result = RerankingRetriever(base, FakeReranker([])).retrieve("query")
     assert result.candidates == ()
     assert result.trace.returned_count == 0
+
+
+def test_cross_encoder_adapter_loads_lazily_and_scores_query_chunk_pairs(monkeypatch):
+    import app.rag.reranker as reranker_module
+
+    created = []
+
+    class FakeCrossEncoder:
+        def __init__(self, model_name, **kwargs):
+            created.append((model_name, kwargs))
+
+        def predict(self, pairs, **kwargs):
+            assert pairs == [
+                ("what is RRF?", "document first-by-rrf"),
+                ("what is RRF?", "document second-by-rrf"),
+                ("what is RRF?", "document third-by-rrf"),
+            ]
+            assert kwargs["show_progress_bar"] is False
+            return [0.2, 0.8, 0.4]
+
+    monkeypatch.setattr(reranker_module, "CrossEncoder", FakeCrossEncoder)
+    adapter = reranker_module.CrossEncoderReranker(
+        "fake-cross-encoder", batch_size=4, max_length=256, device="cpu"
+    )
+
+    assert created == []
+    scores = adapter.score("what is RRF?", make_result().candidates)
+
+    assert scores == [0.2, 0.8, 0.4]
+    assert created == [
+        ("fake-cross-encoder", {"max_length": 256, "device": "cpu"})
+    ]
