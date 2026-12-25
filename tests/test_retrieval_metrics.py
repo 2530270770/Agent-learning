@@ -104,3 +104,37 @@ def test_retrieval_metrics_supports_multiple_relevant_sections():
     assert result["precision_returned"] == pytest.approx(2 / 3)
     assert result["recall"] == 1.0
     assert result["mrr"] == 1.0
+
+
+def test_ndcg_rewards_relevant_items_appearing_earlier():
+    from eval.retrieval.metrics import ndcg_at_k
+
+    relevant = [
+        {"source": "guide.md", "section": "overview"},
+        {"source": "guide.md", "section": "examples"},
+    ]
+    ideal = [
+        {"source": "guide.md", "section": "overview"},
+        {"source": "guide.md", "section": "examples"},
+        {"source": "other.md", "section": "unrelated"},
+    ]
+    reversed_order = [
+        {"source": "other.md", "section": "unrelated"},
+        {"source": "guide.md", "section": "overview"},
+        {"source": "guide.md", "section": "examples"},
+    ]
+
+    assert ndcg_at_k(ideal, relevant, 3) == pytest.approx(1.0)
+    assert ndcg_at_k(reversed_order, relevant, 3) < 1.0
+
+
+def test_ndcg_deduplicates_chunks_from_the_same_retrieval_unit():
+    from eval.retrieval.metrics import ndcg_at_k
+
+    retrieved = [
+        {"source": "guide.pdf", "page": 4, "chunk_index": 1},
+        {"source": "guide.pdf", "page": 4, "chunk_index": 2},
+    ]
+    relevant = [{"source": "guide.pdf", "page": 4}]
+
+    assert ndcg_at_k(retrieved, relevant, 2) == pytest.approx(1.0)
