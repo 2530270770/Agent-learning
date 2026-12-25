@@ -77,6 +77,37 @@ def retrieval_metrics(
     }
 
 
+def ndcg_at_k(
+    retrieved: Sequence[dict],
+    relevant_items: Sequence[dict],
+    k: int,
+) -> float:
+    """Compute binary nDCG@K, counting each source/page/section unit once."""
+    import math
+
+    if isinstance(k, bool) or not isinstance(k, int) or k <= 0:
+        raise ValueError("k 必须是正整数")
+    if not relevant_items:
+        raise ValueError("relevant_items 不能为空")
+
+    seen_units: set[tuple] = set()
+    dcg = 0.0
+    for rank, item in enumerate(retrieved[:k], start=1):
+        unit = _retrieval_unit_key(item)
+        if unit in seen_units:
+            continue
+        seen_units.add(unit)
+        if _matches(item, relevant_items):
+            dcg += 1.0 / math.log2(rank + 1)
+
+    ideal_hits = min(len(relevant_items), k)
+    ideal_dcg = sum(
+        1.0 / math.log2(rank + 1)
+        for rank in range(1, ideal_hits + 1)
+    )
+    return dcg / ideal_dcg if ideal_dcg else 0.0
+
+
 def aggregate_metrics(rows: Sequence[dict[str, float]]) -> dict[str, float]:
     """对多条 Query 的指标做宏平均（每条 Query 权重相同）。"""
     if not rows:
