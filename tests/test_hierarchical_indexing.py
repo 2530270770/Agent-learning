@@ -43,6 +43,7 @@ class FakeVectorStore:
         self.records = []
         self.closed = False
         self.flush_count = 0
+        self.update_batch_sizes = []
 
     def reset(self):
         pass
@@ -51,6 +52,7 @@ class FakeVectorStore:
         self.records.extend(records)
 
     def update(self, records):
+        self.update_batch_sizes.append(len(records))
         self.records.extend(records)
 
     def delete(self, ids):
@@ -103,6 +105,7 @@ def test_build_hierarchical_index_writes_parents_and_leaf_vectors(
     assert all(node.chunk_level in (1, 2) for node in parent_store.nodes)
     assert all(record.payload["chunk_level"] == 3 for record in dense_store.records)
     assert dense_store.flush_count == 1
+    assert max(dense_store.update_batch_sizes) <= 2
     assert max(size for size, _ in embedding.batch_sizes) <= 2
     assert all(model_batch == 2 for _, model_batch in embedding.batch_sizes)
     assert (tmp_path / result["manifest_path"]).exists()
@@ -114,13 +117,13 @@ def test_build_hierarchical_index_can_populate_bm25_collection(monkeypatch, tmp_
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(
         indexing,
-        "load_documents",
-        lambda _: [
+        "iter_documents",
+        lambda _: iter([
             KnowledgeDocument(
                 content="Dense and sparse retrieval. " * 80,
                 metadata={"source": "guide.txt"},
             )
-        ],
+        ]),
     )
     parent_store = FakeParentStore()
     dense_store = FakeVectorStore()
