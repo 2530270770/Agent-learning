@@ -12,7 +12,11 @@ from time import perf_counter
 
 from app.config import settings
 from app.rag.factory import (
-    close_hierarchical_hybrid_retriever,\n    close_hybrid_retriever,\n    get_hierarchical_hybrid_retriever,\n    get_hybrid_retriever,\n    get_reranker,
+    close_hierarchical_hybrid_retriever,
+    close_hybrid_retriever,
+    get_hierarchical_hybrid_retriever,
+    get_hybrid_retriever,
+    get_reranker,
 )
 from app.rag.reranker import RerankingRetriever
 from eval.retrieval.metrics import aggregate_metrics, ndcg_at_k, retrieval_metrics
@@ -243,7 +247,8 @@ def main() -> None:
         "> The first warm-up request is excluded. Metrics are macro-averaged over answerable queries only.",
         "> This script records the measured result; it does not assume reranking improves every dataset.",
     ]
-    args.markdown_output.write_text("\n".join(lines), encoding="utf-8")
+    args.markdown_output.write_text("
+".join(lines), encoding="utf-8")
     print(f"JSON 报告：{args.output}")
     print(f"Markdown 报告：{args.markdown_output}")
 
