@@ -66,13 +66,13 @@ def test_rag_service_accepts_backend_agnostic_retriever():
     ]
 
 
-def test_rag_service_defaults_to_hybrid_factory(monkeypatch):
+def test_rag_service_defaults_to_reranked_hybrid_factory(monkeypatch):
     import app.rag.service as service_module
 
     hybrid = StubRetriever()
     monkeypatch.setattr(
         service_module,
-        "get_hybrid_retriever",
+        "get_reranked_hybrid_retriever",
         lambda: hybrid,
     )
 
@@ -81,8 +81,6 @@ def test_rag_service_defaults_to_hybrid_factory(monkeypatch):
 
 
 def test_hybrid_rrf_score_is_rendered_in_agent_context(monkeypatch):
-    import app.rag.service as service_module
-
     chunk = ChunkRecord.from_document(
         "BM25 and dense retrieval are fused by RRF.",
         {"source": "retrieval.md"},
@@ -115,8 +113,7 @@ def test_hybrid_rrf_score_is_rendered_in_agent_context(monkeypatch):
             pass
 
     monkeypatch.setattr(
-        service_module,
-        "limit_context_by_tokens",
+        "app.rag.service.limit_context_by_tokens",
         lambda rows, max_tokens: rows,
     )
     context = RAGService(retriever=ResultRetriever()).retrieve_context("RRF")
@@ -124,3 +121,46 @@ def test_hybrid_rrf_score_is_rendered_in_agent_context(monkeypatch):
     assert "RRF 融合分数：" in context
     assert str(rrf_score) in context
     assert "相关度分数：None" not in context
+
+
+def test_reranker_score_and_original_rrf_score_are_both_rendered(monkeypatch):
+    chunk = ChunkRecord.from_document(
+        "Cross Encoder jointly scores query and document.",
+        {"source": "reranker.md"},
+    )
+    candidate = RetrievalCandidate(
+        chunk=chunk,
+        retriever="hybrid",
+        rank=1,
+        retrieval_rank=3,
+        dense_rank=2,
+        sparse_rank=4,
+        rrf_score=0.031,
+        rerank_score=0.92,
+    )
+    trace = RetrievalTrace(
+        trace_id="reranked",
+        query="reranker",
+        retrieval_mode="hybrid+rerank",
+        candidate_count=3,
+        returned_count=1,
+        filtered_count=2,
+        elapsed_ms=2.0,
+    )
+
+    class ResultRetriever:
+        def retrieve(self, *args, **kwargs):
+            return RetrievalResult(candidates=(candidate,), trace=trace)
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(
+        "app.rag.service.limit_context_by_tokens",
+        lambda rows, max_tokens: rows,
+    )
+    context = RAGService(retriever=ResultRetriever()).retrieve_context("reranker")
+
+    assert "Reranker 相关性分数：0.92" in context
+    assert "RRF 融合分数：0.031" in context
+    assert "精排前排名：3" in context
