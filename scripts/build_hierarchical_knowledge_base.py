@@ -13,7 +13,22 @@ def parse_args():
     parser.add_argument("--parent-chunk-size", type=int, default=2000)
     parser.add_argument("--leaf-chunk-size", type=int, default=500)
     parser.add_argument("--leaf-chunk-overlap", type=int, default=80)
-    parser.add_argument("--batch-size", type=int, default=64)
+    parser.add_argument(
+        "--embedding-batch-size", type=int, default=8,
+        help="每次送入 Embedding 模型的文本数，显存紧张时可设为 4",
+    )
+    parser.add_argument(
+        "--write-batch-size", type=int, default=32,
+        help="每次写入 Milvus 的记录数",
+    )
+    parser.add_argument(
+        "--batch-size", type=int, default=None,
+        help="兼容旧参数；指定后同时覆盖 embedding/write 批次",
+    )
+    parser.add_argument(
+        "--device", choices=("auto", "cpu", "cuda"), default="auto",
+        help="Embedding 设备，默认自动选择",
+    )
     parser.add_argument(
         "--backend",
         choices=("milvus",),
@@ -36,6 +51,9 @@ def main() -> None:
         leaf_chunk_size=args.leaf_chunk_size,
         leaf_chunk_overlap=args.leaf_chunk_overlap,
         batch_size=args.batch_size,
+        embedding_batch_size=args.embedding_batch_size,
+        write_batch_size=args.write_batch_size,
+        device=None if args.device == "auto" else args.device,
         backend=args.backend,
         build_bm25=args.bm25,
     )
