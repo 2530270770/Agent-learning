@@ -96,6 +96,8 @@ class RetrievalCandidate(BaseModel):
     chunk: ChunkRecord
     retriever: str = "dense"
     rank: int = Field(ge=1)
+    # Rank before the final reranker; rank always describes the current result order.
+    retrieval_rank: int | None = Field(default=None, ge=1)
     raw_score: float | None = None
     score_metric: Literal["IP", "COSINE", "L2", "BM25"] | None = None
     score_direction: Literal["higher_is_better", "lower_is_better"] | None = None
@@ -128,9 +130,15 @@ class RetrievalCandidate(BaseModel):
                 "chunk_index": self.chunk.chunk_index,
                 "page": self.chunk.page,
                 "section_path": self.chunk.section_path,
-                "score": self.raw_score if self.raw_score is not None else self.rrf_score,
+                "score": (
+                    self.rerank_score
+                    if self.rerank_score is not None
+                    else self.raw_score if self.raw_score is not None else self.rrf_score
+                ),
                 "raw_score": self.raw_score,
                 "rrf_score": self.rrf_score,
+                "rerank_score": self.rerank_score,
+                "retrieval_rank": self.retrieval_rank,
                 "dense_rank": self.dense_rank,
                 "sparse_rank": self.sparse_rank,
                 "score_metric": self.score_metric,
@@ -174,12 +182,14 @@ class RetrievalTrace(BaseModel):
 
 
 class RetrievalResult(BaseModel):
-    """Structured retrieval output consumed by services and evaluation."""
+    """Structured retrieval output with a trace for each completed pipeline stage."""
 
     model_config = ConfigDict(frozen=True)
 
     candidates: tuple[RetrievalCandidate, ...]
     trace: RetrievalTrace
+    # Previous stage traces are retained verbatim (e.g. RRF before reranking).
+    stage_traces: tuple[RetrievalTrace, ...] = ()
 
     def to_legacy_dicts(self) -> list[dict[str, Any]]:
         """Compatibility projection for prompt formatting and existing metrics."""
