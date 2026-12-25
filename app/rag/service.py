@@ -2,15 +2,17 @@
 
 from app.knowledge.context import format_retrieved_context, limit_context_by_tokens
 from app.rag.contracts import RetrievalResult
-from app.rag.factory import get_hybrid_retriever
+from app.rag.factory import get_reranked_hybrid_retriever
 from app.rag.retriever import Retriever
 
 
 class RAGService:
     def __init__(self, retriever: Retriever | None = None):
-        # Preserve the existing flat Hybrid default for service callers and
-        # evaluations. The Agent tool injects the hierarchical retriever.
-        self.retriever = retriever if retriever is not None else get_hybrid_retriever()
+        # The default service path uses RRF followed by Cross-Encoder reranking.
+        # Callers can still inject a raw retriever for baselines and unit tests.
+        self.retriever = (
+            retriever if retriever is not None else get_reranked_hybrid_retriever()
+        )
 
     def retrieve(
         self,
