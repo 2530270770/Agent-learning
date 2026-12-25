@@ -247,8 +247,7 @@ def main() -> None:
         "> The first warm-up request is excluded. Metrics are macro-averaged over answerable queries only.",
         "> This script records the measured result; it does not assume reranking improves every dataset.",
     ]
-    args.markdown_output.write_text("
-".join(lines), encoding="utf-8")
+    args.markdown_output.write_text("\n".join(lines), encoding="utf-8")
     print(f"JSON 报告：{args.output}")
     print(f"Markdown 报告：{args.markdown_output}")
 
