@@ -45,29 +45,21 @@ def load_markdown(path: Path) -> list[KnowledgeDocument]:
         )
     ]
 
-def load_pdf(path: Path) -> list[KnowledgeDocument]:
-    """读取 PDF 文件，每一页单独生成一个文档。"""
-    documents = []
-
+def iter_pdf(path: Path):
+    """逐页读取 PDF，避免一次性将整个 PDF 文本放入内存。"""
     with pymupdf.open(path) as pdf:
         for page_number, page in enumerate(pdf, start=1):
             content = page.get_text()
-
-            if not content.strip():
-                continue
-
-            documents.append(
-                KnowledgeDocument(
+            if content.strip():
+                yield KnowledgeDocument(
                     content=content,
-                    metadata={
-                        "source": str(path),
-                        "page": page_number,
-                    },
+                    metadata={"source": str(path), "page": page_number},
                 )
-            )
 
-    return documents
 
+def load_pdf(path: Path) -> list[KnowledgeDocument]:
+    """兼容接口：读取 PDF 文件，每一页单独生成一个文档。"""
+    return list(iter_pdf(path))
 
 def load_docx(path: Path) -> list[KnowledgeDocument]:
     """读取 DOCX 文件。"""
@@ -109,33 +101,31 @@ def load_file(path: Path) -> list[KnowledgeDocument]:
     raise ValueError(f"不支持的文件格式：{suffix}")
 
 
-def load_documents(path: str | Path) -> list[KnowledgeDocument]:
-    """
-    加载单个文件或目录中的所有支持格式的文件。
-
-    目录会递归扫描 TXT、PDF、DOCX 文件。
-    """
+def iter_documents(path: str | Path):
+    """逐个产出文档；PDF 按页产出，适合大知识库的流式建库。"""
     path = Path(path)
-
     if not path.exists():
         raise FileNotFoundError(f"文件或目录不存在：{path}")
-
     if path.is_file():
         if path.suffix.lower() not in SUPPORTED_EXTENSIONS:
             raise ValueError(f"不支持的文件格式：{path.suffix}")
-
-        return load_file(path)
-
-    documents = []
+        if path.suffix.lower() == ".pdf":
+            yield from iter_pdf(path)
+        else:
+            yield from load_file(path)
+        return
 
     files = sorted(
-        file
-        for file in path.rglob("*")
-        if file.is_file()
-        and file.suffix.lower() in SUPPORTED_EXTENSIONS
+        file for file in path.rglob("*")
+        if file.is_file() and file.suffix.lower() in SUPPORTED_EXTENSIONS
     )
-
     for file in files:
-        documents.extend(load_file(file))
+        if file.suffix.lower() == ".pdf":
+            yield from iter_pdf(file)
+        else:
+            yield from load_file(file)
 
-    return documents
+
+def load_documents(path: str | Path) -> list[KnowledgeDocument]:
+    """兼容接口：将流式加载结果收集为列表。"""
+    return list(iter_documents(path))
