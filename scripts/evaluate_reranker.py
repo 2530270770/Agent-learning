@@ -11,7 +11,7 @@ from pathlib import Path
 from time import perf_counter
 
 from app.config import settings
-from app.rag.factory import close_hybrid_retriever, get_hybrid_retriever, get_reranker
+from app.rag.factory import (\n    close_hierarchical_hybrid_retriever,\n    close_hybrid_retriever,\n    get_hierarchical_hybrid_retriever,\n    get_hybrid_retriever,\n    get_reranker,\n)
 from app.rag.reranker import RerankingRetriever
 from eval.retrieval.metrics import aggregate_metrics, ndcg_at_k, retrieval_metrics
 from scripts.evaluate_retrieval import load_dataset
@@ -63,7 +63,7 @@ def main() -> None:
         description="Compare the same RRF candidate pool before and after Cross-Encoder reranking."
     )
     parser.add_argument("--dataset", type=Path, default=Path("eval/datasets/rag_qa_expanded.jsonl"))
-    parser.add_argument("--top-k", type=int, nargs="+", default=[1, 3, 5])
+    parser.add_argument("--retrieval-path", choices=["hierarchical", "flat"], default="hierarchical")\n    parser.add_argument("--top-k", type=int, nargs="+", default=[1, 3, 5])
     parser.add_argument("--candidate-multiplier", type=int, default=None)
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--output", type=Path, default=Path("eval/reports/reranker_comparison.json"))
@@ -83,7 +83,16 @@ def main() -> None:
         raise ValueError("--candidate-multiplier 必须是正整数")
 
     dataset = load_dataset(args.dataset)
-    base = get_hybrid_retriever()
+    if args.retrieval_path == "hierarchical":
+        base = get_hierarchical_hybrid_retriever()
+        close_retriever = close_hierarchical_hybrid_retriever
+        dense_collection = settings.milvus_hierarchical_collection_name
+        sparse_collection = settings.milvus_hierarchical_sparse_collection_name
+    else:
+        base = get_hybrid_retriever()
+        close_retriever = close_hybrid_retriever
+        dense_collection = settings.milvus_collection_name
+        sparse_collection = settings.milvus_sparse_collection_name
     reranked = RerankingRetriever(base, get_reranker(), candidate_multiplier=multiplier)
     max_k = max(args.top_k)
 
@@ -128,7 +137,7 @@ def main() -> None:
                 final_rows[mode] = round_rows[mode]
     finally:
         # The factory owns the cached retriever lifecycle.
-        close_hybrid_retriever()
+        close_retriever()
 
     results = {}
     for mode in ("rrf", "reranked"):
@@ -180,6 +189,9 @@ def main() -> None:
             "negative_count": sum(not item["answerable"] for item in dataset),
         },
         "configuration": {
+            "retrieval_path": args.retrieval_path,
+            "dense_collection": dense_collection,
+            "sparse_collection": sparse_collection,
             "reranker_model": settings.reranker_model,
             "candidate_multiplier": multiplier,
             "top_k": args.top_k,
