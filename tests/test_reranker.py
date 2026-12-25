@@ -21,7 +21,15 @@ def make_candidate(chunk_id: str, rank: int, *, dense_rank=None, sparse_rank=Non
         rank=rank,
         dense_rank=dense_rank,
         sparse_rank=sparse_rank,
-        rrf_score=1 / (60 + rank),
+        rrf_score=(
+            sum(
+                1 / (60 + value)
+                for value in (dense_rank, sparse_rank)
+                if value is not None
+            )
+            if dense_rank is not None or sparse_rank is not None
+            else 1 / (60 + rank)
+        ),
     )
 
 
