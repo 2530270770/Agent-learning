@@ -9,7 +9,11 @@ from app.rag import hierarchical_indexing as indexing
 
 
 class FakeEmbedding:
-    def encode_documents(self, texts):
+    def __init__(self):
+        self.batch_sizes = []
+
+    def encode_documents(self, texts, *, batch_size=32):
+        self.batch_sizes.append((len(texts), batch_size))
         return np.ones((len(texts), 4), dtype=np.float32)
 
 
@@ -68,26 +72,27 @@ def test_build_hierarchical_index_writes_parents_and_leaf_vectors(
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(
         indexing,
-        "load_documents",
-        lambda _: [
+        "iter_documents",
+        lambda _: iter([
             KnowledgeDocument(
                 content="# Retrieval\n\n" + "Parent and child chunks. " * 80,
                 metadata={"source": "guide.md"},
             )
-        ],
+        ]),
     )
     parent_store = FakeParentStore()
     dense_store = FakeVectorStore()
     monkeypatch.setattr(indexing, "create_parent_store", lambda: parent_store)
     monkeypatch.setattr(indexing, "create_vector_store", lambda **_: dense_store)
 
+    embedding = FakeEmbedding()
     result = indexing.build_hierarchical_knowledge_base(
         "unused",
         parent_chunk_size=300,
         leaf_chunk_size=100,
         leaf_chunk_overlap=10,
         batch_size=2,
-        embedding_model=FakeEmbedding(),
+        embedding_model=embedding,
         build_bm25=False,
     )
 
@@ -98,6 +103,8 @@ def test_build_hierarchical_index_writes_parents_and_leaf_vectors(
     assert all(node.chunk_level in (1, 2) for node in parent_store.nodes)
     assert all(record.payload["chunk_level"] == 3 for record in dense_store.records)
     assert dense_store.flush_count == 1
+    assert max(size for size, _ in embedding.batch_sizes) <= 2
+    assert all(model_batch == 2 for _, model_batch in embedding.batch_sizes)
     assert (tmp_path / result["manifest_path"]).exists()
     assert parent_store.closed
     assert dense_store.closed
