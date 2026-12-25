@@ -9,6 +9,8 @@ from app.rag.dense_retriever import DenseRetriever
 from app.rag.hierarchical_retriever import HierarchicalHybridRetriever
 from app.rag.hybrid_retriever import HybridRetriever
 from app.rag.parent_store_factory import create_parent_store
+from app.rag.reranker import CrossEncoderReranker, RerankingRetriever
+from app.rag.retriever import Retriever
 from app.rag.sparse_retriever import MilvusSparseRetriever, SparseVectorStore
 from app.rag.vector_store_factory import create_vector_store
 from app.rag.vector_store_retriever import VectorStoreDenseRetriever
@@ -40,7 +42,7 @@ def get_sparse_retriever() -> MilvusSparseRetriever:
 
 @lru_cache(maxsize=1)
 def get_hybrid_retriever() -> HybridRetriever:
-    """Keep the flat retriever available for baseline comparisons."""
+    """Return the un-reranked RRF retriever for baselines and comparisons."""
     return HybridRetriever(
         dense_retriever=get_dense_retriever(),
         sparse_retriever=get_sparse_retriever(),
@@ -51,6 +53,7 @@ def get_hybrid_retriever() -> HybridRetriever:
 
 @lru_cache(maxsize=1)
 def get_hierarchical_hybrid_retriever() -> HierarchicalHybridRetriever:
+    """Return the un-reranked hierarchical retriever."""
     embedding_model = EmbeddingModel(
         query_cache_size=settings.query_embedding_cache_size,
         query_cache_enabled=settings.query_embedding_cache_enabled,
@@ -91,6 +94,38 @@ def get_hierarchical_hybrid_retriever() -> HierarchicalHybridRetriever:
         raise
 
 
+@lru_cache(maxsize=1)
+def get_reranker() -> CrossEncoderReranker:
+    return CrossEncoderReranker(
+        settings.reranker_model,
+        batch_size=settings.reranker_batch_size,
+        max_length=settings.reranker_max_length,
+        device=settings.reranker_device,
+    )
+
+
+@lru_cache(maxsize=1)
+def get_reranked_hybrid_retriever() -> Retriever:
+    base = get_hybrid_retriever()
+    if not settings.reranker_enabled:
+        return base
+    return RerankingRetriever(
+        base, get_reranker(),
+        candidate_multiplier=settings.reranker_candidate_multiplier,
+    )
+
+
+@lru_cache(maxsize=1)
+def get_reranked_hierarchical_retriever() -> Retriever:
+    base = get_hierarchical_hybrid_retriever()
+    if not settings.reranker_enabled:
+        return base
+    return RerankingRetriever(
+        base, get_reranker(),
+        candidate_multiplier=settings.reranker_candidate_multiplier,
+    )
+
+
 def get_retriever() -> DenseRetriever:
     return get_dense_retriever()
 
@@ -110,6 +145,15 @@ def close_sparse_retriever() -> None:
 
 
 def close_hybrid_retriever() -> None:
+    if get_reranked_hybrid_retriever.cache_info().currsize:
+        wrapped = get_reranked_hybrid_retriever()
+        get_reranked_hybrid_retriever.cache_clear()
+        wrapped.close()
+        get_reranker.cache_clear()
+        get_hybrid_retriever.cache_clear()
+        get_dense_retriever.cache_clear()
+        get_sparse_retriever.cache_clear()
+        return
     if get_hybrid_retriever.cache_info().currsize:
         hybrid = get_hybrid_retriever()
         get_hybrid_retriever.cache_clear()
@@ -122,6 +166,13 @@ def close_hybrid_retriever() -> None:
 
 
 def close_hierarchical_hybrid_retriever() -> None:
+    if get_reranked_hierarchical_retriever.cache_info().currsize:
+        wrapped = get_reranked_hierarchical_retriever()
+        get_reranked_hierarchical_retriever.cache_clear()
+        wrapped.close()
+        get_reranker.cache_clear()
+        get_hierarchical_hybrid_retriever.cache_clear()
+        return
     if get_hierarchical_hybrid_retriever.cache_info().currsize == 0:
         return
     retriever = get_hierarchical_hybrid_retriever()
