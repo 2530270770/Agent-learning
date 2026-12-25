@@ -123,6 +123,12 @@ def build_hierarchical_knowledge_base(
         leaf_chunk_size=leaf_chunk_size,
         leaf_chunk_overlap=leaf_chunk_overlap,
     )
+    print(
+        f"[Build] 初始化 Embedding 模型（device={device or 'auto'}, "
+        f"embedding_batch_size={embedding_batch_size}, "
+        f"write_batch_size={write_batch_size}）",
+        flush=True,
+    )
     encoder = embedding_model or EmbeddingModel(device=device)
 
     owned_parent = parent_store is None
