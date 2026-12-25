@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import json
 import html
 import re
 import urllib.request
@@ -178,10 +179,57 @@ def download_medlineplus(output_dir: Path) -> int:
     return count
 
 
+def download_epfl_guidelines(output_dir: Path) -> int:
+    """Download the EPFL public guideline JSONL subset and preserve source metadata."""
+    raw_dir = output_dir.parent / "medical_sources" / "epfl_guidelines"
+    raw_jsonl = raw_dir / "open_guidelines.jsonl"
+    url = "https://huggingface.co/datasets/epfl-llm/guidelines/resolve/main/open_guidelines.jsonl"
+    fetch(url, raw_jsonl)
+
+    target = output_dir / "epfl_guidelines"
+    target.mkdir(parents=True, exist_ok=True)
+    for old in target.glob("epfl_guideline_*.md"):
+        old.unlink()
+
+    count = 0
+    with raw_jsonl.open("r", encoding="utf-8") as handle:
+        for line_number, line in enumerate(handle, start=1):
+            if not line.strip():
+                continue
+            record = json.loads(line)
+            text = (record.get("clean_text") or record.get("raw_text") or "").strip()
+            if not text:
+                continue
+            title = (record.get("title") or f"Guideline record {line_number}").strip()
+            source = record.get("source") or "EPFL Clinical Guidelines dataset"
+            source_url = record.get("url") or ""
+            record_id = record.get("id") or str(line_number)
+            digest = hashlib.sha1(str(record_id).encode("utf-8")).hexdigest()[:12]
+            lines = [
+                f"# {title}", "",
+                "- Dataset: EPFL Clinical Guidelines (MediTron corpus subset)",
+                f"- Dataset record ID: {record_id}",
+                f"- Original source: {source}",
+                f"- Original URL: {source_url}",
+                "- Language: English",
+                "- Dataset license label: Common Crawl Foundation Terms of Use",
+                "- Knowledge cutoff stated by dataset card: 2023-08",
+                "- Retrieved date: " + date.today().isoformat(), "",
+                text,
+            ]
+            (target / f"epfl_guideline_{digest}.md").write_text(
+                "\\n".join(lines) + "\\n", encoding="utf-8"
+            )
+            count += 1
+
+    print(f"EPFL guideline records converted: {count}")
+    return count
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Download public medical knowledge sources.")
     parser.add_argument("--output-dir", type=Path, default=Path("data/raw/knowledge"))
-    parser.add_argument("--source", choices=("all", "opencmkg", "medlineplus"), default="all")
+    parser.add_argument("--source", choices=("all", "opencmkg", "medlineplus", "epfl_guidelines"), default="all")
     args = parser.parse_args()
     output = args.output_dir.resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -190,6 +238,8 @@ def main() -> None:
         download_opencmkg(output)
     if args.source in {"all", "medlineplus"}:
         download_medlineplus(output)
+    if args.source == "epfl_guidelines":
+        download_epfl_guidelines(output)
     print(f"Medical knowledge documents are under: {output}")
     print("Review source/license notices before indexing. Then rebuild the RAG indexes.")
 
