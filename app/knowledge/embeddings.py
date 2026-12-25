@@ -23,12 +23,19 @@ class EmbeddingModel:
             max_size=query_cache_size if query_cache_enabled else 0
         )
 
-    def encode_documents(self, texts: list[str]) -> np.ndarray:
-        """将知识库文档转换为向量。"""
+    def encode_documents(
+        self, texts: list[str], *, batch_size: int = 32
+    ) -> np.ndarray:
+        """将知识库文档转换为向量；batch_size 控制模型内部推理批次。"""
         if not texts:
             raise ValueError("texts 不能为空")
+        if batch_size <= 0:
+            raise ValueError("batch_size 必须大于 0")
         vectors = self.model.encode(
-            texts, normalize_embeddings=True, convert_to_numpy=True,
+            texts,
+            batch_size=batch_size,
+            normalize_embeddings=True,
+            convert_to_numpy=True,
             show_progress_bar=False,
         )
         return np.asarray(vectors, dtype=np.float32)
