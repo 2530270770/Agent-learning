@@ -56,6 +56,7 @@ class CrossEncoderReranker:
                     if self.device:
                         kwargs["device"] = self.device
                     self._model = CrossEncoder(self.model_name, **kwargs)
+        assert self._model is not None
         return self._model
 
     def score(
