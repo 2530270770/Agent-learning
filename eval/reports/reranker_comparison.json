@@ -1,6 +1,6 @@
 {
   "experiment": "rrf-vs-cross-encoder-reranker",
-  "generated_at": "2026-12-25T06:04:20.917261+00:00",
+  "generated_at": "2026-12-25T06:15:47.376719+00:00",
   "dataset": {
     "path": "eval/datasets/rag_qa_expanded.jsonl",
     "sha256": "4877bb52f371d94ab80da2a92f50f10ef594638c895326ed9f7d5ab08196b996",
@@ -19,7 +19,7 @@
       3,
       5
     ],
-    "repeats": 1,
+    "repeats": 3,
     "rrf_k": 60,
     "dense_backend": "milvus"
   },
@@ -49,11 +49,11 @@
         }
       },
       "latency": {
-        "count": 143,
-        "mean_ms": 94.36972237862093,
-        "p50_ms": 89.52599999611266,
-        "p95_ms": 130.89561001688708,
-        "repeats": 1
+        "count": 429,
+        "mean_ms": 85.34488857756065,
+        "p50_ms": 82.89489999879152,
+        "p95_ms": 112.97343999030997,
+        "repeats": 3
       },
       "per_query": [
         {
@@ -7519,11 +7519,11 @@
         }
       },
       "latency": {
-        "count": 143,
-        "mean_ms": 959.7904930075214,
-        "p50_ms": 791.0430000047199,
-        "p95_ms": 1925.2872300072352,
-        "repeats": 1
+        "count": 429,
+        "mean_ms": 943.8942995335959,
+        "p50_ms": 760.1938000007067,
+        "p95_ms": 1924.5057199907023,
+        "repeats": 3
       },
       "per_query": [
         {
