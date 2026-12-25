@@ -218,7 +218,7 @@ def download_epfl_guidelines(output_dir: Path) -> int:
                 text,
             ]
             (target / f"epfl_guideline_{digest}.md").write_text(
-                "\\n".join(lines) + "\\n", encoding="utf-8"
+                "\n".join(lines) + "\n", encoding="utf-8"
             )
             count += 1
 
