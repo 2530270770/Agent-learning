@@ -41,8 +41,9 @@ class TextExtractor(HTMLParser):
 def fetch(url: str, destination: Path) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=90) as response:
-        destination.write_bytes(response.read())
+    with urllib.request.urlopen(request, timeout=90) as response, destination.open("wb") as handle:
+        while chunk := response.read(1024 * 1024):
+            handle.write(chunk)
     print(f"Downloaded {url} -> {destination}")
 
 
