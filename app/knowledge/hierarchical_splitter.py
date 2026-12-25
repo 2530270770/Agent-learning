@@ -71,12 +71,16 @@ class HierarchicalSplitter:
             "acl_tags": tuple(metadata.get("acl_tags") or ()),
         }
 
+    def split_document(self, document: KnowledgeDocument) -> list[ChunkNode]:
+        """切分单个文档，供流式建库逐文档处理。"""
+        return self._split_one(document)
+
     def split_documents(
         self, documents: Iterable[KnowledgeDocument]
     ) -> list[ChunkNode]:
         result: list[ChunkNode] = []
         for document in documents:
-            result.extend(self._split_one(document))
+            result.extend(self.split_document(document))
         return result
 
     def _split_one(self, document: KnowledgeDocument) -> list[ChunkNode]:
