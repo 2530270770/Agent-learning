@@ -37,6 +37,14 @@ class Settings(BaseSettings):
     hybrid_candidate_multiplier: int = 2
     hybrid_rrf_k: int = 60
 
+    # Cross-Encoder reranking runs after RRF / hierarchical auto-merging.
+    reranker_enabled: bool = True
+    reranker_model: str = "BAAI/bge-reranker-v2-m3"
+    reranker_candidate_multiplier: int = 3
+    reranker_batch_size: int = 16
+    reranker_max_length: int = 1024
+    reranker_device: str | None = None
+
     # Set size to 0 or enabled=false to disable the in-process query vector cache.
     query_embedding_cache_enabled: bool = True
     query_embedding_cache_size: int = 512
