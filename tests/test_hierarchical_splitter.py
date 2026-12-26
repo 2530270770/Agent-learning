@@ -43,6 +43,7 @@ def test_splitter_builds_l1_l2_l3_relationships():
     root = roots[0]
     assert root.root_chunk_id == root.chunk_id
     assert root.parent_chunk_id is None
+    assert root.metadata["parent_count"] == len(parents)
 
     parent_ids = {node.chunk_id for node in parents}
     for parent in parents:
