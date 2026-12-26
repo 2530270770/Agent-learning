@@ -9,7 +9,7 @@ from app.rag.service import RAGService
 from app.safe.get_json import safe_get_json
 
 
-web_search = TavilySearch(
+_tavily_search = TavilySearch(
     max_results=5,
     tavily_api_key=settings.tavily_api_key,
     topic="general",
@@ -17,6 +17,25 @@ web_search = TavilySearch(
     include_answer=False,
     include_raw_content=False,
 )
+
+
+def _tool_error_message(tool_name: str, exc: Exception) -> str:
+    """Turn an infrastructure/tool exception into ordinary tool output.
+
+    LangGraph can then create the matching ToolMessage for the model's
+    tool_call_id instead of leaving an unresolved assistant tool call.
+    """
+    return f"{tool_name} 执行失败：{type(exc).__name__}: {exc}"
+
+
+@tool
+def web_search(query: str) -> str:
+    """搜索互联网公开资料，获取最新消息和知识库之外的信息。"""
+    try:
+        result = _tavily_search.invoke({"query": query})
+        return result if isinstance(result, str) else str(result)
+    except Exception as exc:
+        return _tool_error_message("web_search", exc)
 
 
 @tool
@@ -30,7 +49,7 @@ def get_weather(city: str, future: int = 1) -> str:
         geo = safe_get_json(geo_url, {"name": city, "count": 1, "language": "zh"})
         if (
             not geo.get("results")
-            and any("\u4e00" <= char <= "\u9fff" for char in city)
+            and any("\\u4e00" <= char <= "\\u9fff" for char in city)
             and not city.endswith("市")
         ):
             city = f"{city}市"
@@ -57,14 +76,16 @@ def get_weather(city: str, future: int = 1) -> str:
         forecast = {key: values[future - 1] for key, values in daily.items()}
         return str({"city": city, "date": forecast["time"], "forecast": forecast})
     except Exception as exc:
-        return f"查询{city}天气失败：{exc}"
+        return _tool_error_message(f"get_weather({city})", exc)
 
 
 @tool
 def retrieve_information(query: str) -> str:
     """使用三级分层 Hybrid Retrieval + Cross-Encoder Reranker 检索内部资料。"""
-    return RAGService(
-        retriever=get_reranked_hierarchical_retriever()
-    ).retrieve_context(
-        query, top_k=5, min_score=0.40, max_tokens=10000
-    )
+    try:
+        retriever = get_reranked_hierarchical_retriever()
+        return RAGService(retriever=retriever).retrieve_context(
+            query, top_k=5, min_score=0.40, max_tokens=10000
+        )
+    except Exception as exc:
+        return _tool_error_message("retrieve_information", exc)
