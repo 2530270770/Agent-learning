@@ -129,6 +129,86 @@ class HierarchicalHybridRetriever:
             )
         return parents
 
+    def _merge_one_level(
+        self,
+        candidates: list[RetrievalCandidate],
+        *,
+        child_level: int,
+        expected_children_key: str,
+        stage_name: str,
+    ) -> tuple[list[RetrievalCandidate], list[dict[str, int | float | str]], int]:
+        """Merge sibling nodes at one level into their immediate parent."""
+        children = tuple(
+            item for item in candidates if item.chunk.chunk_level == child_level
+        )
+        if not children:
+            return candidates, [], 0
+
+        parents = self._load_parents(children)
+        children_by_parent: dict[tuple, list[RetrievalCandidate]] = defaultdict(list)
+        for candidate in children:
+            parent_id = candidate.chunk.parent_chunk_id
+            if not parent_id:
+                continue
+            scope_key = self._scope_key(
+                self._parent_filters(candidate.chunk.metadata)
+            )
+            parent_key = (scope_key, parent_id)
+            if parent_key in parents:
+                children_by_parent[parent_key].append(candidate)
+
+        merged_child_keys: set[tuple[tuple, str]] = set()
+        merged_candidates: list[RetrievalCandidate] = []
+        merge_stats: list[dict[str, int | float | str]] = []
+        for parent_key, siblings in children_by_parent.items():
+            parent = parents[parent_key]
+            expected = parent.metadata.get(expected_children_key)
+            if (
+                isinstance(expected, bool)
+                or not isinstance(expected, int)
+                or expected <= 0
+            ):
+                continue
+            unique = {item.chunk.chunk_id: item for item in siblings}
+            count = len(unique)
+            ratio = min(count / expected, 1.0)
+            if count < self.min_children_to_merge or ratio < self.merge_threshold:
+                continue
+
+            items = list(unique.values())
+            merged_child_keys.update((parent_key[0], chunk_id) for chunk_id in unique)
+            score = sum(item.rrf_score or 0.0 for item in items)
+            dense_ranks = [x.dense_rank for x in items if x.dense_rank]
+            sparse_ranks = [x.sparse_rank for x in items if x.sparse_rank]
+            merged_candidates.append(
+                RetrievalCandidate(
+                    chunk=self._to_chunk_record(parent),
+                    retriever="hierarchical_auto_merge",
+                    rank=min(x.rank for x in items),
+                    dense_rank=min(dense_ranks) if dense_ranks else None,
+                    sparse_rank=min(sparse_ranks) if sparse_ranks else None,
+                    rrf_score=score,
+                )
+            )
+            merge_stats.append(
+                {
+                    "stage": stage_name,
+                    "parent_chunk_id": parent.chunk_id,
+                    "retrieved_children": count,
+                    "expected_children": expected,
+                    "ratio": ratio,
+                }
+            )
+
+        remaining = [
+            item for item in candidates
+            if (
+                self._scope_key(self._parent_filters(item.chunk.metadata)),
+                item.chunk.chunk_id,
+            ) not in merged_child_keys
+        ]
+        return remaining + merged_candidates, merge_stats, len(merged_child_keys)
+
     def retrieve(
         self,
         query: str,
@@ -144,71 +224,26 @@ class HierarchicalHybridRetriever:
         leaf_result = self.hybrid.retrieve(
             query, top_k=leaf_pool_size, filters=filters, min_score=min_score
         )
-        parents = self._load_parents(leaf_result.candidates)
-        children_by_parent: dict[tuple, list[RetrievalCandidate]] = defaultdict(list)
-        for candidate in leaf_result.candidates:
-            parent_id = candidate.chunk.parent_chunk_id
-            if not parent_id:
-                continue
-            scope_key = self._scope_key(
-                self._parent_filters(candidate.chunk.metadata)
-            )
-            parent_key = (scope_key, parent_id)
-            if parent_key in parents:
-                children_by_parent[parent_key].append(candidate)
 
-        merged_children: set[tuple[tuple, str]] = set()
-        merged_candidates: list[tuple[RetrievalCandidate, float]] = []
-        merge_stats: list[dict[str, int | float | str]] = []
-        for parent_key, children in children_by_parent.items():
-            parent = parents[parent_key]
-            parent_id = parent.chunk_id
-            expected = parent.metadata.get("leaf_count")
-            if (
-                isinstance(expected, bool)
-                or not isinstance(expected, int)
-                or expected <= 0
-            ):
-                continue
-            unique = {item.chunk.chunk_id: item for item in children}
-            count = len(unique)
-            ratio = min(count / expected, 1.0)
-            if count < self.min_children_to_merge or ratio < self.merge_threshold:
-                continue
-            items = list(unique.values())
-            merged_children.update(
-                (parent_key[0], chunk_id) for chunk_id in unique
-            )
-            score = sum(item.rrf_score or 0.0 for item in items)
-            dense_ranks = [x.dense_rank for x in items if x.dense_rank]
-            sparse_ranks = [x.sparse_rank for x in items if x.sparse_rank]
-            merged = RetrievalCandidate(
-                chunk=self._to_chunk_record(parent),
-                retriever="hierarchical_auto_merge",
-                rank=min(x.rank for x in items),
-                dense_rank=min(dense_ranks) if dense_ranks else None,
-                sparse_rank=min(sparse_ranks) if sparse_ranks else None,
-                rrf_score=score,
-            )
-            merged_candidates.append((merged, score))
-            merge_stats.append(
-                {
-                    "parent_chunk_id": parent_id,
-                    "retrieved_children": count,
-                    "expected_children": expected,
-                    "ratio": ratio,
-                }
-            )
-
-        final_scored = list(merged_candidates)
-        final_scored.extend(
-            (item, item.rrf_score or 0.0)
-            for item in leaf_result.candidates
-            if (
-                self._scope_key(self._parent_filters(item.chunk.metadata)),
-                item.chunk.chunk_id,
-            ) not in merged_children
+        # Stage 1: merge L3 leaf siblings into L2 parent chunks.
+        after_l3_merge, l3_stats, merged_l3_count = self._merge_one_level(
+            list(leaf_result.candidates),
+            child_level=3,
+            expected_children_key="leaf_count",
+            stage_name="L3_to_L2",
         )
+        # Stage 2: merge the resulting L2 candidates into L1 document roots.
+        # L3 leaves that did not meet the first-stage threshold remain unchanged.
+        final_candidates, l2_stats, merged_l2_count = self._merge_one_level(
+            after_l3_merge,
+            child_level=2,
+            expected_children_key="parent_count",
+            stage_name="L2_to_L1",
+        )
+
+        final_scored = [
+            (item, item.rrf_score or 0.0) for item in final_candidates
+        ]
         final_scored.sort(
             key=lambda pair: (-pair[1], pair[0].rank, pair[0].chunk.chunk_id)
         )
@@ -226,6 +261,7 @@ class HierarchicalHybridRetriever:
             )
             for rank, (candidate, _) in enumerate(selected, start=1)
         ]
+        all_merge_stats = l3_stats + l2_stats
         trace = build_retrieval_trace(
             query=query,
             candidate_count=len(final_scored),
@@ -233,7 +269,8 @@ class HierarchicalHybridRetriever:
             elapsed_ms=(perf_counter() - started) * 1000,
             candidates=trace_candidates,
             filter_reasons={
-                "auto_merged_leaf_chunks": len(merged_children),
+                "auto_merged_l3_chunks": merged_l3_count,
+                "auto_merged_l2_chunks": merged_l2_count,
                 "beyond_final_top_k": max(len(final_scored) - len(output), 0),
             },
             retrieval_mode="hierarchical_hybrid",
@@ -243,8 +280,10 @@ class HierarchicalHybridRetriever:
                 "leaf_candidate_count": len(leaf_result.candidates),
                 "merge_threshold": self.merge_threshold,
                 "min_children_to_merge": self.min_children_to_merge,
-                "merged_parent_count": len(merge_stats),
-                "merged_parent_details": merge_stats,
+                "merged_l3_to_l2_parent_count": len(l3_stats),
+                "merged_l2_to_l1_root_count": len(l2_stats),
+                "merged_parent_count": len(all_merge_stats),
+                "merged_parent_details": all_merge_stats,
                 "parent_store": "postgresql",
             },
         )
