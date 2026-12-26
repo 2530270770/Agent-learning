@@ -50,7 +50,7 @@ class HierarchicalSplitter:
             chunk_size=leaf_chunk_size,
             chunk_overlap=leaf_chunk_overlap,
             separators=["\n\n", "\n", "。", "！", "？", "；", "，", " ", ""],
-            length_function=len,
+            length_function=count_tokens,
         )
 
     @staticmethod

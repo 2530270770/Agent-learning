@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# DeepSeek V4.1 Flash 官方模型仓库
+# 与 EmbeddingModel 默认模型保持一致，避免不同 Tokenizer 导致长度口径偏差。
 TOKENIZER_REPO = "BAAI/bge-small-zh-v1.5"
 
 

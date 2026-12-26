@@ -1,6 +1,10 @@
 """为不依赖真实凭据的单元测试提供默认配置。"""
 import os
 
+import pytest
+
+from app.knowledge import token_counter
+
 
 os.environ.setdefault("OPENAI_API_KEY", "test-api-key")
 os.environ.setdefault("LLM_MODEL", "test-model")
@@ -9,10 +13,6 @@ os.environ.setdefault("TAVILY_API_KEY", "test-tavily-key")
 
 
 # 单元测试使用确定性的字符计数替身，避免依赖 Hugging Face 网络下载。
-import pytest
-
-from app.knowledge import token_counter
-
 
 class _FakeEncoding:
     def __init__(self, text: str):
