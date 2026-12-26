@@ -101,10 +101,10 @@ uv run python -m scripts.build_hierarchical_knowledge_base --backend milvus
 uv run python -m scripts.build_hierarchical_knowledge_base --backend milvus --bm25
 ```
 
-可调整切分和批大小：
+切分长度按 `BAAI/bge-small-zh-v1.5` Tokenizer 统计，单位是 Token，不是字符。默认 L2=2000 Token、L3=450 Token、L3 overlap=64 Token。可调整切分和批大小：
 
 ```powershell
-uv run python -m scripts.build_hierarchical_knowledge_base --backend milvus --bm25 --parent-chunk-size 2000 --leaf-chunk-size 500 --leaf-chunk-overlap 80 --batch-size 64
+uv run python -m scripts.build_hierarchical_knowledge_base --backend milvus --bm25 --parent-chunk-size 2000 --leaf-chunk-size 450 --leaf-chunk-overlap 64 --batch-size 64
 ```
 
 构建成功后会输出 L1/L2/L3 数量、Collection 名称和 Manifest 路径：`data/index/hierarchical_milvus_manifest.json`。

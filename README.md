@@ -7,7 +7,7 @@
 - **Agent**：LangChain `create_agent` 与 `@tool`，通过本地知识库检索工具调用 RAG Service。
 - **流式执行**：通过 LangGraph `stream_mode=["messages", "updates"]` 观察模型文本、工具调用和工具结果。
 - **会话持久化**：SQLite Checkpointer + `thread_id` 恢复多轮 Agent 状态。
-- **RAG 文档管线**：TXT / Markdown / PDF / DOCX 加载、Markdown 标题感知切分、稳定 Document / Version / Chunk ID。
+- **RAG 文档管线**：TXT / Markdown / PDF / DOCX 加载、Markdown 标题感知递归切分；使用 BGE Tokenizer 按 Token 计长，并维护稳定 Document / Version / Chunk ID。
 - **统一向量存储**：FAISS / Milvus 共用 `VectorStore` 接口；离线构建和在线检索走同一套存储抽象。
 - **检索契约**：`ChunkRecord`、`RetrievalCandidate`、`RetrievalResult`、`RetrievalTrace`。
 - **检索评估**：离线评估复用 Agent 使用的 DenseRetriever Adapter。
@@ -47,7 +47,7 @@ Agent-learning/
 ```text
 source documents
     -> app.knowledge.loader
-    -> app.knowledge.splitter
+    -> app.knowledge.splitter (BGE Tokenizer, token-based chunking)
     -> app.knowledge.pipeline (stable IDs)
     -> EmbeddingModel.encode_documents
     -> VectorRecord

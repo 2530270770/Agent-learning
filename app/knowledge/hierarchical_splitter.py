@@ -10,6 +10,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from app.knowledge.chunk_models import ChunkNode
 from app.knowledge.loader import KnowledgeDocument
+from app.knowledge.token_counter import count_tokens
 from app.knowledge.splitter import _split_markdown_sections
 
 
@@ -20,8 +21,8 @@ class HierarchicalSplitter:
         self,
         *,
         parent_chunk_size: int = 2000,
-        leaf_chunk_size: int = 500,
-        leaf_chunk_overlap: int = 80,
+        leaf_chunk_size: int = 450,
+        leaf_chunk_overlap: int = 64,
     ) -> None:
         if parent_chunk_size <= 0:
             raise ValueError("parent_chunk_size 必须大于 0")
@@ -36,14 +37,14 @@ class HierarchicalSplitter:
         self.leaf_chunk_size = leaf_chunk_size
         self.leaf_chunk_overlap = leaf_chunk_overlap
         self.chunker_version = (
-            f"hierarchical-v1:p{parent_chunk_size}:"
+            f"hierarchical-token-v2:bge-small-zh-v1.5:p{parent_chunk_size}:"
             f"l{leaf_chunk_size}:o{leaf_chunk_overlap}"
         )
         self._parent_splitter = RecursiveCharacterTextSplitter(
             chunk_size=parent_chunk_size,
             chunk_overlap=0,
             separators=["\n\n", "\n", "。", "！", "？", "；", "，", " ", ""],
-            length_function=len,
+            length_function=count_tokens,
         )
         self._leaf_splitter = RecursiveCharacterTextSplitter(
             chunk_size=leaf_chunk_size,
@@ -127,13 +128,13 @@ class HierarchicalSplitter:
             section_content = section_content.strip()
             if not section_content:
                 continue
-            for parent_text in self._parent_splitter.split_text(section_content):
-                parent_text = parent_text.strip()
-                if not parent_text:
+            # 章节路径属于实际入库文本，必须纳入 L2/L3 的 Token 长度预算。
+            section_prefix = f"【{section_path}】\n" if section_path else ""
+            parent_source = f"{section_prefix}{section_content}"
+            for parent_text in self._parent_splitter.split_text(parent_source):
+                parent_content = parent_text.strip()
+                if not parent_content:
                     continue
-                parent_content = (
-                    f"【{section_path}】\n{parent_text}" if section_path else parent_text
-                )
                 leaf_texts = [
                     part.strip()
                     for part in self._leaf_splitter.split_text(parent_content)
@@ -216,8 +217,8 @@ def split_documents_hierarchical(
     documents: Iterable[KnowledgeDocument],
     *,
     parent_chunk_size: int = 2000,
-    leaf_chunk_size: int = 500,
-    leaf_chunk_overlap: int = 80,
+    leaf_chunk_size: int = 450,
+    leaf_chunk_overlap: int = 64,
 ) -> list[ChunkNode]:
     return HierarchicalSplitter(
         parent_chunk_size=parent_chunk_size,

@@ -7,13 +7,13 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # DeepSeek V4.1 Flash 官方模型仓库
-TOKENIZER_REPO = "deepseek-ai/DeepSeek-V4.1-Flash"
+TOKENIZER_REPO = "BAAI/bge-small-zh-v1.5"
 
 
 @lru_cache(maxsize=1) #第一次调用时加载，后续调用直接复用
 def get_tokenizer() -> Tokenizer:
     """
-    加载并缓存 DeepSeek V4.1 Tokenizer。
+    加载并缓存与文档 Embedding 模型一致的 BGE Tokenizer。
 
     第一次调用时从 Hugging Face 下载 tokenizer.json，
     后续调用复用已经加载的 Tokenizer。
@@ -23,7 +23,7 @@ def get_tokenizer() -> Tokenizer:
 
 def count_tokens(text: str) -> int:
     """
-    统计文本的 Token 数量。
+    统计文本的 Token 数量；不添加特殊 Token，长度口径与 BGE 文档编码保持一致。
 
     不添加额外的特殊 Token。
     """

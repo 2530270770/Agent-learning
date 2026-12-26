@@ -3,6 +3,8 @@ from dataclasses import dataclass, field
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
+from app.knowledge.token_counter import count_tokens
+
 from app.knowledge.loader import KnowledgeDocument
 import re
 
@@ -93,8 +95,8 @@ def _split_markdown_sections(text: str) -> list[tuple[str, str]]:
 
 def split_documents(
     documents: list[KnowledgeDocument],
-    chunk_size: int = 500,
-    chunk_overlap: int = 80,
+    chunk_size: int = 450,
+    chunk_overlap: int = 64,
 ) -> list[KnowledgeChunk]:
     """
     将文档切分为多个 Chunk。
@@ -107,13 +109,6 @@ def split_documents(
 
     if chunk_overlap < 0 or chunk_overlap >= chunk_size:
         raise ValueError("chunk_overlap 必须大于等于 0 且小于 chunk_size")
-
-    splitter = RecursiveCharacterTextSplitter(
-        chunk_size=chunk_size,
-        chunk_overlap=chunk_overlap,
-        separators=["\n\n", "\n", "。", "！", "？", "；", "，", " ", ""],
-        length_function=len,
-    )
 
     chunks = []
 
@@ -128,6 +123,14 @@ def split_documents(
             sections = [("", document.content)]
 
         for section, content in sections:
+            # 每个 Chunk 都会附带章节路径，因此把前缀计入 Token 预算。
+            prefix = f"【{section}】\n" if section else ""
+            splitter = RecursiveCharacterTextSplitter(
+                chunk_size=chunk_size,
+                chunk_overlap=chunk_overlap,
+                separators=["\n\n", "\n", "。", "！", "？", "；", "，", " ", ""],
+                length_function=lambda text, prefix=prefix: count_tokens(prefix + text),
+            )
             texts = splitter.split_text(content)
 
             for text in texts:
@@ -140,11 +143,7 @@ def split_documents(
                 if section:
                     metadata["section"] = section
 
-                chunk_content = (
-                    f"【{section}】\n{text}"
-                    if section
-                    else text
-                )
+                chunk_content = f"{prefix}{text}"
 
                 chunks.append(
                     KnowledgeChunk(

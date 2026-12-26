@@ -55,10 +55,13 @@
 
 默认参数：
 
-- `parent_chunk_size=2000`
-- `leaf_chunk_size=500`
-- `leaf_chunk_overlap=80`
-- 长度单位沿用当前项目的字符数，不是 Token 数。
+- `parent_chunk_size=2000`（Token）
+- `leaf_chunk_size=450`（Token）
+- `leaf_chunk_overlap=64`（Token）
+- 使用 `BAAI/bge-small-zh-v1.5` 对应的 Tokenizer 计长，与当前 Dense Embedding 模型保持一致；不再使用 Python `len()` 统计字符数。
+- L2/L3 的章节路径前缀也计入长度预算，避免附加章节文本导致 Chunk 超长。
+
+选择 450 Token 而不是直接设为 512，是为了给章节路径等文本留出余量，降低 BGE 模型最大输入长度附近发生截断的风险。该值是当前工程默认值，仍应通过检索评估调整。
 
 处理流程：
 
@@ -92,8 +95,8 @@ from app.knowledge.loader import load_documents
 documents = load_documents("data/raw/knowledge")
 nodes = HierarchicalSplitter(
     parent_chunk_size=2000,
-    leaf_chunk_size=500,
-    leaf_chunk_overlap=80,
+    leaf_chunk_size=450,
+    leaf_chunk_overlap=64,
 ).split_documents(documents)
 
 roots = [node for node in nodes if node.chunk_level == 1]

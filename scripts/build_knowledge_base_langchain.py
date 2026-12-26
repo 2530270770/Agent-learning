@@ -11,8 +11,8 @@ def parse_args():
         description="构建可切换 FAISS / Milvus 的知识库向量索引"
     )
     parser.add_argument("--source-dir", default="data/raw/knowledge")
-    parser.add_argument("--chunk-size", type=int, default=500)
-    parser.add_argument("--chunk-overlap", type=int, default=80)
+    parser.add_argument("--chunk-size", type=int, default=450, help="每个 Chunk 的 Token 上限（BGE Tokenizer）")
+    parser.add_argument("--chunk-overlap", type=int, default=64, help="相邻 Chunk 重叠的 Token 数")
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument(
         "--backend",

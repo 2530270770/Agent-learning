@@ -13,8 +13,8 @@ from app.knowledge.splitter import split_documents
 
 def load_and_split(
     source_dir: str | Path,
-    chunk_size: int = 500,
-    chunk_overlap: int = 80,
+    chunk_size: int = 450,
+    chunk_overlap: int = 64,
 ) -> list[Document]:
     """Load and split files, attaching deterministic source/version/chunk IDs."""
     source_root = Path(source_dir).resolve()
@@ -53,7 +53,7 @@ def load_and_split(
             relative_source.encode("utf-8")
         ).hexdigest()
         document_version_id = "ver_" + file_digest
-        chunker_version = f"recursive-char-v1:{chunk_size}:{chunk_overlap}"
+        chunker_version = f"recursive-token-v2:bge-small-zh-v1.5:{chunk_size}:{chunk_overlap}"
         identity_payload = (
             f"{document_version_id}:{chunker_version}:{chunk_index}:"
             f"{page}:{section}:{content_hash}"

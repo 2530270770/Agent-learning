@@ -10,9 +10,9 @@ def parse_args():
         description="构建 PostgreSQL ParentStore + Milvus L3 的三级知识库"
     )
     parser.add_argument("--source-dir", default="data/raw/knowledge")
-    parser.add_argument("--parent-chunk-size", type=int, default=2000)
-    parser.add_argument("--leaf-chunk-size", type=int, default=500)
-    parser.add_argument("--leaf-chunk-overlap", type=int, default=80)
+    parser.add_argument("--parent-chunk-size", type=int, default=2000, help="L2 Parent 的 Token 上限")
+    parser.add_argument("--leaf-chunk-size", type=int, default=450, help="L3 Leaf 的 Token 上限")
+    parser.add_argument("--leaf-chunk-overlap", type=int, default=64, help="相邻 L3 Leaf 重叠的 Token 数")
     parser.add_argument(
         "--embedding-batch-size", type=int, default=8,
         help="每次送入 Embedding 模型的文本数，显存紧张时可设为 4",
