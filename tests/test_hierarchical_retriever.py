@@ -99,7 +99,8 @@ def test_sibling_leaves_merge_to_parent_when_ratio_reaches_threshold():
     assert merged.rrf_score == sum(item.rrf_score for item in candidates)
     assert result.trace.parameters["merged_parent_count"] == 1
     assert retriever.parent_store.calls == [
-        (["parent"], {"tenant_id": "tenant-a"})
+        (["parent"], {"tenant_id": "tenant-a"}),
+        (["root"], {}),
     ]
 
 
