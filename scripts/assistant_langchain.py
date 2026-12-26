@@ -57,6 +57,14 @@ def _print_agent_update(update) -> None:
                 print(f"\n[Tool Result] {name}\n{preview}\n[Tool Result] 执行完成\n", flush=True)
 
 
+def _is_incomplete_tool_history_error(exc: Exception) -> bool:
+    """Identify checkpoints containing an assistant tool call without its ToolMessage."""
+    message = str(exc).lower()
+    return "tool_call_id" in message and (
+        "tool_calls" in message or "tool message" in message
+    )
+
+
 def run_agent(thread_id: str | None = None) -> None:
     os.environ.setdefault("LANGGRAPH_STRICT_MSGPACK", "true")
     from langgraph.checkpoint.sqlite import SqliteSaver
@@ -98,6 +106,16 @@ def run_agent(thread_id: str | None = None) -> None:
                     print("\n")
                 except Exception as exc:
                     print(f"\nAgent 流式请求失败：{exc}")
+                    if _is_incomplete_tool_history_error(exc):
+                        # This thread already contains an unresolved assistant tool call.
+                        # Reusing it will keep sending invalid history to the model.
+                        thread_id = str(uuid.uuid4())
+                        config = {"configurable": {"thread_id": thread_id}}
+                        print(
+                            "检测到历史会话存在未闭合的工具调用，已自动切换到新会话。"
+                            f"新 thread_id：{thread_id}",
+                            flush=True,
+                        )
     finally:
         from app.rag.factory import close_hierarchical_hybrid_retriever
 
