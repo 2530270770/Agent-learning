@@ -202,8 +202,12 @@ class HierarchicalSplitter:
                     )
                 parent_index += 1
 
+        # L2 -> L1 auto-merging needs the total number of L2 children per root.
+        root = root.model_copy(
+            update={"metadata": {**root.metadata, "parent_count": parent_index}}
+        )
         return [
-            nodes[0],
+            root,
             *sorted(
                 nodes[1:],
                 key=lambda node: (
