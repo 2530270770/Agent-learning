@@ -68,7 +68,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Compare the same RRF candidate pool before and after Cross-Encoder reranking."
     )
-    parser.add_argument("--dataset", type=Path, default=Path("eval/datasets/rag_qa_expanded.jsonl"))
+    parser.add_argument("--dataset", type=Path, default=Path("eval/datasets/rag_qa.jsonl"))
     parser.add_argument("--retrieval-path", choices=["hierarchical", "flat"], default="hierarchical")
     parser.add_argument("--top-k", type=int, nargs="+", default=[1, 3, 5])
     parser.add_argument("--candidate-multiplier", type=int, default=None)
