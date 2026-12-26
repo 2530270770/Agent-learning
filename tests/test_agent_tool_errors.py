@@ -2,6 +2,7 @@
 
 from langchain_core.messages import AIMessage, ToolMessage
 from langgraph.prebuilt import ToolNode
+from langgraph.runtime import Runtime
 
 from app.agent import tools as agent_tools
 
@@ -31,7 +32,8 @@ def test_retrieval_failure_still_produces_matching_tool_message(monkeypatch):
                     ],
                 )
             ]
-        }
+        },
+        runtime=Runtime(),
     )
 
     assert len(result["messages"]) == 1
