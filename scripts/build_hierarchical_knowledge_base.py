@@ -2,7 +2,7 @@
 
 import argparse
 
-from app.rag.hierarchical import build_hierarchical_knowledge_base
+from app.rag.hierarchical_indexing import build_hierarchical_knowledge_base
 
 
 def parse_args():

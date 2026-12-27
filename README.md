@@ -182,12 +182,15 @@ interfaces.py     Retriever / DenseRetriever / SparseVectorStore / Reranker 协�
 vector_store.py   VectorStore 协议、FAISS / Milvus 实现、过滤条件编译、create_vector_store
 retrievers.py     VectorStoreDenseRetriever 与 MilvusSparseRetriever 适配器
 hybrid.py         Dense + BM25 并发召回与 RRF
-hierarchical.py   分层建库、HierarchicalHybridRetriever 与 L3→L2→L1 Auto-merging
+hierarchical.py   HierarchicalHybridRetriever 与 L3→L2→L1 Auto-merging
+hierarchical_indexing.py  分层建库：层级校验、Embedding、PostgreSQL / Milvus 写入
 reranker.py       Cross-Encoder 与 RerankingRetriever
 parent_store.py   ParentStore 协议、PostgreSQL 实现、create_parent_store
 factory.py        组装检索器、缓存关闭入口、扁平建库入口
 service.py        RAGService：检索结果转上下文
 ```
+
+其中 `hierarchical.py` 与 `hierarchical_indexing.py` 分离：前者只负责在线检索与 Auto-merging，后者负责离线建库编排（层级校验、Embedding、PostgreSQL / Milvus 双存储写入和 Manifest）。
 
 - `VectorStore` 统一提供 `reset / add / update / delete / search / close`，上层只依赖统一 `filters` 语义。
 - Milvus 将过滤条件编译为原生标量 / JSON Filter 在数据库内执行；FAISS 没有原生元数据谓词，因此先在本地 payload 上过滤，再对符合条件的向量做精确检索。
@@ -426,7 +429,8 @@ kb-pa/
 │   │   ├── vector_store.py     # FAISS / Milvus VectorStore 与过滤条件
 │   │   ├── retrievers.py       # Dense / BM25 Sparse 适配器
 │   │   ├── hybrid.py           # 并发召回 + RRF
-│   │   ├── hierarchical.py     # 分层建库 + 分层检索 + Auto-merging
+│   │   ├── hierarchical.py     # 分层检索 + Auto-merging
+│   │   ├── hierarchical_indexing.py  # 分层建库与 Manifest
 │   │   ├── reranker.py         # Cross-Encoder 与精排包装
 │   │   ├── parent_store.py     # ParentStore 协议与 PostgreSQL 实现
 │   │   ├── factory.py          # 检索器组装、缓存管理、扁平建库
@@ -455,7 +459,7 @@ kb-pa/
 2. `app/rag/factory.py:get_reranked_hierarchical_retriever`：检索器如何组装。
 3. `app/rag/reranker.py` → `app/rag/hierarchical.py` → `app/rag/hybrid.py` → `app/rag/retrievers.py`：精排、分层合并、RRF 与双路召回。
 4. `app/rag/vector_store.py` 与 `app/rag/parent_store.py`：FAISS / Milvus / PostgreSQL 的存储边界与过滤语义。
-5. `app/knowledge/hierarchical_splitter.py` → `app/rag/hierarchical.py`：离线三级切分与建库。
+5. `app/knowledge/hierarchical_splitter.py` → `app/rag/hierarchical_indexing.py`：离线三级切分与建库。
 6. `app/rag/contracts.py` / `interfaces.py` / `service.py`：数据结构、协议与上下文组装。
 
 > `learningnote/` 和 `learning-note/` 是开发过程中的设计与实验记录，其中的模块路径已按重构后的结构更新；文中的实验结论和阶段性表述仍保持当时的语境，当前代码以本 README 的目录结构为准。

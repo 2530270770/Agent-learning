@@ -5,7 +5,7 @@ import pytest
 
 from app.knowledge.chunk_models import ChunkNode
 from app.knowledge.loader import KnowledgeDocument
-from app.rag import hierarchical as indexing
+from app.rag import hierarchical_indexing as indexing
 
 
 class FakeEmbedding:

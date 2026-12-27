@@ -19,7 +19,7 @@
 scripts/build_hierarchical_knowledge_base.py
         |
         v
-app/rag/hierarchical.py
+app/rag/hierarchical_indexing.py
         |
         +--> load_documents()
         |
@@ -53,7 +53,7 @@ app/rag/hierarchical.py
 | `app/knowledge/chunk_models.py` | L1/L2/L3 统一数据契约 |
 | `app/knowledge/hierarchical_splitter.py` | 从 KnowledgeDocument 生成三级 Chunk |
 | `app/rag/parent_store.py` | ParentStore Protocol、PostgreSQL L1/L2 CRUD 与 create_parent_store() |
-| `app/rag/hierarchical.py` | 分层建库编排、关系校验、Embedding、双存储写入和 Manifest |
+| `app/rag/hierarchical_indexing.py` | 分层建库编排、关系校验、Embedding、双存储写入和 Manifest |
 | `scripts/build_hierarchical_knowledge_base.py` | 独立 CLI 入口 |
 | `tests/test_hierarchical_indexing.py` | Fake Adapter 的 Pipeline 单元测试 |
 | `tests/test_postgres_parent_store_integration.py` | 可选真实 PostgreSQL CRUD 集成测试 |
@@ -126,8 +126,8 @@ Remove-Item Env:RUN_POSTGRES_INTEGRATION
 代码风格：
 
 ```powershell
-uv run ruff check app/rag/hierarchical.py scripts/build_hierarchical_knowledge_base.py tests/test_hierarchical_indexing.py tests/test_postgres_parent_store_integration.py
-uv run ruff format --check app/rag/hierarchical.py scripts/build_hierarchical_knowledge_base.py tests/test_hierarchical_indexing.py tests/test_postgres_parent_store_integration.py
+uv run ruff check app/rag/hierarchical_indexing.py scripts/build_hierarchical_knowledge_base.py tests/test_hierarchical_indexing.py tests/test_postgres_parent_store_integration.py
+uv run ruff format --check app/rag/hierarchical_indexing.py scripts/build_hierarchical_knowledge_base.py tests/test_hierarchical_indexing.py tests/test_postgres_parent_store_integration.py
 ```
 
 ## 7. 版本、幂等和失败语义

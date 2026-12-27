@@ -49,7 +49,8 @@ data/raw/knowledge
 | app/rag/interfaces.py | Retriever / DenseRetriever / Reranker 协议、阈值过滤与 RetrievalTrace 构造 |
 | app/rag/retrievers.py | Dense 检索适配器与 MilvusSparseRetriever：Embedding、阈值过滤、BM25 检索 |
 | app/rag/hybrid.py | 并发执行双路检索、RRF 融合、生成 Hybrid Trace |
-| app/rag/hierarchical.py | HierarchicalHybridRetriever、L3→L2→L1 Auto-merging 与分层建库 |
+| app/rag/hierarchical.py | HierarchicalHybridRetriever 与 L3→L2→L1 Auto-merging |
+| app/rag/hierarchical_indexing.py | 分层建库：层级校验、Embedding L3、PostgreSQL / Milvus 写入与 Manifest |
 | app/rag/reranker.py | Cross-Encoder Reranker 与 RerankingRetriever |
 | app/rag/contracts.py | ChunkRecord、RetrievalCandidate、RetrievalResult、Trace、VectorRecord 等数据契约 |
 | app/rag/vector_store.py | VectorStore 协议、FAISS / Milvus 存储实现与 create_vector_store |
