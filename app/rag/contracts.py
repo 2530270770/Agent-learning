@@ -178,12 +178,19 @@ def deduplicate_candidates_by_content(
                 ("acl_tags", chunk.metadata.get("acl_tags")),
             )
         )
+        # L3 leaves are content-deduplicated across parent chunks so repeated
+        # leaf text cannot inflate sibling merge ratios. L2/L1 nodes represent
+        # distinct structural contexts; preserve their stable chunk identities.
+        structural_identity = (
+            chunk.chunk_id if chunk.chunk_level < 3 else None
+        )
         key = (
             chunk.document_version_id,
             chunk.source,
             chunk.chunk_level,
             chunk.section_path,
             scope,
+            structural_identity,
             chunk.content_hash,
         )
         previous = best_by_key.get(key)
