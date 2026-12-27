@@ -10,7 +10,7 @@ from app.rag.contracts import (
     RetrievalResult,
     RetrievalTrace,
 )
-from app.rag.hybrid_retriever import HybridRetriever
+from app.rag.hybrid import HybridRetriever
 
 
 def make_result(query, rows, mode):

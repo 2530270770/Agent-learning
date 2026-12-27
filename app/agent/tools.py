@@ -8,7 +8,6 @@ from app.rag.factory import get_reranked_hierarchical_retriever
 from app.rag.service import RAGService
 from app.safe.get_json import safe_get_json
 
-
 _tavily_search = TavilySearch(
     max_results=5,
     tavily_api_key=settings.tavily_api_key,

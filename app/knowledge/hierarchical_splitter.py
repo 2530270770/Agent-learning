@@ -9,8 +9,8 @@ from collections.abc import Iterable
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from app.knowledge.chunk_models import ChunkNode
+from app.knowledge.embeddings import count_tokens
 from app.knowledge.loader import KnowledgeDocument
-from app.knowledge.token_counter import count_tokens
 from app.knowledge.splitter import _split_markdown_sections
 
 

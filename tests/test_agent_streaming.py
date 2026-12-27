@@ -1,7 +1,6 @@
 """Offline tests for Agent streaming event handling and construction."""
 from types import SimpleNamespace
 
-
 from scripts.assistant_langchain import _print_agent_update, stream_agent_events
 
 

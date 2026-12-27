@@ -3,7 +3,7 @@
 import argparse
 
 from app.config import settings
-from app.rag.indexing import build_knowledge_base
+from app.rag.factory import build_knowledge_base
 
 
 def parse_args():

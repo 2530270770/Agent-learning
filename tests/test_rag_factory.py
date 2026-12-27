@@ -1,7 +1,7 @@
 """Tests for RAG retriever construction and dependency boundaries."""
 
 import app.rag.factory as rag_factory
-from app.rag.sparse_retriever import MilvusSparseRetriever
+from app.rag.retrievers import MilvusSparseRetriever
 
 
 class FakeSparseStore:
@@ -69,7 +69,7 @@ def test_close_hybrid_retriever_closes_cached_branches_once(monkeypatch):
 
     @lru_cache(maxsize=1)
     def cached_hybrid():
-        from app.rag.hybrid_retriever import HybridRetriever
+        from app.rag.hybrid import HybridRetriever
 
         return HybridRetriever(cached_dense(), cached_sparse())
 

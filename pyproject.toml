@@ -55,3 +55,6 @@ torch = [
 name = "pytorch-cu132"
 url = "https://download.pytorch.org/whl/cu132"
 explicit = true
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

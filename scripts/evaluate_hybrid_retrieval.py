@@ -13,7 +13,12 @@ from pathlib import Path
 from time import perf_counter
 
 from app.config import settings
-from app.rag.factory import close_hybrid_retriever, get_dense_retriever, get_hybrid_retriever, get_sparse_retriever
+from app.rag.factory import (
+    close_hybrid_retriever,
+    get_dense_retriever,
+    get_hybrid_retriever,
+    get_sparse_retriever,
+)
 from eval.retrieval.metrics import aggregate_metrics, retrieval_metrics
 from scripts.evaluate_retrieval import load_dataset
 

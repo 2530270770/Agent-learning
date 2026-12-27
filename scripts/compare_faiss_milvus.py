@@ -8,8 +8,8 @@ from pathlib import Path
 from typing import Any
 
 from app.knowledge.embeddings import EmbeddingModel
-from app.rag.vector_store_factory import create_vector_store
-from app.rag.vector_store_retriever import VectorStoreDenseRetriever
+from app.rag.retrievers import VectorStoreDenseRetriever
+from app.rag.vector_store import create_vector_store
 
 
 def parse_args() -> argparse.Namespace:

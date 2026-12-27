@@ -1,8 +1,7 @@
 """Tests for stable chunk identity and content-free retrieval traces."""
 
-from app.rag.contracts import ChunkRecord, RetrievalCandidate
-from app.rag.tracing import build_retrieval_trace
-from app.rag.contracts import RetrievalTraceCandidate
+from app.rag.contracts import ChunkRecord, RetrievalCandidate, RetrievalTraceCandidate
+from app.rag.interfaces import build_retrieval_trace
 
 
 def test_legacy_chunk_identity_is_deterministic_and_content_sensitive():

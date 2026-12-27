@@ -1,5 +1,6 @@
 """Controlled Hybrid candidate-pool benchmark for multipliers 1/2/3."""
 from __future__ import annotations
+
 import argparse
 import hashlib
 import json
@@ -9,7 +10,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from app.config import settings
-from app.rag.factory import close_hybrid_retriever, get_dense_retriever, get_hybrid_retriever
+from app.rag.factory import (
+    close_hybrid_retriever,
+    get_dense_retriever,
+    get_hybrid_retriever,
+)
 from scripts.evaluate_hybrid_retrieval import evaluate_mode, sha256_file
 from scripts.evaluate_retrieval import load_dataset
 

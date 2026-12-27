@@ -58,7 +58,7 @@ def test_embedding_model_returns_unit_norm_vectors():
                 vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
             return vectors
 
-    from app.knowledge.query_embedding_cache import QueryEmbeddingCache
+    from app.knowledge.embeddings import QueryEmbeddingCache
 
     # __new__ 绕过 __init__，因此需要显式初始化 encode_query 依赖的缓存。
     model = EmbeddingModel.__new__(EmbeddingModel)

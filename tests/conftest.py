@@ -3,8 +3,7 @@ import os
 
 import pytest
 
-from app.knowledge import token_counter
-
+from app.knowledge import embeddings
 
 os.environ.setdefault("OPENAI_API_KEY", "test-api-key")
 os.environ.setdefault("LLM_MODEL", "test-model")
@@ -26,4 +25,4 @@ class _FakeTokenizer:
 
 @pytest.fixture(autouse=True)
 def use_offline_tokenizer(monkeypatch):
-    monkeypatch.setattr(token_counter, "get_tokenizer", lambda: _FakeTokenizer())
+    monkeypatch.setattr(embeddings, "get_tokenizer", lambda: _FakeTokenizer())

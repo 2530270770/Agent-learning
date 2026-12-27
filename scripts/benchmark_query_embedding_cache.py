@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import importlib.metadata
 import json
 import platform
@@ -13,8 +12,12 @@ from pathlib import Path
 from time import perf_counter
 
 from app.config import settings
-from app.knowledge.query_embedding_cache import QueryEmbeddingCache
-from app.rag.factory import close_hybrid_retriever, get_dense_retriever, get_hybrid_retriever
+from app.knowledge.embeddings import QueryEmbeddingCache
+from app.rag.factory import (
+    close_hybrid_retriever,
+    get_dense_retriever,
+    get_hybrid_retriever,
+)
 from scripts.evaluate_hybrid_retrieval import percentile, sha256_file
 from scripts.evaluate_retrieval import load_dataset
 

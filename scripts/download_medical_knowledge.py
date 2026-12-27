@@ -11,8 +11,8 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
-import json
 import html
+import json
 import re
 import urllib.request
 import xml.etree.ElementTree as ET

@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from threading import Lock
 from time import perf_counter
-from typing import Any, Protocol, Sequence, runtime_checkable
+from typing import Any, Sequence
 
 from sentence_transformers import CrossEncoder
 
@@ -14,18 +14,7 @@ from app.rag.contracts import (
     RetrievalResult,
     RetrievalTraceCandidate,
 )
-from app.rag.retriever import Retriever
-from app.rag.tracing import build_retrieval_trace
-
-
-@runtime_checkable
-class Reranker(Protocol):
-    """Score query-document pairs; larger scores must mean more relevant."""
-
-    def score(
-        self, query: str, candidates: Sequence[RetrievalCandidate]
-    ) -> list[float]:
-        ...
+from app.rag.interfaces import Reranker, Retriever, build_retrieval_trace
 
 
 class CrossEncoderReranker:

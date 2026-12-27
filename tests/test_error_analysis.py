@@ -1,5 +1,5 @@
 
-from eval.retrieval.error_analysis import analyze_query, analyze_dataset
+from eval.retrieval.error_analysis import analyze_dataset, analyze_query
 
 
 def test_analyze_query_top1_hit():

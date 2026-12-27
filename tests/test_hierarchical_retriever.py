@@ -7,7 +7,7 @@ from app.rag.contracts import (
     RetrievalResult,
     RetrievalTrace,
 )
-from app.rag.hierarchical_retriever import HierarchicalHybridRetriever
+from app.rag.hierarchical import HierarchicalHybridRetriever
 
 
 def _candidate(chunk_id, parent_id, rank, *, metadata=None):

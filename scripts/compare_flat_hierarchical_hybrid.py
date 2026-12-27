@@ -14,7 +14,7 @@ from time import perf_counter
 
 from app.config import settings
 from app.knowledge.context import format_retrieved_context, limit_context_by_tokens
-from app.knowledge.token_counter import count_tokens
+from app.knowledge.embeddings import count_tokens
 from app.rag.factory import (
     close_hierarchical_hybrid_retriever,
     close_hybrid_retriever,

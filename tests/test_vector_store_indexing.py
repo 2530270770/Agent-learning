@@ -3,8 +3,8 @@
 import numpy as np
 from langchain_core.documents import Document
 
-from app.rag import indexing
-from app.rag.vector_store_retriever import VectorStoreDenseRetriever
+from app.rag import factory as indexing
+from app.rag.retrievers import VectorStoreDenseRetriever
 
 
 class FakeEmbeddingModel:

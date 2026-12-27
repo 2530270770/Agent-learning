@@ -9,7 +9,6 @@ import pytest
 from app.rag.vector_store import (
     MilvusVectorStore,
     VectorRecord,
-    VectorSearchHit,
     _validate_batch,
 )
 
@@ -202,7 +201,7 @@ def test_milvus_existing_collection_reads_top_level_describe_fields():
         ],
     }
 
-    store = MilvusVectorStore(
+    MilvusVectorStore(
         client=client,
         collection_name="existing_chunks",
         dimension=3,

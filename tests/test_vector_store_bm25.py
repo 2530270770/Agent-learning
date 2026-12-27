@@ -1,7 +1,9 @@
 """Unit tests for Milvus BM25 sparse search and schema."""
 import sys
 from types import SimpleNamespace
+
 from app.rag.vector_store import MilvusVectorStore
+
 
 class FakeClient:
     def __init__(self): self.last_search=None
@@ -39,17 +41,37 @@ def test_sparse_search_uses_raw_text_bm25_and_filter():
 
 def test_bm25_schema_creates_analyzer_function_and_sparse_index(monkeypatch):
     class Schema:
-        def __init__(self): self.fields=[]; self.functions=[]
-        def add_field(self,**kwargs): self.fields.append(kwargs)
-        def add_function(self,fn): self.functions.append(fn)
+        def __init__(self):
+            self.fields = []
+            self.functions = []
+
+        def add_field(self, **kwargs):
+            self.fields.append(kwargs)
+
+        def add_function(self, fn):
+            self.functions.append(fn)
+
     class Indexes:
-        def __init__(self): self.items=[]
-        def add_index(self,**kwargs): self.items.append(kwargs)
+        def __init__(self):
+            self.items = []
+
+        def add_index(self, **kwargs):
+            self.items.append(kwargs)
+
     class Client(FakeClient):
-        def has_collection(self,name): return False
-        def create_schema(self,**kwargs): self.schema=Schema(); return self.schema
-        def prepare_index_params(self): self.indexes=Indexes(); return self.indexes
-        def create_collection(self,**kwargs): self.created=kwargs
+        def has_collection(self, name):
+            return False
+
+        def create_schema(self, **kwargs):
+            self.schema = Schema()
+            return self.schema
+
+        def prepare_index_params(self):
+            self.indexes = Indexes()
+            return self.indexes
+
+        def create_collection(self, **kwargs):
+            self.created = kwargs
     class Fn:
         def __init__(self,**kwargs): self.kwargs=kwargs
     monkeypatch.setitem(sys.modules,"pymilvus",SimpleNamespace(

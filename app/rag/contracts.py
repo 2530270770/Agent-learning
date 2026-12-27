@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -41,7 +42,7 @@ class ChunkRecord(BaseModel):
         metadata: dict[str, Any],
         *,
         fallback_rank: int = 0,
-    ) -> "ChunkRecord":
+    ) -> ChunkRecord:
         """Build a record from current FAISS / Milvus metadata."""
         source = str(metadata.get("source") or "unknown")
         section = metadata.get("section_path") or metadata.get("section")
@@ -194,3 +195,36 @@ class RetrievalResult(BaseModel):
     def to_legacy_dicts(self) -> list[dict[str, Any]]:
         """Compatibility projection for prompt formatting and existing metrics."""
         return [candidate.to_legacy_dict() for candidate in self.candidates]
+
+
+class VectorRecord(BaseModel):
+    """A vector plus its stable ID and backend-neutral metadata payload."""
+
+    model_config = ConfigDict(frozen=True)
+
+    id: str = Field(min_length=1)
+    embedding: list[float]
+    payload: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("embedding")
+    @classmethod
+    def validate_embedding(cls, value: list[float]) -> list[float]:
+        if not value:
+            raise ValueError("embedding 不能为空")
+        if not all(math.isfinite(float(item)) for item in value):
+            raise ValueError("embedding 必须只包含有限数值")
+        return [float(item) for item in value]
+
+
+class VectorSearchHit(BaseModel):
+    """Raw vector-store result; ranking policy belongs to Retriever."""
+
+    model_config = ConfigDict(frozen=True)
+
+    id: str
+    score: float
+    payload: dict[str, Any] = Field(default_factory=dict)
+    score_metric: Literal["IP", "COSINE", "L2", "BM25"] = "IP"
+    score_direction: Literal["higher_is_better", "lower_is_better"] = (
+        "higher_is_better"
+    )

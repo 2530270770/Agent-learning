@@ -1,12 +1,12 @@
 
+import re
 from dataclasses import dataclass, field
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from app.knowledge.token_counter import count_tokens
-
+from app.knowledge.embeddings import count_tokens
 from app.knowledge.loader import KnowledgeDocument
-import re
+
 
 @dataclass
 class KnowledgeChunk:

@@ -6,7 +6,7 @@ from app.rag.contracts import (
     RetrievalResult,
     RetrievalTrace,
 )
-from app.rag.retriever import Retriever
+from app.rag.interfaces import Retriever
 from app.rag.service import RAGService
 
 

@@ -3,7 +3,7 @@
 from app.knowledge.context import format_retrieved_context, limit_context_by_tokens
 from app.rag.contracts import RetrievalResult
 from app.rag.factory import get_reranked_hybrid_retriever
-from app.rag.retriever import Retriever
+from app.rag.interfaces import Retriever
 
 
 class RAGService:

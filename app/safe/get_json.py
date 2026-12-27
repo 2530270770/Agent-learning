@@ -1,4 +1,6 @@
 import requests
+
+
 def safe_get_json(url: str, params: dict) -> dict:
     """安全地请求 API，避免网络异常直接中断 Agent。"""
 

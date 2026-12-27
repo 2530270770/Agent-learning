@@ -1,6 +1,7 @@
 """Unit tests for standalone BM25 Sparse Retriever."""
-from app.rag.sparse_retriever import MilvusSparseRetriever
+from app.rag.retrievers import MilvusSparseRetriever
 from app.rag.vector_store import VectorSearchHit
+
 
 class FakeStore:
     def __init__(self, hits):

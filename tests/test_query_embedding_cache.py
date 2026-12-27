@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
-from app.knowledge.query_embedding_cache import QueryEmbeddingCache
+
+from app.knowledge.embeddings import QueryEmbeddingCache
 
 
 def test_cache_hit_returns_copy_and_does_not_recompute():

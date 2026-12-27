@@ -7,7 +7,6 @@ import pytest
 
 from app.rag.vector_store import MilvusVectorStore, VectorRecord
 
-
 pytestmark = pytest.mark.skipif(
     os.getenv("RUN_MILVUS_INTEGRATION") != "1",
     reason="set RUN_MILVUS_INTEGRATION=1 to run against a real Milvus service",

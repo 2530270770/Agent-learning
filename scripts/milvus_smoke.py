@@ -5,7 +5,8 @@ from __future__ import annotations
 import argparse
 
 from app.config import settings
-from app.rag.vector_store import MilvusVectorStore, VectorRecord
+from app.rag.contracts import VectorRecord
+from app.rag.vector_store import MilvusVectorStore
 
 
 def parse_args() -> argparse.Namespace:

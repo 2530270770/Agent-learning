@@ -5,25 +5,33 @@ from app.rag.contracts import (
     RetrievalCandidate,
     RetrievalResult,
     RetrievalTrace,
+    VectorRecord,
+    VectorSearchHit,
 )
-from app.rag.dense_retriever import DenseRetriever
-from app.rag.hybrid_retriever import HybridRetriever
+from app.rag.hierarchical import HierarchicalHybridRetriever
+from app.rag.hybrid import HybridRetriever
+from app.rag.interfaces import DenseRetriever, Reranker, Retriever
 from app.rag.parent_store import ParentStore
 from app.rag.reranker import (
     CrossEncoderReranker,
-    Reranker,
     RerankingRetriever,
 )
-from app.rag.retriever import Retriever
-from app.rag.sparse_retriever import MilvusSparseRetriever
-from app.rag.vector_store import VectorRecord, VectorSearchHit, VectorStore
+from app.rag.retrievers import MilvusSparseRetriever, VectorStoreDenseRetriever
+from app.rag.vector_store import (
+    FaissVectorStore,
+    MilvusVectorStore,
+    VectorStore,
+)
 
 __all__ = [
     "ChunkRecord",
     "CrossEncoderReranker",
     "DenseRetriever",
+    "FaissVectorStore",
+    "HierarchicalHybridRetriever",
     "HybridRetriever",
     "MilvusSparseRetriever",
+    "MilvusVectorStore",
     "ParentStore",
     "Reranker",
     "RerankingRetriever",
@@ -34,4 +42,5 @@ __all__ = [
     "VectorRecord",
     "VectorSearchHit",
     "VectorStore",
+    "VectorStoreDenseRetriever",
 ]

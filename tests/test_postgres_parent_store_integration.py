@@ -7,8 +7,7 @@ import pytest
 
 from app.knowledge.hierarchical_splitter import HierarchicalSplitter
 from app.knowledge.loader import KnowledgeDocument
-from app.rag.parent_store_factory import create_parent_store
-
+from app.rag.parent_store import create_parent_store
 
 pytestmark = pytest.mark.skipif(
     os.getenv("RUN_POSTGRES_INTEGRATION") != "1",

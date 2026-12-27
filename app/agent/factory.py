@@ -4,7 +4,6 @@ from langchain.agents import create_agent
 from app.agent.llm import get_chat_model
 from app.agent.tools import get_weather, retrieve_information, web_search
 
-
 SYSTEM_PROMPT = """你是一个智能知识助手。
 当用户询问本地知识库中的内部资料时，优先使用 retrieve_information。
 当用户询问最新消息、实时信息、互联网公开资料或知识库之外的信息时，使用 web_search。

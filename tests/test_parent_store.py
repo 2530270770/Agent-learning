@@ -9,8 +9,7 @@ import pytest
 from app.knowledge.chunk_models import ChunkNode
 from app.knowledge.hierarchical_splitter import HierarchicalSplitter
 from app.knowledge.loader import KnowledgeDocument
-from app.rag.parent_store import ParentStore
-from app.rag.postgres_parent_store import PostgresParentStore
+from app.rag.parent_store import ParentStore, PostgresParentStore
 
 
 class InMemoryParentStore:

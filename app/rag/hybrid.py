@@ -11,9 +11,8 @@ from app.rag.contracts import (
     RetrievalResult,
     RetrievalTraceCandidate,
 )
-from app.rag.dense_retriever import DenseRetriever
-from app.rag.sparse_retriever import MilvusSparseRetriever
-from app.rag.tracing import build_retrieval_trace
+from app.rag.interfaces import DenseRetriever, build_retrieval_trace
+from app.rag.retrievers import MilvusSparseRetriever
 
 
 class HybridRetriever:

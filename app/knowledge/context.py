@@ -1,6 +1,6 @@
 from collections.abc import Callable
 
-from app.knowledge.token_counter import count_tokens
+from app.knowledge.embeddings import count_tokens
 
 
 def format_retrieved_context(results: list[dict]) -> str:
