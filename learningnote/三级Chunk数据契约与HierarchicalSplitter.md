@@ -56,12 +56,12 @@
 默认参数：
 
 - `parent_chunk_size=2000`（Token）
-- `leaf_chunk_size=800`（Token）
-- `leaf_chunk_overlap=100`（Token）
+- `leaf_chunk_size=450`（Token）
+- `leaf_chunk_overlap=64`（Token）
 - 使用 `BAAI/bge-small-zh-v1.5` 对应的 Tokenizer 计长，与当前 Dense Embedding 模型保持一致；不再使用 Python `len()` 统计字符数。
 - L2/L3 的章节路径前缀也计入长度预算，避免附加章节文本导致 Chunk 超长。
 
-当前 Dense 模型 `BAAI/bge-small-zh-v1.5` 的最大输入长度为 512 Token，800-Token 的 L3 在 Dense 编码时会发生截断；BM25 与 Reranker 仍使用完整文本。该默认值来自当前医疗语料的检索评估，后续应结合目标 Embedding 模型的上下文长度继续调整。
+选择 450 Token 而不是直接设为 512，是为了给章节路径等文本留出余量，降低 BGE 模型最大输入长度附近发生截断的风险。该值是当前工程默认值，仍应通过检索评估调整。
 
 处理流程：
 
@@ -95,8 +95,8 @@ from app.knowledge.loader import load_documents
 documents = load_documents("data/raw/knowledge")
 nodes = HierarchicalSplitter(
     parent_chunk_size=2000,
-    leaf_chunk_size=800,
-    leaf_chunk_overlap=100,
+    leaf_chunk_size=450,
+    leaf_chunk_overlap=64,
 ).split_documents(documents)
 
 roots = [node for node in nodes if node.chunk_level == 1]

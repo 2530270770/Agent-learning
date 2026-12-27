@@ -95,8 +95,8 @@ def _split_markdown_sections(text: str) -> list[tuple[str, str]]:
 
 def split_documents(
     documents: list[KnowledgeDocument],
-    chunk_size: int = 800,
-    chunk_overlap: int = 100,
+    chunk_size: int = 450,
+    chunk_overlap: int = 64,
 ) -> list[KnowledgeChunk]:
     """
     将文档切分为多个 Chunk。

@@ -13,8 +13,8 @@ from app.knowledge.splitter import split_documents
 
 def load_and_split(
     source_dir: str | Path,
-    chunk_size: int = 800,
-    chunk_overlap: int = 100,
+    chunk_size: int = 450,
+    chunk_overlap: int = 64,
 ) -> list[Document]:
     """Load and split files, attaching deterministic source/version/chunk IDs."""
     source_root = Path(source_dir).resolve()

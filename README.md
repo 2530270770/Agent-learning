@@ -157,10 +157,10 @@ $$
 
 切分与稳定 ID：
 
-- `HierarchicalSplitter` 以 BGE Tokenizer 计长：默认 L2 上限 2000 Tokens，L3 上限 800 Tokens，L3 重叠 100 Tokens。
+- `HierarchicalSplitter` 以 BGE Tokenizer 计长：默认 L2 上限 2000 Tokens，L3 上限 450 Tokens，L3 重叠 64 Tokens。
 - Markdown 文档先按标题路径切章，章节路径本身也计入 Token 预算；其他格式走通用递归切分。
 - Document ID、Version ID、Chunk ID 都由来源、内容哈希、版本、切分器版本、层级、父子关系和页码等确定性生成。相同语料和参数重复建库会得到相同 ID，可以对确定性 ID 执行 upsert，而不是产生重复数据。
-- 当前 Dense 模型 `BAAI/bge-small-zh-v1.5` 的最大输入长度为 512 Tokens；800-Token 的 L3 / 扁平 Chunk 在 Dense 编码时会被截断，BM25 与 Reranker 使用完整文本。如果要在 Dense 分支完整编码长 Chunk，需要更换支持更长上下文的 Embedding 模型。
+- 当前 Dense 模型 `BAAI/bge-small-zh-v1.5` 的最大输入长度为 512 Tokens；默认 450 Tokens 为章节路径前缀留出余量，避免 Dense 编码截断。如果后续增大 Chunk 或更换更长上下文模型，需要在检索评估中重新验证。
 
 Auto-merging 规则（`app/rag/hierarchical.py`）：
 
@@ -206,26 +206,43 @@ service.py        RAGService：检索结果转上下文
 
 - 当前医疗评估集是 `eval/datasets/rag_qa.jsonl`：12 篇健康教育文档，共 52 条 Query（36 条正样本、16 条负样本，8 条医疗近领域负样本 + 8 条领域外负样本）。详见 `eval/datasets/README.md`。
 - 当前医疗语料上的 Reranker 对照实验见 `eval/reports/Reranker重排序实验报告.md`，原始结果在 `eval/reports/reranker_medical_hierarchical.*` 和 `eval/reports/reranker_medical_flat.*`。
+- 当前医疗语料上的 Dense / Hybrid / Hierarchical 对照见 `eval/reports/Dense与HierarchicalHybrid对照实验报告.md`，原始结果在 `eval/reports/dense_vs_hierarchical_hybrid_medical.*`。
 - 其余历史报告提交于医疗语料切换之前，对应旧的 Kubernetes / Milvus / RAG 技术语料实验（`rag_qa_expanded.jsonl` 143 条或旧版 `rag_qa.jsonl` 52 条）。它们**不能**当作当前医疗语料的结果，也不能和当前医疗评估集直接横向比较。
-- 因此 6.3–6.6 节引用的是**历史实验**，用于说明检索链路的工程方法与参数效果；当前医疗语料上的其他 Dense / Hybrid 全量基线尚未重跑。
+- 因此 6.4–6.7 节引用的是**历史实验**，用于说明检索链路的工程方法与参数效果；当前医疗语料上的 Dense / Hybrid 对照见 6.3 节。
 
 ### 6.2 当前医疗语料：RRF vs RRF + Reranker
 
-报告：`eval/reports/Reranker重排序实验报告.md`。当前 `rag_qa.jsonl`（52 条 Query，36 条可回答）、3 轮重复、`BAAI/bge-reranker-v2-m3`、`candidate_multiplier=3`；12 篇医疗文档已扩充至约 89,785 字符，默认 L3 / 扁平分块上限调整为 800 / 100 Tokens，分层路径：
+报告：`eval/reports/Reranker重排序实验报告.md`。当前 `rag_qa.jsonl`（52 条 Query，36 条可回答）、3 轮重复、`BAAI/bge-reranker-v2-m3`、`candidate_multiplier=3`；12 篇医疗文档已扩充至约 89,785 字符，L3 / 扁平分块保持 450 / 64 Tokens（位于 BGE-small 512 上限内），分层路径：
 
 | K | RRF Recall | Reranked Recall | RRF MRR | Reranked MRR | RRF nDCG | Reranked nDCG |
 |---:|---:|---:|---:|---:|---:|---:|
-| 1 | 30.56% | **55.56%** | 0.3056 | **0.5556** | 0.3056 | **0.5556** |
-| 3 | 80.56% | **91.67%** | 0.5093 | **0.7083** | 0.5847 | **0.7616** |
-| 5 | 94.44% | **97.22%** | 0.5412 | **0.7208** | 0.6420 | **0.7843** |
+| 1 | 13.89% | **27.78%** | 0.1389 | **0.2778** | 0.1389 | **0.2778** |
+| 3 | 13.89% | **50.00%** | 0.1389 | **0.3750** | 0.1389 | **0.4071** |
+| 5 | 25.00% | **52.78%** | 0.1639 | **0.3819** | 0.1843 | **0.4190** |
 
-- Reranker 在扩充后的语料上同时改善 Top-1、Recall@3、Recall@5、MRR 和 nDCG，不再出现上一版实验中的 Recall@3 下降。
-- 延迟 P50 从 73.81ms 增加到 1291.53ms，P95 从 87.44ms 增加到 1485.96ms（包含检索与精排，不含 LLM）。
-- 扁平路径方向一致：Recall@1 50.00% → 55.56%，Recall@3 86.11% → 94.44%，Recall@5 91.67% → 97.22%，MRR@5 0.6731 → 0.7338。
-- 目标数字 `65.3% → 92.1%` 在当前语料与配置下仍未复现；当前分层路径 Recall@5 为 94.44% → 97.22%。
+- 分层路径上 Reranker 改善 Top-1、Recall@3、Recall@5、MRR 和 nDCG；但扁平路径没有提升。
+- 延迟 P50 从 71.58ms 增加到 1281.66ms，P95 从 85.98ms 增加到 1475.80ms（包含检索与精排，不含 LLM）。
+- 扁平路径：Recall@1 52.78% → 50.00%，Recall@3 80.56% → 77.78%，Recall@5 88.89% → 88.89%，MRR@5 0.6722 → 0.6481。
+- 目标数字 `65.3% → 92.1%` 在当前语料与配置下仍未复现；当前分层路径 Recall@5 为 25.00% → 52.78%。
 - 实验前修正了 12 条缺少中间 Markdown 标题层级的评估标签；完整说明、指标口径和复现命令见实验报告。
 
-### 6.3 历史实验：Dense / BM25 / Hybrid（旧 52 条技术语料）
+### 6.3 当前医疗语料：Dense vs Hybrid / Hierarchical Hybrid
+
+报告：`eval/reports/Dense与HierarchicalHybrid对照实验报告.md`。当前 `rag_qa.jsonl`（52 条 Query，36 条可回答）、Top-K=1/3/5、3 轮重复、关闭 Reranker、`min_score=None`；同 L3 叶块与同扁平 Chunk 下分别对照 Dense-only 与 Hybrid：
+
+| 检索方案 | Recall@1 | Recall@3 | Recall@5 | MRR@5 | nDCG@5 | P50 ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Flat Dense | 38.89% | 77.78% | 86.11% | 0.5856 | 0.6556 | 5.56 |
+| Flat Hybrid | **52.78%** | 75.00% | 86.11% | **0.6560** | **0.7073** | 9.64 |
+| Hierarchical Dense | 41.67% | **80.56%** | **86.11%** | 0.6144 | 0.6775 | 5.56 |
+| Hierarchical Hybrid | 25.00% | 47.22% | 72.22% | 0.4102 | 0.4869 | 33.76 |
+
+- 同 L3 叶块下，Hierarchical Hybrid 相对 Dense-only 明显下降：Recall@5 86.11% → 72.22%，Recall@3 80.56% → 47.22%，MRR@5 0.6144 → 0.4102。450 配置下 Auto-merging 在 47/52 条 Query 上触发，替代 324 个 L3 Leaf，父块粒度与章节级标签不匹配是主要原因。
+- 扁平路径 Hybrid 改善了 Top-1、MRR、nDCG：Recall@1 38.89% → 52.78%，MRR@5 0.5856 → 0.6560；但 Recall@5 保持 86.11%。
+- Hierarchical Hybrid 相比 Flat Hybrid Recall@5 更低（72.22% vs 86.11%），P50 延迟更高（33.76ms vs 9.64ms），平均上下文 Tokens 更高（2679.8 vs 1392.3）。
+- 本对照按最终 Top-K=5 直接检索；6.2 节 Reranker 报告中的 RRF 基线使用 15 条候选池再截断到 Top-5，两者不能直接混用。
+
+### 6.4 历史实验：Dense / BM25 / Hybrid（旧 52 条技术语料）
 
 报告：`eval/reports/hybrid_retrieval_comparison.md`。相同知识库、Top-K=1/3/5、Hybrid candidate multiplier=2、RRF k=60：
 
@@ -237,7 +254,7 @@ service.py        RAGService：检索结果转上下文
 
 结论：两路召回的差异主要体现在 Top-1 排序；RRF 不直接相加两路原始分数，而是利用排名互补性改善排序，同时保留各分支的独立 Trace。
 
-### 6.4 历史实验：RRF vs RRF + Cross-Encoder（分层检索路径）
+### 6.5 历史实验：RRF vs RRF + Cross-Encoder（分层检索路径）
 
 报告：`eval/reports/reranker_comparison.md`。`rag_qa_expanded.jsonl`（143 条，质量指标在 95 条可回答 Query 上宏平均）、3 轮重复、`BAAI/bge-reranker-v2-m3`、candidate multiplier=3，检索路径为 Hierarchical：
 
@@ -251,14 +268,14 @@ service.py        RAGService：检索结果转上下文
 - 精排的收益主要是**更好的排序**：Recall@5 不变，MRR@5 提升 0.1577，nDCG@5 提升 0.1189，Precision@1 提升 0.2316；代价是明显的 Cross-Encoder 延迟。
 - 该实验说明“候选池扩展 + 精排”能有效改善 Top-1 / 排序质量，但如果目标文档没有被召回，Reranker 无法补救。
 
-### 6.5 历史实验：候选池与 Query Embedding Cache
+### 6.6 历史实验：候选池与 Query Embedding Cache
 
 报告：`eval/reports/hybrid_candidate_benchmark.md`、`eval/reports/query_embedding_cache_benchmark.md`。
 
 - 候选池 multiplier=1/2/3 的对比中，multiplier=2 在 Recall@5、MRR 和延迟之间取得较稳妥的平衡；项目默认保留 `candidate_multiplier=2`，Reranker 阶段再扩大候选池。
 - Query Embedding Cache（143 条不重复 Query，容量 512）在重复 Query 场景下，Hybrid 检索 P50 从 `29.28 ms` 降到 `7.24 ms`；冷启动场景基本无损。缓存只保存 Query 向量，不缓存检索结果，避免改变检索语义。
 
-### 6.6 历史实验：Flat Hybrid vs Hierarchical Hybrid
+### 6.7 历史实验：Flat Hybrid vs Hierarchical Hybrid
 
 报告：`eval/reports/flat_hierarchical_comparison.md`。同一技术语料、相同 Dense/BM25/RRF 配置下的对照：
 
@@ -271,7 +288,7 @@ service.py        RAGService：检索结果转上下文
 - 这个对照说明层级检索不是“无条件更强”：它增加了 ParentStore 访问和合并开销，也会改变候选粒度；项目保留 Flat 与 Hierarchical 两条路径，正是为了在召回、上下文完整性和延迟之间做可验证的取舍，而不是把层级结构当作默认正确。
 - 相关分析见 `learningnote/Flat Hybrid vs Hierarchical Hybrid 对照实验.md` 和 `进阶流程.md`。
 
-### 6.7 指标口径
+### 6.8 指标口径
 
 - **Precision@K / Recall@K**：按标注的 source / page / section 判定相关性；Precision 使用固定 K 作为分母。
 - **MRR**：第一个相关结果排名倒数的平均值。
@@ -406,6 +423,7 @@ uv run python -m scripts.evaluate_reranker --dataset eval/datasets/rag_qa.jsonl 
 
 - `compare_faiss_milvus.py`：FAISS / Milvus Dense top-k 一致性
 - `compare_flat_hierarchical_hybrid.py`：Flat vs Hierarchical Hybrid
+- `compare_dense_hybrid_paths.py`：Dense vs Flat / Hierarchical Hybrid
 - `benchmark_hybrid_candidates.py`：Hybrid 候选池倍数
 - `benchmark_query_embedding_cache.py`：Query Embedding Cache
 - `download_medical_knowledge.py` / `download_nidcr_patient_education.py`：语料下载辅助
@@ -457,7 +475,7 @@ kb-pa/
 │   └── config.py
 ├── eval/
 │   ├── datasets/               # 医疗评估集与数据说明
-│   ├── reports/                # 历史实验报告
+│   ├── reports/                # 实验报告（当前医疗 + 历史技术语料）
 │   └── retrieval/              # 指标与错误分析
 ├── scripts/                    # Agent、建库、评估、实验入口
 ├── tests/                      # 单元测试与可选集成测试
@@ -488,9 +506,9 @@ kb-pa/
 
 - **RRF 不使用原始分数加权**：Dense IP 与 BM25 不可直接比较，排名融合更稳定；代价是无法利用分数的精细差异。
 - **Reranker 有明确延迟成本**：Cross-Encoder 精排显著提升排序质量，但 CPU 上延迟明显；项目提供 `RERANKER_ENABLED` 和候选倍数配置，便于按场景权衡。
-- **层级检索不是默认最优**：历史对照中 Flat Hybrid 在该技术语料上 Recall / 延迟更优；分层检索的价值在于上下文组织、Auto-merging 和可扩展的父子结构，需要在具体语料上评估。
+- **层级检索不是默认最优**：当前医疗语料 450 配置下，Hierarchical Hybrid 的 Recall@5 反而低于 Hierarchical Dense 与 Flat Hybrid，延迟也更高；Auto-merging 触发过多、父块粒度与章节级标签不匹配是直接原因。分层检索的价值需要在具体语料和合并策略上调优后再判断。
 - **医疗数据规模小**：当前评估集是项目作者构造的诊断数据，不能支持临床安全、诊断准确性或真实用户体验结论；急症信号等场景应引导用户及时就医。
-- **历史报告不能与当前医疗语料混用**：6.3–6.6 节是历史技术语料实验，当前医疗语料结果见 6.2 节实验报告。
+- **历史报告不能与当前医疗语料混用**：6.4–6.7 节是历史技术语料实验，当前医疗语料结果见 6.2–6.3 节实验报告。
 - **分层索引依赖 Milvus + PostgreSQL**：FAISS 适合本地 Dense-only 索引与快速实验；BM25、Flat Hybrid 与分层检索需要 Milvus，分层建库 / 检索还需要 PostgreSQL。
 - **Agent 与 RAG 的默认路径不同**：Agent `retrieve_information` 默认走 reranked hierarchical；`RAGService()` 默认走 reranked flat hybrid，便于基线与评估复用。
 - **生产化尚未包含**：项目未实现鉴权、限流、多租户部署、可观测性平台接入和医疗合规审查；这些属于后续工程边界。
@@ -501,6 +519,7 @@ kb-pa/
 
 - [医疗健康评估集说明](eval/datasets/README.md)
 - [Reranker 重排序实验报告](eval/reports/Reranker重排序实验报告.md)
+- [Dense 与 Hierarchical Hybrid 对照实验报告](eval/reports/Dense与HierarchicalHybrid对照实验报告.md)
 - [知识库语料说明](data/raw/knowledge/README.md)
 - [三级 Chunk 数据契约与 HierarchicalSplitter](learningnote/三级Chunk数据契约与HierarchicalSplitter.md)
 - [Hierarchical Indexing Pipeline](learningnote/Hierarchical%20Indexing%20Pipeline.md)

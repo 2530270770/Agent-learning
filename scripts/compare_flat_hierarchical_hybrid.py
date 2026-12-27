@@ -123,7 +123,12 @@ def evaluate_retriever(
         for trace in final_traces
     ]
     merged_leaf_counts = [
-        int(trace["filter_reasons"].get("auto_merged_leaf_chunks", 0))
+        int(
+            trace["filter_reasons"].get(
+                "auto_merged_l3_chunks",
+                trace["filter_reasons"].get("auto_merged_leaf_chunks", 0),
+            )
+        )
         for trace in final_traces
     ]
     leaf_candidate_counts = [
@@ -157,7 +162,10 @@ def evaluate_retriever(
             ),
             "merged_parent_count": int(params.get("merged_parent_count", 0)),
             "auto_merged_leaf_chunks": int(
-                trace["filter_reasons"].get("auto_merged_leaf_chunks", 0)
+                trace["filter_reasons"].get(
+                    "auto_merged_l3_chunks",
+                    trace["filter_reasons"].get("auto_merged_leaf_chunks", 0),
+                )
             ),
             "leaf_candidate_count": int(params.get("leaf_candidate_count", 0)),
             "retrieved": [{
