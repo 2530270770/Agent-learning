@@ -126,13 +126,13 @@ def test_reranker_deduplicates_same_chunk_context_before_scoring():
     assert result.trace.parameters["duplicate_content_count"] == 1
 
 
-def test_reranker_keeps_same_text_in_different_parent_contexts():
+def test_reranker_keeps_same_text_in_different_sections():
     base = StubRetriever()
     original = make_candidate("same-a", 1)
     other_context = original.model_copy(update={
         "chunk": original.chunk.model_copy(update={
             "chunk_id": "same-b",
-            "parent_chunk_id": "another-parent",
+            "section_path": "another section",
         }),
         "rank": 2,
     })
