@@ -1,7 +1,7 @@
 # Flat Hybrid vs Hierarchical Hybrid 对照实验
 
-- 实验时间（UTC）：2026-12-27T12:25:39.632093+00:00
-- Git commit：441e312a29111e20e9a6cc1f0057e61e320f291e
+- 实验时间（UTC）：2026-12-27T13:31:32.800323+00:00
+- Git commit：7aa051d613b49429d36ecbd05e8e9c7c055c2d90
 - Dataset：`eval/datasets/rag_qa.jsonl`
 - Dataset SHA256：`da53d9b2c80c8c6b5294c3283f31bc73614c7867da6667e0fed50d8579547c59`
 - Query：52（正样本 36 / 负样本 16）
@@ -12,12 +12,12 @@
 
 | 检索方案 | K | Precision@K | Precision@Returned | Recall@K | MRR |
 |---|---:|---:|---:|---:|---:|
-| flat_hybrid | 1 | 0.0000 | 0.0000 | 0.0000 | 0.0000 |
-| flat_hybrid | 3 | 0.0000 | 0.0000 | 0.0000 | 0.0000 |
-| flat_hybrid | 5 | 0.0000 | 0.0000 | 0.0000 | 0.0000 |
-| hierarchical_hybrid | 1 | 0.6111 | 0.6111 | 0.6111 | 0.6111 |
-| hierarchical_hybrid | 3 | 0.2963 | 0.3935 | 0.8889 | 0.7454 |
-| hierarchical_hybrid | 5 | 0.1889 | 0.2486 | 0.9444 | 0.7579 |
+| flat_hybrid | 1 | 0.5278 | 0.5278 | 0.5278 | 0.5278 |
+| flat_hybrid | 3 | 0.2685 | 0.3519 | 0.8056 | 0.6528 |
+| flat_hybrid | 5 | 0.1778 | 0.2282 | 0.8889 | 0.6722 |
+| hierarchical_hybrid | 1 | 0.2500 | 0.2500 | 0.2500 | 0.2500 |
+| hierarchical_hybrid | 3 | 0.1574 | 0.1574 | 0.4722 | 0.3519 |
+| hierarchical_hybrid | 5 | 0.1444 | 0.1444 | 0.7222 | 0.4102 |
 
 ## 父节点包含答案的结构覆盖指标
 
@@ -25,30 +25,30 @@
 
 | 检索方案 | K | Precision@K | Precision@Returned | Parent Context Recall@K | MRR |
 |---|---:|---:|---:|---:|---:|
-| flat_hybrid | 1 | 0.0000 | 0.0000 | 0.0000 | 0.0000 |
-| flat_hybrid | 3 | 0.0000 | 0.0000 | 0.0000 | 0.0000 |
-| flat_hybrid | 5 | 0.0000 | 0.0000 | 0.0000 | 0.0000 |
-| hierarchical_hybrid | 1 | 0.6111 | 0.6111 | 0.6111 | 0.6111 |
-| hierarchical_hybrid | 3 | 0.2963 | 0.3935 | 0.8889 | 0.7454 |
-| hierarchical_hybrid | 5 | 0.1889 | 0.2486 | 0.9444 | 0.7579 |
+| flat_hybrid | 1 | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+| flat_hybrid | 3 | 0.8241 | 0.9907 | 1.0000 | 1.0000 |
+| flat_hybrid | 5 | 0.7778 | 0.9681 | 1.0000 | 1.0000 |
+| hierarchical_hybrid | 1 | 0.2500 | 0.2500 | 0.2500 | 0.2500 |
+| hierarchical_hybrid | 3 | 0.1574 | 0.1574 | 0.4722 | 0.3519 |
+| hierarchical_hybrid | 5 | 0.1444 | 0.1444 | 0.7222 | 0.4102 |
 
 ## 延迟与上下文成本
 
 | 检索方案 | P50 (ms) | P95 (ms) | 平均上下文 Token | P95 Token |
 |---|---:|---:|---:|---:|
-| flat_hybrid | 15.86 | 33.78 | 697.7 | 822.1 |
-| hierarchical_hybrid | 78.94 | 235.61 | 1614.8 | 2500.9 |
+| flat_hybrid | 14.89 | 27.83 | 1431.6 | 1657.8 |
+| hierarchical_hybrid | 32.17 | 43.38 | 2679.8 | 3635.3 |
 
 ## Auto-merging 统计
 
 | 指标 | Hierarchical Hybrid |
 |---|---:|
-| 发生合并的 Query 数 | 6 |
-| Query Merge Rate | 11.54% |
-| 合并 Parent 总数 | 6 |
-| 平均每 Query 合并 Parent 数 | 0.12 |
-| 被 Parent 替代的 Leaf 数 | 13 |
-| Leaf 压缩率 | 1.25% |
+| 发生合并的 Query 数 | 47 |
+| Query Merge Rate | 90.38% |
+| 合并 Parent 总数 | 161 |
+| 平均每 Query 合并 Parent 数 | 3.10 |
+| 被 Parent 替代的 Leaf 数 | 324 |
+| Leaf 压缩率 | 31.15% |
 
 ## 负样本拒答表现
 
@@ -78,10 +78,10 @@
   "embedding_model": "BAAI/bge-small-zh-v1.5",
   "embedding_dimension": 512,
   "dense_backend": "milvus",
-  "flat_dense_collection": "knowledge_chunks",
-  "flat_sparse_collection": "knowledge_chunks_sparse",
-  "hierarchical_dense_collection": "knowledge_chunks_hierarchical",
-  "hierarchical_sparse_collection": "knowledge_chunks_hierarchical_sparse",
+  "flat_dense_collection": "knowledge_chunks_rerank_medical_flat_450",
+  "flat_sparse_collection": "knowledge_chunks_rerank_medical_flat_450_sparse",
+  "hierarchical_dense_collection": "knowledge_chunks_rerank_medical_450",
+  "hierarchical_sparse_collection": "knowledge_chunks_rerank_medical_450_sparse",
   "parent_store": "PostgreSQL",
   "metric": "IP",
   "rrf_k": 60,
@@ -108,110 +108,110 @@
 
 ### flat_hybrid
 
-- `med-gum-001` answerable=True latency=14.95ms context=770 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\07-retrieval-evaluation.md :: RAG Retrieval Evaluation 指标 > 1. 为什么需要离线评估
-- `med-gum-002` answerable=True latency=14.71ms context=635 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\infra\13-timeouts.md :: Timeout 超时设计 > 实现要点与工程实践
-- `med-gum-003` answerable=True latency=17.39ms context=714 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\02-multi-query.md :: Multi-Query Retrieval 多查询检索 > 实现要点与工程实践
-- `med-tooth-001` answerable=True latency=23.75ms context=690 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\agent\16-agent-memory.md :: Agent Memory 记忆设计 > 实现要点与工程实践
-- `med-tooth-002` answerable=True latency=14.73ms context=697 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\22-query-decomposition.md :: Query Decomposition 查询分解 > 实现要点与工程实践
-- `med-tooth-003` answerable=True latency=21.81ms context=633 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\05-parent-child.md :: Parent-Child Retrieval 父子分块检索 > 建议验证
-- `med-head-001` answerable=True latency=26.71ms context=883 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\agent\01-prompt-injection-and-tool-security.md :: Agent Prompt Injection 与 Tool 安全 > 2. RAG 中的间接 Prompt Injection
-- `med-head-002` answerable=True latency=25.42ms context=696 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\kubernetes\06-probes.md :: Kubernetes Liveness、Readiness 与 Startup Probe > 核心概念
-- `med-head-003` answerable=True latency=26.31ms context=757 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\04-bm25-sparse-retrieval.md :: BM25 与 Sparse Retrieval > 3. 倒排索引
-- `med-fever-001` answerable=True latency=17.93ms context=648 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\milvus\08-shards.md :: Milvus Shards 分片 > 建议验证
-- `med-fever-002` answerable=True latency=20.11ms context=661 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\milvus\08-shards.md :: Milvus Shards 分片 > 建议验证
-- `med-fever-003` answerable=True latency=17.14ms context=643 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\13-self-rag.md :: Self-RAG 自反思检索生成 > 建议验证
-- `med-cough-001` answerable=True latency=17.28ms context=687 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\14-corrective-rag.md :: Corrective RAG 纠错式检索 > 核心概念
-- `med-cough-002` answerable=True latency=20.72ms context=576 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\milvus\04-insert-upsert-delete.md :: Milvus Insert、Upsert 与 Delete > 实现要点与工程实践
-- `med-cough-003` answerable=True latency=28.48ms context=780 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\07-contextual-retrieval.md :: Contextual Retrieval 上下文增强检索 > 实现要点与工程实践
-- `med-throat-001` answerable=True latency=20.09ms context=711 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\06-sentence-window.md :: Sentence Window Retrieval 句子窗口检索 > 核心概念
-- `med-throat-002` answerable=True latency=13.77ms context=717 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\05-hybrid-search-rrf.md :: Hybrid Retrieval 与 Reciprocal Rank Fusion（RRF） > 参考资料
-- `med-throat-003` answerable=True latency=16.61ms context=681 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\kubernetes\06-probes.md :: Kubernetes Liveness、Readiness 与 Startup Probe > 核心概念
-- `med-stomach-001` answerable=True latency=18.77ms context=739 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\02-document-chunking.md :: RAG 文档解析与 Chunking > 3. Chunk Size 与 Overlap 的权衡
-- `med-stomach-002` answerable=True latency=15.39ms context=714 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\07-contextual-retrieval.md :: Contextual Retrieval 上下文增强检索 > 实现要点与工程实践
-- `med-stomach-003` answerable=True latency=14.71ms context=612 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\07-contextual-retrieval.md :: Contextual Retrieval 上下文增强检索 > 实现要点与工程实践
-- `med-diarrhea-001` answerable=True latency=15.53ms context=639 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\infra\15-message-queue.md :: Message Queue 消息队列 > 实现要点与工程实践
-- `med-diarrhea-002` answerable=True latency=16.03ms context=678 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\18-citation-grounding.md :: RAG 引用与证据溯源 > 建议验证
-- `med-diarrhea-003` answerable=True latency=18.54ms context=755 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\milvus\01-vector-indexes.md :: Milvus 向量索引：FLAT、IVF_FLAT 与 HNSW > 1. 为什么需要索引
-- `med-bp-001` answerable=True latency=14.32ms context=695 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\01-rag-overview.md :: Retrieval-Augmented Generation（RAG）概述 > 4. 如何判断 RAG 是否有效
-- `med-bp-002` answerable=True latency=13.77ms context=642 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\agent\14-budget-control.md :: Agent Budget 与终止条件 > 实现要点与工程实践
-- `med-bp-003` answerable=True latency=16.66ms context=664 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\milvus\09-compaction.md :: Milvus Compaction 数据压缩整理 > 核心概念
-- `med-diabetes-001` answerable=True latency=18.55ms context=642 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\12-agentic-rag.md :: Agentic RAG 智能体检索 > 建议验证
-- `med-diabetes-002` answerable=True latency=24.96ms context=679 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\12-agentic-rag.md :: Agentic RAG 智能体检索 > 实现要点与工程实践
-- `med-diabetes-003` answerable=True latency=14.39ms context=706 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\24-chunk-evaluation.md :: Chunking Evaluation 分块策略评估 > 建议验证
-- `med-emergency-001` answerable=True latency=13.30ms context=722 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\15-adaptive-retrieval.md :: Adaptive Retrieval 自适应检索 > 核心概念
-- `med-emergency-002` answerable=True latency=15.49ms context=734 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\infra\13-timeouts.md :: Timeout 超时设计 > 实现要点与工程实践
-- `med-emergency-003` answerable=True latency=15.39ms context=952 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\langchain\13-human-in-the-loop.md :: LangGraph Human-in-the-Loop > 核心概念
-- `med-meds-001` answerable=True latency=14.60ms context=781 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\agent\10-tool-retry.md :: Agent Tool Retry 与幂等性 > 核心概念
-- `med-meds-002` answerable=True latency=14.78ms context=644 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\langchain\13-human-in-the-loop.md :: LangGraph Human-in-the-Loop > 核心概念
-- `med-meds-003` answerable=True latency=13.87ms context=677 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\05-parent-child.md :: Parent-Child Retrieval 父子分块检索 > 实现要点与工程实践
-- `med-neg-near-001` answerable=False latency=13.75ms context=700 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\milvus\15-range-search.md :: Milvus Range Search 范围检索 > 实现要点与工程实践
-- `med-neg-near-002` answerable=False latency=15.05ms context=632 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\agent\01-prompt-injection-and-tool-security.md :: Agent Prompt Injection 与 Tool 安全 > 3. Tool 安全原则 > 资源限制
-- `med-neg-near-003` answerable=False latency=15.17ms context=754 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\04-bm25-sparse-retrieval.md :: BM25 与 Sparse Retrieval > 4. Analyzer 的作用
-- `med-neg-near-004` answerable=False latency=15.89ms context=637 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\agent\12-observability.md :: Agent Observability 可观测性 > 实现要点与工程实践
-- `med-neg-near-005` answerable=False latency=14.40ms context=699 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\14-corrective-rag.md :: Corrective RAG 纠错式检索 > 核心概念
-- `med-neg-near-006` answerable=False latency=14.46ms context=639 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\langchain\06-text-splitters.md :: LangChain Text Splitters > 实现要点与工程实践
-- `med-neg-near-007` answerable=False latency=15.93ms context=757 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\01-rag-overview.md :: Retrieval-Augmented Generation（RAG）概述 > 4. 如何判断 RAG 是否有效
-- `med-neg-near-008` answerable=False latency=15.02ms context=633 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\infra\13-timeouts.md :: Timeout 超时设计 > 核心概念
-- `med-neg-out-001` answerable=False latency=15.42ms context=628 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\kubernetes\05-deployments-rollouts.md :: Kubernetes Deployment 与滚动更新 > 核心概念
-- `med-neg-out-002` answerable=False latency=14.15ms context=681 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\infra\06-postgres-index.md :: PostgreSQL 索引与查询计划 > 核心概念
-- `med-neg-out-003` answerable=False latency=14.62ms context=657 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\infra\03-asyncio.md :: Python asyncio 事件循环 > 核心概念
-- `med-neg-out-004` answerable=False latency=15.80ms context=787 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\milvus\01-vector-indexes.md :: Milvus 向量索引：FLAT、IVF_FLAT 与 HNSW > 1. 为什么需要索引
-- `med-neg-out-005` answerable=False latency=15.42ms context=671 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\06-reranking-and-context.md :: Reranking 与 RAG Context 构建 > 2. Bi-Encoder 与 Cross-Encoder > Cross-Encoder
-- `med-neg-out-006` answerable=False latency=16.17ms context=590 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\infra\08-compose-healthcheck.md :: Docker Compose Healthcheck 与依赖 > 核心概念
-- `med-neg-out-007` answerable=False latency=14.71ms context=695 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\infra\02-fastapi-lifecycle.md :: FastAPI Lifespan 与资源生命周期 > 实现要点与工程实践
-- `med-neg-out-008` answerable=False latency=15.12ms context=865 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\milvus\01-vector-indexes.md :: Milvus 向量索引：FLAT、IVF_FLAT 与 HNSW > 3. IVF_FLAT
+- `med-gum-001` answerable=True latency=15.36ms context=1383 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\01-口腔健康-刷牙牙龈出血与牙龈炎.md :: 刷牙时牙龈出血：常见原因、处理方法与就医信号 > 核心结论
+- `med-gum-002` answerable=True latency=12.77ms context=1355 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\01-口腔健康-刷牙牙龈出血与牙龈炎.md :: 刷牙时牙龈出血：常见原因、处理方法与就医信号 > 常见原因 > 2. 清洁方式不当
+- `med-gum-003` answerable=True latency=13.99ms context=1420 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\01-口腔健康-刷牙牙龈出血与牙龈炎.md :: 刷牙时牙龈出血：常见原因、处理方法与就医信号 > 补充知识：牙龈炎的形成、护理与评估 > 持续出血的进一步判断
+- `med-tooth-001` answerable=True latency=12.57ms context=1558 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\02-口腔健康-牙痛与牙齿敏感.md :: 牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 常见原因及线索 > 牙本质敏感
+- `med-tooth-002` answerable=True latency=15.75ms context=1511 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\02-口腔健康-牙痛与牙齿敏感.md :: 牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 核心结论
+- `med-tooth-003` answerable=True latency=13.42ms context=1271 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\02-口腔健康-牙痛与牙齿敏感.md :: 牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 何时紧急就医
+- `med-head-001` answerable=True latency=12.61ms context=1547 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\03-常见症状-头痛.md :: 头痛：常见类型、危险信号与就医准备 > 常见原因 > 紧张型头痛
+- `med-head-002` answerable=True latency=16.69ms context=1665 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\03-常见症状-头痛.md :: 头痛：常见类型、危险信号与就医准备 > 需要补充的信息
+- `med-head-003` answerable=True latency=15.87ms context=1572 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\03-常见症状-头痛.md :: 头痛：常见类型、危险信号与就医准备 > 何时预约就医
+- `med-fever-001` answerable=True latency=13.77ms context=1321 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\04-常见症状-成人发热.md :: 成人发热：体温观察、常见原因与就医时机 > 补充知识：体温解释、病程观察与退热边界 > 观察记录与感染防护
+- `med-fever-002` answerable=True latency=12.96ms context=1296 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\04-常见症状-成人发热.md :: 成人发热：体温观察、常见原因与就医时机 > 常见误区
+- `med-fever-003` answerable=True latency=18.72ms context=1447 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\04-常见症状-成人发热.md :: 成人发热：体温观察、常见原因与就医时机 > 何时尽快就医或急诊
+- `med-cough-001` answerable=True latency=13.66ms context=1336 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\05-呼吸系统-咳嗽.md :: 咳嗽：常见原因、持续时间与危险信号 > 常见原因 > 上呼吸道感染及感染后咳嗽
+- `med-cough-002` answerable=True latency=12.39ms context=1157 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\05-呼吸系统-咳嗽.md :: 咳嗽：常见原因、持续时间与危险信号 > 常见原因 > 哮喘
+- `med-cough-003` answerable=True latency=14.76ms context=1624 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\05-呼吸系统-咳嗽.md :: 咳嗽：常见原因、持续时间与危险信号 > 需要了解的信息
+- `med-throat-001` answerable=True latency=12.94ms context=1267 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\06-呼吸系统-咽喉痛.md :: 咽喉痛：病毒感染、链球菌咽炎与需要就医的情况 > 常见原因 > 病毒性咽炎
+- `med-throat-002` answerable=True latency=15.17ms context=1519 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\06-呼吸系统-咽喉痛.md :: 咽喉痛：病毒感染、链球菌咽炎与需要就医的情况 > 常见原因 > 链球菌性咽炎
+- `med-throat-003` answerable=True latency=24.03ms context=1332 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\06-呼吸系统-咽喉痛.md :: 咽喉痛：病毒感染、链球菌咽炎与需要就医的情况 > 可以做什么
+- `med-stomach-001` answerable=True latency=15.18ms context=1305 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\07-消化系统-胃痛反酸与消化不良.md :: 胃痛、反酸与消化不良：常见原因和就医判断 > 常见原因 > 功能性消化不良
+- `med-stomach-002` answerable=True latency=16.19ms context=1421 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\07-消化系统-胃痛反酸与消化不良.md :: 胃痛、反酸与消化不良：常见原因和就医判断 > 常见原因 > 胃食管反流
+- `med-stomach-003` answerable=True latency=15.12ms context=1523 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\07-消化系统-胃痛反酸与消化不良.md :: 胃痛、反酸与消化不良：常见原因和就医判断 > 补充知识：症状模式、检查与生活方式 > 场景化问答
+- `med-diarrhea-001` answerable=True latency=12.66ms context=1433 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\08-消化系统-腹泻呕吐与脱水.md :: 腹泻、呕吐与脱水：补液原则和危险信号 > 补充知识：腹泻描述、补液机制与用药边界 > 口服补液盐为什么重要
+- `med-diarrhea-002` answerable=True latency=12.83ms context=1750 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\08-消化系统-腹泻呕吐与脱水.md :: 腹泻、呕吐与脱水：补液原则和危险信号 > 补充知识：腹泻描述、补液机制与用药边界 > 场景化问答
+- `med-diarrhea-003` answerable=True latency=15.94ms context=1543 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\08-消化系统-腹泻呕吐与脱水.md :: 腹泻、呕吐与脱水：补液原则和危险信号 > 何时就医
+- `med-bp-001` answerable=True latency=16.26ms context=1652 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\09-慢性病-高血压.md :: 高血压：家庭测量、风险理解与长期管理 > 正确测量家庭血压
+- `med-bp-002` answerable=True latency=13.25ms context=1649 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\09-慢性病-高血压.md :: 高血压：家庭测量、风险理解与长期管理 > 为什么高血压容易被忽视
+- `med-bp-003` answerable=True latency=13.99ms context=1557 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\09-慢性病-高血压.md :: 高血压：家庭测量、风险理解与长期管理 > 补充知识：血压测量、长期风险与随访 > 生活方式管理的具体方向
+- `med-diabetes-001` answerable=True latency=15.20ms context=1350 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\10-慢性病-糖尿病.md :: 糖尿病：早期表现、筛查与日常管理 > 补充知识：糖尿病类型、检查解释与并发症管理 > 场景化问答
+- `med-diabetes-002` answerable=True latency=14.74ms context=1450 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\10-慢性病-糖尿病.md :: 糖尿病：早期表现、筛查与日常管理 > 补充知识：糖尿病类型、检查解释与并发症管理 > 常用检查各自反映什么
+- `med-diabetes-003` answerable=True latency=16.90ms context=1429 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\10-慢性病-糖尿病.md :: 糖尿病：早期表现、筛查与日常管理 > 日常管理
+- `med-emergency-001` answerable=True latency=15.84ms context=1390 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\11-急症识别-胸痛与卒中.md :: 急症识别：胸痛、心肌梗死与脑卒中警讯 > 胸痛危险信号
+- `med-emergency-002` answerable=True latency=14.05ms context=1589 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\11-急症识别-胸痛与卒中.md :: 急症识别：胸痛、心肌梗死与脑卒中警讯 > 脑卒中警讯：FAST
+- `med-emergency-003` answerable=True latency=13.69ms context=1311 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\11-急症识别-胸痛与卒中.md :: 急症识别：胸痛、心肌梗死与脑卒中警讯 > 现场应该做什么
+- `med-meds-001` answerable=True latency=17.16ms context=1465 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\12-用药安全-常见药物与自我用药.md :: 用药安全：非处方药、重复成分与特殊人群 > 常见风险 > 重复成分
+- `med-meds-002` answerable=True latency=13.87ms context=1485 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\12-用药安全-常见药物与自我用药.md :: 用药安全：非处方药、重复成分与特殊人群 > 常见风险 > 非甾体抗炎药（NSAIDs）
+- `med-meds-003` answerable=True latency=15.43ms context=1522 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\12-用药安全-常见药物与自我用药.md :: 用药安全：非处方药、重复成分与特殊人群 > 补充知识：药品核对、相互作用与特殊人群 > 特殊人群需要额外核对
+- `med-neg-near-001` answerable=False latency=12.69ms context=1341 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\04-常见症状-成人发热.md :: 成人发热：体温观察、常见原因与就医时机 > 补充知识：体温解释、病程观察与退热边界 > 退热处理的目标
+- `med-neg-near-002` answerable=False latency=12.08ms context=1318 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\12-用药安全-常见药物与自我用药.md :: 用药安全：非处方药、重复成分与特殊人群 > 常见风险 > 非甾体抗炎药（NSAIDs）
+- `med-neg-near-003` answerable=False latency=16.42ms context=1526 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\10-慢性病-糖尿病.md :: 糖尿病：早期表现、筛查与日常管理 > 常见表现
+- `med-neg-near-004` answerable=False latency=13.09ms context=1392 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\12-用药安全-常见药物与自我用药.md :: 用药安全：非处方药、重复成分与特殊人群 > 补充知识：药品核对、相互作用与特殊人群 > 抗生素使用与耐药
+- `med-neg-near-005` answerable=False latency=13.72ms context=1473 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\03-常见症状-头痛.md :: 头痛：常见类型、危险信号与就医准备 > 何时预约就医
+- `med-neg-near-006` answerable=False latency=15.10ms context=1423 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\10-慢性病-糖尿病.md :: 糖尿病：早期表现、筛查与日常管理 > 补充知识：糖尿病类型、检查解释与并发症管理 > 并发症筛查为什么重要
+- `med-neg-near-007` answerable=False latency=13.43ms context=1455 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\05-呼吸系统-咳嗽.md :: 咳嗽：常见原因、持续时间与危险信号 > 常见原因 > 哮喘
+- `med-neg-near-008` answerable=False latency=14.65ms context=1647 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\09-慢性病-高血压.md :: 高血压：家庭测量、风险理解与长期管理 > 补充知识：血压测量、长期风险与随访 > 生活方式管理的具体方向
+- `med-neg-out-001` answerable=False latency=13.43ms context=1146 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\12-用药安全-常见药物与自我用药.md :: 用药安全：非处方药、重复成分与特殊人群 > 常见风险 > 药物相互作用
+- `med-neg-out-002` answerable=False latency=14.71ms context=1059 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\04-常见症状-成人发热.md :: 成人发热：体温观察、常见原因与就医时机 > 补充知识：体温解释、病程观察与退热边界 > 观察记录与感染防护
+- `med-neg-out-003` answerable=False latency=13.76ms context=1238 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\11-急症识别-胸痛与卒中.md :: 急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 卒中识别要关注突然出现的功能变化
+- `med-neg-out-004` answerable=False latency=12.83ms context=1479 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\README.md :: 中文日常健康与医学知识库
+- `med-neg-out-005` answerable=False latency=14.92ms context=1248 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\11-急症识别-胸痛与卒中.md :: 急症识别：胸痛、心肌梗死与脑卒中警讯 > 脑卒中警讯：FAST
+- `med-neg-out-006` answerable=False latency=12.42ms context=1394 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\05-呼吸系统-咳嗽.md :: 咳嗽：常见原因、持续时间与危险信号 > 用户常见问法
+- `med-neg-out-007` answerable=False latency=13.52ms context=1688 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\11-急症识别-胸痛与卒中.md :: 急症识别：胸痛、心肌梗死与脑卒中警讯 > 脑卒中警讯：FAST
+- `med-neg-out-008` answerable=False latency=12.55ms context=1209 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\README.md :: 中文日常健康与医学知识库 > 内容来源与更新
 
 ### hierarchical_hybrid
 
-- `med-gum-001` answerable=True latency=67.69ms context=1339 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\01-口腔健康-刷牙牙龈出血与牙龈炎.md :: 刷牙时牙龈出血：常见原因、处理方法与就医信号 > 核心结论
-- `med-gum-002` answerable=True latency=72.70ms context=1476 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\01-口腔健康-刷牙牙龈出血与牙龈炎.md :: 刷牙时牙龈出血：常见原因、处理方法与就医信号 > 用户常见问法
-- `med-gum-003` answerable=True latency=71.34ms context=1405 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\01-口腔健康-刷牙牙龈出血与牙龈炎.md :: 刷牙时牙龈出血：常见原因、处理方法与就医信号 > 补充知识：牙龈炎的形成、护理与评估 > 持续出血的进一步判断
-- `med-tooth-001` answerable=True latency=66.39ms context=1125 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\02-口腔健康-牙痛与牙齿敏感.md :: 牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 常见原因及线索 > 牙本质敏感
-- `med-tooth-002` answerable=True latency=69.13ms context=1766 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\02-口腔健康-牙痛与牙齿敏感.md :: 牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 核心结论
-- `med-tooth-003` answerable=True latency=72.24ms context=2248 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\02-口腔健康-牙痛与牙齿敏感.md :: 牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 给问答 Agent 的回答要点
-- `med-head-001` answerable=True latency=68.15ms context=1270 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\03-常见症状-头痛.md :: 头痛：常见类型、危险信号与就医准备 > 常见原因 > 偏头痛
-- `med-head-002` answerable=True latency=72.37ms context=1700 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\03-常见症状-头痛.md :: 头痛：常见类型、危险信号与就医准备 > 核心结论
-- `med-head-003` answerable=True latency=65.30ms context=2500 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\03-常见症状-头痛.md :: 头痛：常见类型、危险信号与就医准备 > 何时预约就医
-- `med-fever-001` answerable=True latency=69.08ms context=1788 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\04-常见症状-成人发热.md :: 成人发热：体温观察、常见原因与就医时机 > 如何观察
-- `med-fever-002` answerable=True latency=69.05ms context=1421 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\04-常见症状-成人发热.md :: 成人发热：体温观察、常见原因与就医时机 > 如何观察
-- `med-fever-003` answerable=True latency=79.49ms context=1956 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\04-常见症状-成人发热.md :: 成人发热：体温观察、常见原因与就医时机 > 何时尽快就医或急诊
-- `med-cough-001` answerable=True latency=69.47ms context=1616 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\05-呼吸系统-咳嗽.md :: 咳嗽：常见原因、持续时间与危险信号 > 常见原因 > 上呼吸道感染及感染后咳嗽
-- `med-cough-002` answerable=True latency=66.56ms context=1266 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\05-呼吸系统-咳嗽.md :: 咳嗽：常见原因、持续时间与危险信号 > 常见原因 > 哮喘
-- `med-cough-003` answerable=True latency=70.44ms context=2144 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\05-呼吸系统-咳嗽.md :: 咳嗽：常见原因、持续时间与危险信号 > 需要了解的信息
-- `med-throat-001` answerable=True latency=73.35ms context=965 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\06-呼吸系统-咽喉痛.md :: 咽喉痛：病毒感染、链球菌咽炎与需要就医的情况 > 常见原因 > 病毒性咽炎
-- `med-throat-002` answerable=True latency=78.03ms context=1620 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\06-呼吸系统-咽喉痛.md :: 咽喉痛：病毒感染、链球菌咽炎与需要就医的情况 > 常见原因 > 链球菌性咽炎
-- `med-throat-003` answerable=True latency=89.67ms context=1021 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\06-呼吸系统-咽喉痛.md :: 咽喉痛：病毒感染、链球菌咽炎与需要就医的情况 > 核心结论
-- `med-stomach-001` answerable=True latency=77.76ms context=1453 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\07-消化系统-胃痛反酸与消化不良.md :: 胃痛、反酸与消化不良：常见原因和就医判断 > 常见原因 > 功能性消化不良
-- `med-stomach-002` answerable=True latency=70.36ms context=1209 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\07-消化系统-胃痛反酸与消化不良.md :: 胃痛、反酸与消化不良：常见原因和就医判断 > 常见原因 > 胃食管反流
-- `med-stomach-003` answerable=True latency=76.73ms context=2368 tokens returned=5 merged_parent=1 top1=data\raw\knowledge\07-消化系统-胃痛反酸与消化不良.md :: 胃痛、反酸与消化不良：常见原因和就医判断 > 补充知识：症状模式、检查与生活方式 > 场景化问答
-- `med-diarrhea-001` answerable=True latency=69.78ms context=1808 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\08-消化系统-腹泻呕吐与脱水.md :: 腹泻、呕吐与脱水：补液原则和危险信号 > 给问答 Agent 的回答要点
-- `med-diarrhea-002` answerable=True latency=72.73ms context=1924 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\08-消化系统-腹泻呕吐与脱水.md :: 腹泻、呕吐与脱水：补液原则和危险信号 > 脱水表现
-- `med-diarrhea-003` answerable=True latency=69.57ms context=2338 tokens returned=5 merged_parent=1 top1=data\raw\knowledge\08-消化系统-腹泻呕吐与脱水.md :: 腹泻、呕吐与脱水：补液原则和危险信号 > 补充知识：腹泻描述、补液机制与用药边界 > 场景化问答
-- `med-bp-001` answerable=True latency=67.34ms context=2215 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\09-慢性病-高血压.md :: 高血压：家庭测量、风险理解与长期管理 > 正确测量家庭血压
-- `med-bp-002` answerable=True latency=69.40ms context=2502 tokens returned=5 merged_parent=1 top1=data\raw\knowledge\09-慢性病-高血压.md :: 高血压：家庭测量、风险理解与长期管理 > 补充知识：血压测量、长期风险与随访 > 诊断需要规范测量而不是单次判断
-- `med-bp-003` answerable=True latency=76.44ms context=2581 tokens returned=5 merged_parent=1 top1=data\raw\knowledge\09-慢性病-高血压.md :: 高血压：家庭测量、风险理解与长期管理 > 日常管理
-- `med-diabetes-001` answerable=True latency=69.32ms context=1420 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\10-慢性病-糖尿病.md :: 糖尿病：早期表现、筛查与日常管理 > 用户常见问法
-- `med-diabetes-002` answerable=True latency=81.91ms context=1835 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\10-慢性病-糖尿病.md :: 糖尿病：早期表现、筛查与日常管理 > 诊断与监测
-- `med-diabetes-003` answerable=True latency=76.68ms context=2469 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\10-慢性病-糖尿病.md :: 糖尿病：早期表现、筛查与日常管理 > 补充知识：糖尿病类型、检查解释与并发症管理 > 低血糖与高血糖风险管理
-- `med-emergency-001` answerable=True latency=79.75ms context=2243 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\11-急症识别-胸痛与卒中.md :: 急症识别：胸痛、心肌梗死与脑卒中警讯 > 胸痛危险信号
-- `med-emergency-002` answerable=True latency=88.68ms context=1851 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\11-急症识别-胸痛与卒中.md :: 急症识别：胸痛、心肌梗死与脑卒中警讯 > 脑卒中警讯：FAST
-- `med-emergency-003` answerable=True latency=67.55ms context=1756 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\11-急症识别-胸痛与卒中.md :: 急症识别：胸痛、心肌梗死与脑卒中警讯 > 现场应该做什么
-- `med-meds-001` answerable=True latency=65.30ms context=1308 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\12-用药安全-常见药物与自我用药.md :: 用药安全：非处方药、重复成分与特殊人群 > 常见风险 > 重复成分
-- `med-meds-002` answerable=True latency=72.04ms context=1761 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\12-用药安全-常见药物与自我用药.md :: 用药安全：非处方药、重复成分与特殊人群 > 常见风险 > 非甾体抗炎药（NSAIDs）
-- `med-meds-003` answerable=True latency=74.83ms context=2199 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\12-用药安全-常见药物与自我用药.md :: 用药安全：非处方药、重复成分与特殊人群 > 特殊人群
-- `med-neg-near-001` answerable=False latency=72.87ms context=1904 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\04-常见症状-成人发热.md :: 成人发热：体温观察、常见原因与就医时机 > 用户常见问法
-- `med-neg-near-002` answerable=False latency=66.93ms context=1391 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\12-用药安全-常见药物与自我用药.md :: 用药安全：非处方药、重复成分与特殊人群 > 用户常见问法
-- `med-neg-near-003` answerable=False latency=76.04ms context=1930 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\04-常见症状-成人发热.md :: 成人发热：体温观察、常见原因与就医时机 > 常见原因 > 细菌感染
-- `med-neg-near-004` answerable=False latency=91.22ms context=1379 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\epfl_guidelines\epfl_guideline_1f9a19a32f70.md :: Adverse Reactions > Clinical Trials Experience
-- `med-neg-near-005` answerable=False latency=91.34ms context=657 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\03-常见症状-头痛.md :: 头痛：常见类型、危险信号与就医准备 > 何时预约就医
-- `med-neg-near-006` answerable=False latency=88.44ms context=1026 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\07-retrieval-evaluation.md :: RAG Retrieval Evaluation 指标 > 1. 为什么需要离线评估
-- `med-neg-near-007` answerable=False latency=83.30ms context=1041 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\05-呼吸系统-咳嗽.md :: 咳嗽：常见原因、持续时间与危险信号 > 常见原因 > 哮喘
-- `med-neg-near-008` answerable=False latency=88.90ms context=3052 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\09-慢性病-高血压.md :: 高血压：家庭测量、风险理解与长期管理 > 补充知识：血压测量、长期风险与随访 > 生活方式管理的具体方向
-- `med-neg-out-001` answerable=False latency=80.76ms context=799 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\kubernetes\05-deployments-rollouts.md :: Kubernetes Deployment 与滚动更新 > 核心概念
-- `med-neg-out-002` answerable=False latency=80.18ms context=871 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\infra\06-postgres-index.md :: PostgreSQL 索引与查询计划 > 核心概念
-- `med-neg-out-003` answerable=False latency=83.16ms context=827 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\infra\03-asyncio.md :: Python asyncio 事件循环 > 核心概念
-- `med-neg-out-004` answerable=False latency=80.71ms context=1612 tokens returned=5 merged_parent=1 top1=data\raw\knowledge\milvus\00-milvus-comprehensive-guide.md :: Milvus 深度技术手册：从向量数据模型到生产级检索系统 > 4. 向量索引：FLAT、IVF 与 HNSW
-- `med-neg-out-005` answerable=False latency=82.25ms context=673 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\rag\02-multi-query.md :: Multi-Query Retrieval 多查询检索 > 核心概念
-- `med-neg-out-006` answerable=False latency=75.02ms context=735 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\infra\08-compose-healthcheck.md :: Docker Compose Healthcheck 与依赖 > 核心概念
-- `med-neg-out-007` answerable=False latency=87.10ms context=701 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\infra\02-fastapi-lifecycle.md :: FastAPI Lifespan 与资源生命周期 > 实现要点与工程实践
-- `med-neg-out-008` answerable=False latency=80.95ms context=1503 tokens returned=5 merged_parent=1 top1=data\raw\knowledge\milvus\00-milvus-comprehensive-guide.md :: Milvus 深度技术手册：从向量数据模型到生产级检索系统 > 4. 向量索引：FLAT、IVF 与 HNSW
+- `med-gum-001` answerable=True latency=20.14ms context=3016 tokens returned=5 merged_parent=4 top1=data\raw\knowledge\01-口腔健康-刷牙牙龈出血与牙龈炎.md :: 刷牙时牙龈出血：常见原因、处理方法与就医信号 > 可以观察哪些线索
+- `med-gum-002` answerable=True latency=24.33ms context=3275 tokens returned=5 merged_parent=5 top1=data\raw\knowledge\01-口腔健康-刷牙牙龈出血与牙龈炎.md :: 刷牙时牙龈出血：常见原因、处理方法与就医信号 > 补充知识：牙龈炎的形成、护理与评估 > 场景化问答
+- `med-gum-003` answerable=True latency=23.07ms context=3055 tokens returned=5 merged_parent=4 top1=data\raw\knowledge\01-口腔健康-刷牙牙龈出血与牙龈炎.md :: 刷牙时牙龈出血：常见原因、处理方法与就医信号 > 核心结论
+- `med-tooth-001` answerable=True latency=24.09ms context=3111 tokens returned=5 merged_parent=5 top1=data\raw\knowledge\02-口腔健康-牙痛与牙齿敏感.md :: 牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 补充知识：疼痛特点、牙科评估与处理边界 > 疼痛特点能提供哪些线索
+- `med-tooth-002` answerable=True latency=24.34ms context=2952 tokens returned=5 merged_parent=4 top1=data\raw\knowledge\02-口腔健康-牙痛与牙齿敏感.md :: 牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 补充知识：疼痛特点、牙科评估与处理边界 > 疼痛特点能提供哪些线索
+- `med-tooth-003` answerable=True latency=24.59ms context=3006 tokens returned=5 merged_parent=4 top1=data\raw\knowledge\02-口腔健康-牙痛与牙齿敏感.md :: 牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 给问答 Agent 的回答要点
+- `med-head-001` answerable=True latency=28.07ms context=3027 tokens returned=5 merged_parent=4 top1=data\raw\knowledge\03-常见症状-头痛.md :: 头痛：常见类型、危险信号与就医准备 > 危险信号：立即急诊
+- `med-head-002` answerable=True latency=35.19ms context=2914 tokens returned=5 merged_parent=6 top1=data\raw\knowledge\03-常见症状-头痛.md :: 头痛：常见类型、危险信号与就医准备 > 需要补充的信息
+- `med-head-003` answerable=True latency=22.67ms context=3423 tokens returned=5 merged_parent=5 top1=data\raw\knowledge\03-常见症状-头痛.md :: 头痛：常见类型、危险信号与就医准备 > 补充知识：头痛评估、记录与危险分层 > 场景化问答
+- `med-fever-001` answerable=True latency=26.13ms context=3022 tokens returned=5 merged_parent=4 top1=data\raw\knowledge\04-常见症状-成人发热.md :: 成人发热：体温观察、常见原因与就医时机 > 补充知识：体温解释、病程观察与退热边界 > 场景化问答
+- `med-fever-002` answerable=True latency=29.59ms context=3126 tokens returned=5 merged_parent=5 top1=data\raw\knowledge\04-常见症状-成人发热.md :: 成人发热：体温观察、常见原因与就医时机 > 常见误区
+- `med-fever-003` answerable=True latency=26.01ms context=2850 tokens returned=5 merged_parent=3 top1=data\raw\knowledge\04-常见症状-成人发热.md :: 成人发热：体温观察、常见原因与就医时机 > 何时尽快就医或急诊
+- `med-cough-001` answerable=True latency=24.11ms context=2156 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\05-呼吸系统-咳嗽.md :: 咳嗽：常见原因、持续时间与危险信号 > 补充知识：咳嗽病程、常见诱因与检查思路 > 场景化问答
+- `med-cough-002` answerable=True latency=34.20ms context=2386 tokens returned=5 merged_parent=1 top1=data\raw\knowledge\05-呼吸系统-咳嗽.md :: 咳嗽：常见原因、持续时间与危险信号 > 危险信号
+- `med-cough-003` answerable=True latency=23.44ms context=2811 tokens returned=5 merged_parent=3 top1=data\raw\knowledge\05-呼吸系统-咳嗽.md :: 咳嗽：常见原因、持续时间与危险信号 > 危险信号
+- `med-throat-001` answerable=True latency=26.93ms context=2891 tokens returned=5 merged_parent=3 top1=data\raw\knowledge\06-呼吸系统-咽喉痛.md :: 咽喉痛：病毒感染、链球菌咽炎与需要就医的情况 > 补充知识：感染线索、支持性护理与局部并发症 > 需要警惕的局部并发症
+- `med-throat-002` answerable=True latency=34.09ms context=2214 tokens returned=5 merged_parent=2 top1=data\raw\knowledge\06-呼吸系统-咽喉痛.md :: 咽喉痛：病毒感染、链球菌咽炎与需要就医的情况 > 常见原因 > 链球菌性咽炎
+- `med-throat-003` answerable=True latency=26.93ms context=2472 tokens returned=5 merged_parent=3 top1=data\raw\knowledge\06-呼吸系统-咽喉痛.md :: 咽喉痛：病毒感染、链球菌咽炎与需要就医的情况 > 可以做什么
+- `med-stomach-001` answerable=True latency=24.78ms context=2655 tokens returned=5 merged_parent=2 top1=data\raw\knowledge\07-消化系统-胃痛反酸与消化不良.md :: 胃痛、反酸与消化不良：常见原因和就医判断 > 核心结论
+- `med-stomach-002` answerable=True latency=27.09ms context=2785 tokens returned=5 merged_parent=3 top1=data\raw\knowledge\07-消化系统-胃痛反酸与消化不良.md :: 胃痛、反酸与消化不良：常见原因和就医判断 > 生活方式建议
+- `med-stomach-003` answerable=True latency=24.93ms context=3129 tokens returned=5 merged_parent=5 top1=data\raw\knowledge\07-消化系统-胃痛反酸与消化不良.md :: 胃痛、反酸与消化不良：常见原因和就医判断 > 给问答 Agent 的回答要点
+- `med-diarrhea-001` answerable=True latency=22.23ms context=3643 tokens returned=5 merged_parent=5 top1=data\raw\knowledge\08-消化系统-腹泻呕吐与脱水.md :: 腹泻、呕吐与脱水：补液原则和危险信号 > 居家处理
+- `med-diarrhea-002` answerable=True latency=28.69ms context=3466 tokens returned=5 merged_parent=4 top1=data\raw\knowledge\08-消化系统-腹泻呕吐与脱水.md :: 腹泻、呕吐与脱水：补液原则和危险信号 > 居家处理
+- `med-diarrhea-003` answerable=True latency=24.61ms context=3545 tokens returned=5 merged_parent=5 top1=data\raw\knowledge\08-消化系统-腹泻呕吐与脱水.md :: 腹泻、呕吐与脱水：补液原则和危险信号 > 补充知识：腹泻描述、补液机制与用药边界 > 场景化问答
+- `med-bp-001` answerable=True latency=33.42ms context=3846 tokens returned=5 merged_parent=5 top1=data\raw\knowledge\09-慢性病-高血压.md :: 高血压：家庭测量、风险理解与长期管理 > 正确测量家庭血压
+- `med-bp-002` answerable=True latency=24.00ms context=3500 tokens returned=5 merged_parent=6 top1=data\raw\knowledge\09-慢性病-高血压.md :: 高血压：家庭测量、风险理解与长期管理 > 补充知识：血压测量、长期风险与随访 > 高血压为何需要长期管理
+- `med-bp-003` answerable=True latency=29.04ms context=3637 tokens returned=5 merged_parent=5 top1=data\raw\knowledge\09-慢性病-高血压.md :: 高血压：家庭测量、风险理解与长期管理 > 补充知识：血压测量、长期风险与随访 > 高血压为何需要长期管理
+- `med-diabetes-001` answerable=True latency=23.87ms context=2746 tokens returned=5 merged_parent=4 top1=data\raw\knowledge\10-慢性病-糖尿病.md :: 糖尿病：早期表现、筛查与日常管理 > 补充知识：糖尿病类型、检查解释与并发症管理 > 并发症筛查为什么重要
+- `med-diabetes-002` answerable=True latency=22.74ms context=2996 tokens returned=5 merged_parent=7 top1=data\raw\knowledge\10-慢性病-糖尿病.md :: 糖尿病：早期表现、筛查与日常管理 > 补充知识：糖尿病类型、检查解释与并发症管理 > 常用检查各自反映什么
+- `med-diabetes-003` answerable=True latency=21.95ms context=3275 tokens returned=5 merged_parent=7 top1=data\raw\knowledge\10-慢性病-糖尿病.md :: 糖尿病：早期表现、筛查与日常管理 > 补充知识：糖尿病类型、检查解释与并发症管理 > 低血糖与高血糖风险管理
+- `med-emergency-001` answerable=True latency=37.77ms context=3175 tokens returned=5 merged_parent=4 top1=data\raw\knowledge\11-急症识别-胸痛与卒中.md :: 急症识别：胸痛、心肌梗死与脑卒中警讯 > 胸痛危险信号
+- `med-emergency-002` answerable=True latency=36.49ms context=2946 tokens returned=5 merged_parent=3 top1=data\raw\knowledge\11-急症识别-胸痛与卒中.md :: 急症识别：胸痛、心肌梗死与脑卒中警讯 > 脑卒中警讯：FAST
+- `med-emergency-003` answerable=True latency=30.25ms context=3186 tokens returned=5 merged_parent=3 top1=data\raw\knowledge\11-急症识别-胸痛与卒中.md :: 急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 等待急救时的安全措施
+- `med-meds-001` answerable=True latency=26.36ms context=2228 tokens returned=5 merged_parent=1 top1=data\raw\knowledge\12-用药安全-常见药物与自我用药.md :: 用药安全：非处方药、重复成分与特殊人群 > 补充知识：药品核对、相互作用与特殊人群 > 核对药品时先看通用名和有效成分
+- `med-meds-002` answerable=True latency=34.49ms context=2707 tokens returned=5 merged_parent=2 top1=data\raw\knowledge\07-消化系统-胃痛反酸与消化不良.md :: 胃痛、反酸与消化不良：常见原因和就医判断 > 生活方式建议
+- `med-meds-003` answerable=True latency=32.25ms context=1785 tokens returned=5 merged_parent=1 top1=data\raw\knowledge\12-用药安全-常见药物与自我用药.md :: 用药安全：非处方药、重复成分与特殊人群 > 特殊人群
+- `med-neg-near-001` answerable=False latency=25.19ms context=2077 tokens returned=5 merged_parent=2 top1=data\raw\knowledge\04-常见症状-成人发热.md :: 成人发热：体温观察、常见原因与就医时机 > 常见误区
+- `med-neg-near-002` answerable=False latency=22.17ms context=2151 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\03-常见症状-头痛.md :: 头痛：常见类型、危险信号与就医准备 > 给问答 Agent 的回答要点
+- `med-neg-near-003` answerable=False latency=29.83ms context=2209 tokens returned=5 merged_parent=1 top1=data\raw\knowledge\10-慢性病-糖尿病.md :: 糖尿病：早期表现、筛查与日常管理 > 常见表现
+- `med-neg-near-004` answerable=False latency=34.06ms context=2795 tokens returned=5 merged_parent=3 top1=data\raw\knowledge\12-用药安全-常见药物与自我用药.md :: 用药安全：非处方药、重复成分与特殊人群 > 补充知识：药品核对、相互作用与特殊人群 > 抗生素使用与耐药
+- `med-neg-near-005` answerable=False latency=34.80ms context=1638 tokens returned=5 merged_parent=1 top1=data\raw\knowledge\11-急症识别-胸痛与卒中.md :: 急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 其他胸痛急症的警示表现
+- `med-neg-near-006` answerable=False latency=37.43ms context=2279 tokens returned=5 merged_parent=2 top1=data\raw\knowledge\10-慢性病-糖尿病.md :: 糖尿病：早期表现、筛查与日常管理 > 补充知识：糖尿病类型、检查解释与并发症管理 > 常用检查各自反映什么
+- `med-neg-near-007` answerable=False latency=38.98ms context=1845 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\05-呼吸系统-咳嗽.md :: 咳嗽：常见原因、持续时间与危险信号 > 补充知识：咳嗽病程、常见诱因与检查思路 > 根据病程组织判断
+- `med-neg-near-008` answerable=False latency=34.97ms context=3634 tokens returned=5 merged_parent=6 top1=data\raw\knowledge\09-慢性病-高血压.md :: 高血压：家庭测量、风险理解与长期管理 > 补充知识：血压测量、长期风险与随访 > 高血压为何需要长期管理
+- `med-neg-out-001` answerable=False latency=42.12ms context=1787 tokens returned=5 merged_parent=1 top1=data\raw\knowledge\12-用药安全-常见药物与自我用药.md :: 用药安全：非处方药、重复成分与特殊人群 > 补充知识：药品核对、相互作用与特殊人群 > 建立个人用药清单
+- `med-neg-out-002` answerable=False latency=34.67ms context=1903 tokens returned=5 merged_parent=2 top1=data\raw\knowledge\04-常见症状-成人发热.md :: 成人发热：体温观察、常见原因与就医时机 > 补充知识：体温解释、病程观察与退热边界 > 观察记录与感染防护
+- `med-neg-out-003` answerable=False latency=30.23ms context=842 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\11-急症识别-胸痛与卒中.md :: 急症识别：胸痛、心肌梗死与脑卒中警讯 > 现场应该做什么
+- `med-neg-out-004` answerable=False latency=37.09ms context=1571 tokens returned=5 merged_parent=1 top1=data\raw\knowledge\10-慢性病-糖尿病.md :: 糖尿病：早期表现、筛查与日常管理 > 补充知识：糖尿病类型、检查解释与并发症管理 > 常用检查各自反映什么
+- `med-neg-out-005` answerable=False latency=32.87ms context=2159 tokens returned=5 merged_parent=2 top1=data\raw\knowledge\11-急症识别-胸痛与卒中.md :: 急症识别：胸痛、心肌梗死与脑卒中警讯 > 脑卒中警讯：FAST
+- `med-neg-out-006` answerable=False latency=30.95ms context=2101 tokens returned=5 merged_parent=1 top1=data\raw\knowledge\11-急症识别-胸痛与卒中.md :: 急症识别：胸痛、心肌梗死与脑卒中警讯 > 脑卒中警讯：FAST
+- `med-neg-out-007` answerable=False latency=32.80ms context=1948 tokens returned=5 merged_parent=2 top1=data\raw\knowledge\11-急症识别-胸痛与卒中.md :: 急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 卒中识别要关注突然出现的功能变化
+- `med-neg-out-008` answerable=False latency=41.99ms context=1453 tokens returned=5 merged_parent=0 top1=data\raw\knowledge\README.md :: 中文日常健康与医学知识库 > 内容来源与更新
