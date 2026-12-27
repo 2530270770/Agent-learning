@@ -204,10 +204,26 @@ service.py        RAGService：检索结果转上下文
 ### 6.1 数据与报告说明（重要）
 
 - 当前医疗评估集是 `eval/datasets/rag_qa.jsonl`：12 篇健康教育文档，共 52 条 Query（36 条正样本、16 条负样本，8 条医疗近领域负样本 + 8 条领域外负样本）。详见 `eval/datasets/README.md`。
-- 仓库中 `eval/reports/` 下的报告提交于医疗语料切换之前，对应的是旧的 Kubernetes / Milvus / RAG 技术语料实验（`rag_qa_expanded.jsonl` 143 条或旧版 `rag_qa.jsonl` 52 条）。它们**不能**当作当前医疗语料的结果，也不能和当前医疗评估集直接横向比较。
-- 因此下面引用的是**已提交的历史实验**，用于说明检索链路的工程方法与参数效果；当前医疗语料尚未重新生成基线报告。重新建库后可运行第 7 节的评估命令得到新的报告。
+- 当前医疗语料上的 Reranker 对照实验见 `eval/reports/Reranker重排序实验报告.md`，原始结果在 `eval/reports/reranker_medical_hierarchical.*` 和 `eval/reports/reranker_medical_flat.*`。
+- 其余历史报告提交于医疗语料切换之前，对应旧的 Kubernetes / Milvus / RAG 技术语料实验（`rag_qa_expanded.jsonl` 143 条或旧版 `rag_qa.jsonl` 52 条）。它们**不能**当作当前医疗语料的结果，也不能和当前医疗评估集直接横向比较。
+- 因此 6.3–6.6 节引用的是**历史实验**，用于说明检索链路的工程方法与参数效果；当前医疗语料上的其他 Dense / Hybrid 全量基线尚未重跑。
 
-### 6.2 历史实验：Dense / BM25 / Hybrid（旧 52 条技术语料）
+### 6.2 当前医疗语料：RRF vs RRF + Reranker
+
+报告：`eval/reports/Reranker重排序实验报告.md`。当前 `rag_qa.jsonl`（52 条 Query，36 条可回答）、3 轮重复、`BAAI/bge-reranker-v2-m3`、`candidate_multiplier=3`，分层路径：
+
+| K | RRF Recall | Reranked Recall | RRF MRR | Reranked MRR | RRF nDCG | Reranked nDCG |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 63.89% | **80.56%** | 0.6389 | **0.8056** | 0.6389 | **0.8056** |
+| 3 | 97.22% | 94.44% | 0.7917 | **0.8704** | 0.8383 | **0.8895** |
+| 5 | 100.00% | 100.00% | 0.7986 | **0.8843** | 0.8503 | **0.9135** |
+
+- Reranker 改善 Top-1、MRR 和 nDCG；但在当前数据上 Recall@5 基线已为 100%，没有进一步提升空间，Recall@3 也因重排出现下降。
+- 延迟 P50 从 59.39ms 增加到 519.19ms，P95 从 69.96ms 增加到 569.20ms（包含检索与精排，不含 LLM）。
+- 扁平路径的结论一致：Recall@1 63.89% → 80.56%，Recall@5 100% → 100%，MRR@5 0.8148 → 0.8773。
+- 实验前修正了 12 条缺少中间 Markdown 标题层级的评估标签；完整说明、指标口径和复现命令见实验报告。
+
+### 6.3 历史实验：Dense / BM25 / Hybrid（旧 52 条技术语料）
 
 报告：`eval/reports/hybrid_retrieval_comparison.md`。相同知识库、Top-K=1/3/5、Hybrid candidate multiplier=2、RRF k=60：
 
@@ -219,7 +235,7 @@ service.py        RAGService：检索结果转上下文
 
 结论：两路召回的差异主要体现在 Top-1 排序；RRF 不直接相加两路原始分数，而是利用排名互补性改善排序，同时保留各分支的独立 Trace。
 
-### 6.3 历史实验：RRF vs RRF + Cross-Encoder（分层检索路径）
+### 6.4 历史实验：RRF vs RRF + Cross-Encoder（分层检索路径）
 
 报告：`eval/reports/reranker_comparison.md`。`rag_qa_expanded.jsonl`（143 条，质量指标在 95 条可回答 Query 上宏平均）、3 轮重复、`BAAI/bge-reranker-v2-m3`、candidate multiplier=3，检索路径为 Hierarchical：
 
@@ -233,14 +249,14 @@ service.py        RAGService：检索结果转上下文
 - 精排的收益主要是**更好的排序**：Recall@5 不变，MRR@5 提升 0.1577，nDCG@5 提升 0.1189，Precision@1 提升 0.2316；代价是明显的 Cross-Encoder 延迟。
 - 该实验说明“候选池扩展 + 精排”能有效改善 Top-1 / 排序质量，但如果目标文档没有被召回，Reranker 无法补救。
 
-### 6.4 历史实验：候选池与 Query Embedding Cache
+### 6.5 历史实验：候选池与 Query Embedding Cache
 
 报告：`eval/reports/hybrid_candidate_benchmark.md`、`eval/reports/query_embedding_cache_benchmark.md`。
 
 - 候选池 multiplier=1/2/3 的对比中，multiplier=2 在 Recall@5、MRR 和延迟之间取得较稳妥的平衡；项目默认保留 `candidate_multiplier=2`，Reranker 阶段再扩大候选池。
 - Query Embedding Cache（143 条不重复 Query，容量 512）在重复 Query 场景下，Hybrid 检索 P50 从 `29.28 ms` 降到 `7.24 ms`；冷启动场景基本无损。缓存只保存 Query 向量，不缓存检索结果，避免改变检索语义。
 
-### 6.5 历史实验：Flat Hybrid vs Hierarchical Hybrid
+### 6.6 历史实验：Flat Hybrid vs Hierarchical Hybrid
 
 报告：`eval/reports/flat_hierarchical_comparison.md`。同一技术语料、相同 Dense/BM25/RRF 配置下的对照：
 
@@ -253,7 +269,7 @@ service.py        RAGService：检索结果转上下文
 - 这个对照说明层级检索不是“无条件更强”：它增加了 ParentStore 访问和合并开销，也会改变候选粒度；项目保留 Flat 与 Hierarchical 两条路径，正是为了在召回、上下文完整性和延迟之间做可验证的取舍，而不是把层级结构当作默认正确。
 - 相关分析见 `learningnote/Flat Hybrid vs Hierarchical Hybrid 对照实验.md` 和 `进阶流程.md`。
 
-### 6.6 指标口径
+### 6.7 指标口径
 
 - **Precision@K / Recall@K**：按标注的 source / page / section 判定相关性；Precision 使用固定 K 作为分母。
 - **MRR**：第一个相关结果排名倒数的平均值。
@@ -402,7 +418,7 @@ uv run ruff check app scripts eval tests
 
 离线单元测试不依赖真实模型 API；Milvus / PostgreSQL 的真实服务集成测试默认跳过，需设置 `RUN_MILVUS_INTEGRATION=1` / `RUN_POSTGRES_INTEGRATION=1` 后运行。
 
-当前重构后的基线：`122 passed, 3 skipped`，`ruff check` 全部通过。
+当前基线：`126 passed, 3 skipped`，`ruff check` 全部通过。
 
 ---
 
@@ -472,7 +488,7 @@ kb-pa/
 - **Reranker 有明确延迟成本**：Cross-Encoder 精排显著提升排序质量，但 CPU 上延迟明显；项目提供 `RERANKER_ENABLED` 和候选倍数配置，便于按场景权衡。
 - **层级检索不是默认最优**：历史对照中 Flat Hybrid 在该技术语料上 Recall / 延迟更优；分层检索的价值在于上下文组织、Auto-merging 和可扩展的父子结构，需要在具体语料上评估。
 - **医疗数据规模小**：当前评估集是项目作者构造的诊断数据，不能支持临床安全、诊断准确性或真实用户体验结论；急症信号等场景应引导用户及时就医。
-- **当前医疗语料的指标尚需重跑**：`eval/reports/` 是历史技术语料实验，不能与医疗语料混用；本 README 的 6.2–6.5 节已明确标注。
+- **历史报告不能与当前医疗语料混用**：6.3–6.6 节是历史技术语料实验，当前医疗语料结果见 6.2 节实验报告。
 - **分层索引依赖 Milvus + PostgreSQL**：FAISS 适合本地 Dense-only 索引与快速实验；BM25、Flat Hybrid 与分层检索需要 Milvus，分层建库 / 检索还需要 PostgreSQL。
 - **Agent 与 RAG 的默认路径不同**：Agent `retrieve_information` 默认走 reranked hierarchical；`RAGService()` 默认走 reranked flat hybrid，便于基线与评估复用。
 - **生产化尚未包含**：项目未实现鉴权、限流、多租户部署、可观测性平台接入和医疗合规审查；这些属于后续工程边界。
@@ -482,6 +498,7 @@ kb-pa/
 ## 10. 参考文档
 
 - [医疗健康评估集说明](eval/datasets/README.md)
+- [Reranker 重排序实验报告](eval/reports/Reranker重排序实验报告.md)
 - [知识库语料说明](data/raw/knowledge/README.md)
 - [三级 Chunk 数据契约与 HierarchicalSplitter](learningnote/三级Chunk数据契约与HierarchicalSplitter.md)
 - [Hierarchical Indexing Pipeline](learningnote/Hierarchical%20Indexing%20Pipeline.md)

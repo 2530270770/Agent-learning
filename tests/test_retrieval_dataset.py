@@ -1,5 +1,6 @@
 """Tests for retrieval dataset schema and hierarchical Markdown labels."""
 import json
+from pathlib import Path
 
 import pytest
 
@@ -90,6 +91,13 @@ def test_load_dataset_rejects_negative_sample_with_relevant_labels(tmp_path):
     )
     with pytest.raises(ValueError, match="负样本 relevant_items 必须为空数组"):
         load_dataset(dataset)
+
+
+def test_committed_medical_dataset_labels_resolve():
+    loaded = load_dataset(Path("eval/datasets/rag_qa.jsonl"))
+
+    assert len(loaded) == 52
+    assert sum(bool(item["answerable"]) for item in loaded) == 36
 
 
 def test_negative_analysis_reports_false_positive_and_abstention_rates():

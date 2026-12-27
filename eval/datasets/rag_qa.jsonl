@@ -1,23 +1,23 @@
-{"id":"med-gum-001","query":"刷牙或使用牙线时反复牙龈出血，最常见的局部原因是什么？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/01-口腔健康-刷牙牙龈出血与牙龈炎.md","section":"刷牙时牙龈出血：常见原因、处理方法与就医信号 > 1. 牙菌斑相关牙龈炎"}]}
+{"id":"med-gum-001","query":"刷牙或使用牙线时反复牙龈出血，最常见的局部原因是什么？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/01-口腔健康-刷牙牙龈出血与牙龈炎.md","section":"刷牙时牙龈出血：常见原因、处理方法与就医信号 > 常见原因 > 1. 牙菌斑相关牙龈炎"}]}
 {"id":"med-gum-002","query":"牙龈出血了是不是应该先停止刷牙？日常清洁应该怎么调整？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/01-口腔健康-刷牙牙龈出血与牙龈炎.md","section":"刷牙时牙龈出血：常见原因、处理方法与就医信号 > 居家处理与口腔护理"}]}
 {"id":"med-gum-003","query":"如果不刷牙也会牙龈出血，而且身上容易淤青，需要注意什么？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/01-口腔健康-刷牙牙龈出血与牙龈炎.md","section":"刷牙时牙龈出血：常见原因、处理方法与就医信号 > 何时就医"}]}
-{"id":"med-tooth-001","query":"喝冷水时牙齿短暂刺痛，可能是牙本质敏感吗？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/02-口腔健康-牙痛与牙齿敏感.md","section":"牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 牙本质敏感"}]}
-{"id":"med-tooth-002","query":"牙痛在夜间加重、刺激去除后仍持续，可能提示什么问题？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/02-口腔健康-牙痛与牙齿敏感.md","section":"牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 牙髓炎或根尖周感染"}]}
+{"id":"med-tooth-001","query":"喝冷水时牙齿短暂刺痛，可能是牙本质敏感吗？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/02-口腔健康-牙痛与牙齿敏感.md","section":"牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 常见原因及线索 > 牙本质敏感"}]}
+{"id":"med-tooth-002","query":"牙痛在夜间加重、刺激去除后仍持续，可能提示什么问题？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/02-口腔健康-牙痛与牙齿敏感.md","section":"牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 常见原因及线索 > 牙髓炎或根尖周感染"}]}
 {"id":"med-tooth-003","query":"牙痛同时出现面部肿胀或吞咽困难，应该怎么处理？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/02-口腔健康-牙痛与牙齿敏感.md","section":"牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 何时紧急就医"}]}
-{"id":"med-head-001","query":"头痛伴恶心、畏光，活动后加重，可能有哪些常见解释？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/03-常见症状-头痛.md","section":"头痛：常见类型、危险信号与就医准备 > 偏头痛"}]}
+{"id":"med-head-001","query":"头痛伴恶心、畏光，活动后加重，可能有哪些常见解释？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/03-常见症状-头痛.md","section":"头痛：常见类型、危险信号与就医准备 > 常见原因 > 偏头痛"}]}
 {"id":"med-head-002","query":"突然出现从未有过的剧烈头痛，几分钟内达到高峰，需要观察什么？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/03-常见症状-头痛.md","section":"头痛：常见类型、危险信号与就医准备 > 危险信号：立即急诊"}]}
 {"id":"med-head-003","query":"头痛反复发作，是否每次都需要做 CT 或 MRI？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/03-常见症状-头痛.md","section":"头痛：常见类型、危险信号与就医准备 > 何时预约就医"}]}
 {"id":"med-fever-001","query":"成年人发烧时，除了体温还应该记录和观察哪些情况？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/04-常见症状-成人发热.md","section":"成人发热：体温观察、常见原因与就医时机 > 如何观察"}]}
 {"id":"med-fever-002","query":"退烧药让体温降下来了，是否说明感染已经好了？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/04-常见症状-成人发热.md","section":"成人发热：体温观察、常见原因与就医时机 > 常见误区"}]}
 {"id":"med-fever-003","query":"成人发热伴呼吸困难、意识混乱或尿量明显减少，应该怎么办？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/04-常见症状-成人发热.md","section":"成人发热：体温观察、常见原因与就医时机 > 何时尽快就医或急诊"}]}
-{"id":"med-cough-001","query":"感冒其他症状好转后仍然咳嗽，可能是什么原因？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/05-呼吸系统-咳嗽.md","section":"咳嗽：常见原因、持续时间与危险信号 > 上呼吸道感染及感染后咳嗽"}]}
-{"id":"med-cough-002","query":"夜间咳嗽、喘息和胸闷反复出现，可能与什么有关？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/05-呼吸系统-咳嗽.md","section":"咳嗽：常见原因、持续时间与危险信号 > 哮喘"}]}
+{"id":"med-cough-001","query":"感冒其他症状好转后仍然咳嗽，可能是什么原因？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/05-呼吸系统-咳嗽.md","section":"咳嗽：常见原因、持续时间与危险信号 > 常见原因 > 上呼吸道感染及感染后咳嗽"}]}
+{"id":"med-cough-002","query":"夜间咳嗽、喘息和胸闷反复出现，可能与什么有关？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/05-呼吸系统-咳嗽.md","section":"咳嗽：常见原因、持续时间与危险信号 > 常见原因 > 哮喘"}]}
 {"id":"med-cough-003","query":"咳嗽时痰中带血，或者同时气短胸痛，需要注意什么？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/05-呼吸系统-咳嗽.md","section":"咳嗽：常见原因、持续时间与危险信号 > 危险信号"}]}
-{"id":"med-throat-001","query":"喉咙痛同时流鼻涕、咳嗽和声音嘶哑，更常见于哪类原因？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/06-呼吸系统-咽喉痛.md","section":"咽喉痛：病毒感染、链球菌咽炎与需要就医的情况 > 病毒性咽炎"}]}
-{"id":"med-throat-002","query":"咽喉痛、发热、颈前淋巴结压痛，能仅凭这些症状确定链球菌感染吗？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/06-呼吸系统-咽喉痛.md","section":"咽喉痛：病毒感染、链球菌咽炎与需要就医的情况 > 链球菌性咽炎"}]}
+{"id":"med-throat-001","query":"喉咙痛同时流鼻涕、咳嗽和声音嘶哑，更常见于哪类原因？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/06-呼吸系统-咽喉痛.md","section":"咽喉痛：病毒感染、链球菌咽炎与需要就医的情况 > 常见原因 > 病毒性咽炎"}]}
+{"id":"med-throat-002","query":"咽喉痛、发热、颈前淋巴结压痛，能仅凭这些症状确定链球菌感染吗？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/06-呼吸系统-咽喉痛.md","section":"咽喉痛：病毒感染、链球菌咽炎与需要就医的情况 > 常见原因 > 链球菌性咽炎"}]}
 {"id":"med-throat-003","query":"咽喉痛时是否应该自行服用抗生素？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/06-呼吸系统-咽喉痛.md","section":"咽喉痛：病毒感染、链球菌咽炎与需要就医的情况 > 核心结论"}]}
-{"id":"med-stomach-001","query":"饭后上腹胀满、早饱和嗳气，可能与什么情况有关？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/07-消化系统-胃痛反酸与消化不良.md","section":"胃痛、反酸与消化不良：常见原因和就医判断 > 功能性消化不良"}]}
-{"id":"med-stomach-002","query":"反酸和烧心在饭后或平躺时加重，可能是什么原因？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/07-消化系统-胃痛反酸与消化不良.md","section":"胃痛、反酸与消化不良：常见原因和就医判断 > 胃食管反流"}]}
+{"id":"med-stomach-001","query":"饭后上腹胀满、早饱和嗳气，可能与什么情况有关？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/07-消化系统-胃痛反酸与消化不良.md","section":"胃痛、反酸与消化不良：常见原因和就医判断 > 常见原因 > 功能性消化不良"}]}
+{"id":"med-stomach-002","query":"反酸和烧心在饭后或平躺时加重，可能是什么原因？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/07-消化系统-胃痛反酸与消化不良.md","section":"胃痛、反酸与消化不良：常见原因和就医判断 > 常见原因 > 胃食管反流"}]}
 {"id":"med-stomach-003","query":"胃痛同时出现呕血、黑便或持续加重的腹痛，应该怎么做？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/07-消化系统-胃痛反酸与消化不良.md","section":"胃痛、反酸与消化不良：常见原因和就医判断 > 危险信号"}]}
 {"id":"med-diarrhea-001","query":"腹泻和呕吐时，补液应该遵循什么原则？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/08-消化系统-腹泻呕吐与脱水.md","section":"腹泻、呕吐与脱水：补液原则和危险信号 > 居家处理"}]}
 {"id":"med-diarrhea-002","query":"腹泻后口干、尿量减少、站起来头晕，可能提示什么？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/08-消化系统-腹泻呕吐与脱水.md","section":"腹泻、呕吐与脱水：补液原则和危险信号 > 脱水表现"}]}
@@ -31,8 +31,8 @@
 {"id":"med-emergency-001","query":"胸痛伴胸闷、气短、冷汗或放射痛，为什么需要警惕心血管急症？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/11-急症识别-胸痛与卒中.md","section":"急症识别：胸痛、心肌梗死与脑卒中警讯 > 胸痛危险信号"}]}
 {"id":"med-emergency-002","query":"怀疑有人发生脑卒中时，FAST 分别代表什么？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/11-急症识别-胸痛与卒中.md","section":"急症识别：胸痛、心肌梗死与脑卒中警讯 > 脑卒中警讯：FAST"}]}
 {"id":"med-emergency-003","query":"怀疑心肌梗死或脑卒中时，现场应该做什么、不应该做什么？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/11-急症识别-胸痛与卒中.md","section":"急症识别：胸痛、心肌梗死与脑卒中警讯 > 现场应该做什么"}]}
-{"id":"med-meds-001","query":"同时服用几种感冒药，为什么要检查是否含有重复成分？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/12-用药安全-常见药物与自我用药.md","section":"用药安全：非处方药、重复成分与特殊人群 > 重复成分"}]}
-{"id":"med-meds-002","query":"使用布洛芬等非甾体抗炎药时，哪些风险需要留意？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/12-用药安全-常见药物与自我用药.md","section":"用药安全：非处方药、重复成分与特殊人群 > 非甾体抗炎药（NSAIDs）"}]}
+{"id":"med-meds-001","query":"同时服用几种感冒药，为什么要检查是否含有重复成分？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/12-用药安全-常见药物与自我用药.md","section":"用药安全：非处方药、重复成分与特殊人群 > 常见风险 > 重复成分"}]}
+{"id":"med-meds-002","query":"使用布洛芬等非甾体抗炎药时，哪些风险需要留意？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/12-用药安全-常见药物与自我用药.md","section":"用药安全：非处方药、重复成分与特殊人群 > 常见风险 > 非甾体抗炎药（NSAIDs）"}]}
 {"id":"med-meds-003","query":"儿童、孕妇、老年人或有肝肾疾病的人自行用药，需要注意什么？","answerable":true,"relevant_items":[{"source":"data/raw/knowledge/12-用药安全-常见药物与自我用药.md","section":"用药安全：非处方药、重复成分与特殊人群 > 特殊人群"}]}
 {"id":"med-neg-near-001","query":"儿童不同年龄段发热时，退烧药的具体剂量和间隔应该是多少？","answerable":false,"negative_type":"near_domain","negative_reason":"现有语料仅覆盖成人发热的一般观察和就医信号，没有儿童按年龄或体重计算的用药剂量。","relevant_items":[]}
 {"id":"med-neg-near-002","query":"孕中晚期头痛时，哪些处方药可以安全使用，具体剂量是多少？","answerable":false,"negative_type":"near_domain","negative_reason":"现有头痛文档仅提示妊娠期新发严重头痛的危险信号，没有妊娠期药物选择或剂量指南。","relevant_items":[]}
