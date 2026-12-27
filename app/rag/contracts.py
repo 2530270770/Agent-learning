@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-from typing import Any, Literal
+from typing import Any, Literal, Sequence
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -151,6 +151,60 @@ class RetrievalCandidate(BaseModel):
         if self.chunk.section_path and "section" not in item:
             item["section"] = self.chunk.section_path
         return item
+
+
+def deduplicate_candidates_by_content(
+    candidates: Sequence[RetrievalCandidate],
+) -> tuple[tuple[RetrievalCandidate, ...], int]:
+    """Collapse exact duplicate chunks only when their document context also matches.
+
+    The same text may legitimately appear in different sections or parent chunks.
+    Those candidates must remain separate. For a duplicate group, retain the
+    candidate with the strongest RRF score, then the best retrieval rank.
+    """
+    best_by_key: dict[tuple[str, int, str | None, str | None, str], RetrievalCandidate] = {}
+    for candidate in candidates:
+        chunk = candidate.chunk
+        key = (
+            chunk.document_version_id,
+            chunk.chunk_level,
+            chunk.parent_chunk_id,
+            chunk.section_path,
+            chunk.content_hash,
+        )
+        previous = best_by_key.get(key)
+        if previous is None:
+            best_by_key[key] = candidate
+            continue
+        current_score = candidate.rrf_score
+        previous_score = previous.rrf_score
+        if (
+            (current_score is not None and previous_score is None)
+            or (
+                current_score is not None
+                and previous_score is not None
+                and current_score > previous_score
+            )
+            or (
+                current_score == previous_score
+                and (
+                    candidate.rank < previous.rank
+                    or (
+                        candidate.rank == previous.rank
+                        and candidate.chunk.chunk_id < previous.chunk.chunk_id
+                    )
+                )
+            )
+        ):
+            best_by_key[key] = candidate
+
+    unique = tuple(
+        sorted(
+            best_by_key.values(),
+            key=lambda item: (item.rank, item.chunk.chunk_id),
+        )
+    )
+    return unique, len(candidates) - len(unique)
 
 
 class RetrievalTraceCandidate(BaseModel):
