@@ -165,7 +165,7 @@ $$
 Auto-merging 规则（`app/rag/hierarchical.py`）：
 
 1. **L3 → L2**：把命中的 L3 按 `parent_chunk_id` 分组，读取对应的 L2 父节点；若命中的唯一子块数量 ≥ `min_children_to_merge`（默认 2），且命中比例 `retrieved_children / leaf_count` ≥ `merge_threshold`（默认 0.5），则用父节点替换这些子节点。
-2. **L2 → L1**：对上一步结果中仍为 L2 的候选重复相同逻辑，使用 `parent_count` 作为期望子节点数，生成 L1 根级候选。
+2. **L2 → L1**：对上一步结果中仍为 L2 的候选重复相同逻辑，使用 `parent_count` 作为期望子节点数；L2→L1 使用更严格的 `root_merge_threshold`（默认 0.8），生成 L1 根级候选。
 3. 合并后的候选继承被替换子节点的最小 `dense_rank` / `sparse_rank`，RRF 分数为子节点分数之和；检索 Trace 中记录每阶段合并数量与父节点明细。
 4. 未达到阈值的 L3 / L2 候选保持原样，不会丢失细粒度命中。
 
@@ -207,6 +207,7 @@ service.py        RAGService：检索结果转上下文
 - 当前医疗评估集是 `eval/datasets/rag_qa.jsonl`：12 篇健康教育文档，共 52 条 Query（36 条正样本、16 条负样本，8 条医疗近领域负样本 + 8 条领域外负样本）。详见 `eval/datasets/README.md`。
 - 当前医疗语料上的 Reranker 对照实验见 `eval/reports/Reranker重排序实验报告.md`，原始结果在 `eval/reports/reranker_medical_hierarchical.*` 和 `eval/reports/reranker_medical_flat.*`。
 - 当前医疗语料上的 Dense / Hybrid / Hierarchical 对照见 `eval/reports/Dense与HierarchicalHybrid对照实验报告.md`，原始结果在 `eval/reports/dense_vs_hierarchical_hybrid_medical.*`。
+- 三组对照的汇总报告：`eval/reports/三组检索对照实验报告.md`。
 - 其余历史报告提交于医疗语料切换之前，对应旧的 Kubernetes / Milvus / RAG 技术语料实验（`rag_qa_expanded.jsonl` 143 条或旧版 `rag_qa.jsonl` 52 条）。它们**不能**当作当前医疗语料的结果，也不能和当前医疗评估集直接横向比较。
 - 因此 6.4–6.7 节引用的是**历史实验**，用于说明检索链路的工程方法与参数效果；当前医疗语料上的 Dense / Hybrid 对照见 6.3 节。
 
@@ -216,14 +217,14 @@ service.py        RAGService：检索结果转上下文
 
 | K | RRF Recall | Reranked Recall | RRF MRR | Reranked MRR | RRF nDCG | Reranked nDCG |
 |---:|---:|---:|---:|---:|---:|---:|
-| 1 | 13.89% | **27.78%** | 0.1389 | **0.2778** | 0.1389 | **0.2778** |
-| 3 | 13.89% | **50.00%** | 0.1389 | **0.3750** | 0.1389 | **0.4071** |
-| 5 | 25.00% | **52.78%** | 0.1639 | **0.3819** | 0.1843 | **0.4190** |
+| 1 | 19.44% | **52.78%** | 0.1944 | **0.5278** | 0.1944 | **0.5278** |
+| 3 | 33.33% | **77.78%** | 0.2546 | **0.6343** | 0.2748 | **0.6710** |
+| 5 | 50.00% | **83.33%** | 0.2949 | **0.6468** | 0.3454 | **0.6937** |
 
 - 分层路径上 Reranker 改善 Top-1、Recall@3、Recall@5、MRR 和 nDCG；但扁平路径没有提升。
-- 延迟 P50 从 71.58ms 增加到 1281.66ms，P95 从 85.98ms 增加到 1475.80ms（包含检索与精排，不含 LLM）。
+- 延迟 P50 从 65.58ms 增加到 1345.54ms，P95 从 84.83ms 增加到 1528.85ms（包含检索与精排，不含 LLM）。
 - 扁平路径：Recall@1 52.78% → 50.00%，Recall@3 80.56% → 77.78%，Recall@5 88.89% → 88.89%，MRR@5 0.6722 → 0.6481。
-- 目标数字 `65.3% → 92.1%` 在当前语料与配置下仍未复现；当前分层路径 Recall@5 为 25.00% → 52.78%。
+- 目标数字 `65.3% → 92.1%` 在当前语料与配置下仍未复现；当前分层路径 Recall@5 为 50.00% → 83.33%。
 - 实验前修正了 12 条缺少中间 Markdown 标题层级的评估标签；完整说明、指标口径和复现命令见实验报告。
 
 ### 6.3 当前医疗语料：Dense vs Hybrid / Hierarchical Hybrid
@@ -232,14 +233,14 @@ service.py        RAGService：检索结果转上下文
 
 | 检索方案 | Recall@1 | Recall@3 | Recall@5 | MRR@5 | nDCG@5 | P50 ms |
 |---|---:|---:|---:|---:|---:|---:|
-| Flat Dense | 38.89% | 77.78% | 86.11% | 0.5856 | 0.6556 | 5.56 |
-| Flat Hybrid | **52.78%** | 75.00% | 86.11% | **0.6560** | **0.7073** | 9.64 |
-| Hierarchical Dense | 41.67% | **80.56%** | **86.11%** | 0.6144 | 0.6775 | 5.56 |
-| Hierarchical Hybrid | 25.00% | 47.22% | 72.22% | 0.4102 | 0.4869 | 33.76 |
+| Flat Dense | 38.89% | 77.78% | 86.11% | 0.5856 | 0.6556 | 5.49 |
+| Flat Hybrid | **52.78%** | 75.00% | 86.11% | **0.6560** | **0.7073** | 10.03 |
+| Hierarchical Dense | 41.67% | **80.56%** | **86.11%** | 0.6144 | 0.6775 | 5.77 |
+| Hierarchical Hybrid | 25.00% | 47.22% | 72.22% | 0.4102 | 0.4869 | 32.42 |
 
 - 同 L3 叶块下，Hierarchical Hybrid 相对 Dense-only 明显下降：Recall@5 86.11% → 72.22%，Recall@3 80.56% → 47.22%，MRR@5 0.6144 → 0.4102。450 配置下 Auto-merging 在 47/52 条 Query 上触发，替代 324 个 L3 Leaf，父块粒度与章节级标签不匹配是主要原因。
 - 扁平路径 Hybrid 改善了 Top-1、MRR、nDCG：Recall@1 38.89% → 52.78%，MRR@5 0.5856 → 0.6560；但 Recall@5 保持 86.11%。
-- Hierarchical Hybrid 相比 Flat Hybrid Recall@5 更低（72.22% vs 86.11%），P50 延迟更高（33.76ms vs 9.64ms），平均上下文 Tokens 更高（2679.8 vs 1392.3）。
+- Hierarchical Hybrid 相比 Flat Hybrid Recall@5 更低（72.22% vs 86.11%），P50 延迟更高（32.42ms vs 10.03ms），平均上下文 Tokens 更高（2679.8 vs 1392.3）。
 - 本对照按最终 Top-K=5 直接检索；6.2 节 Reranker 报告中的 RRF 基线使用 15 条候选池再截断到 Top-5，两者不能直接混用。
 
 ### 6.4 历史实验：Dense / BM25 / Hybrid（旧 52 条技术语料）
@@ -438,7 +439,7 @@ uv run ruff check app scripts eval tests
 
 离线单元测试不依赖真实模型 API；Milvus / PostgreSQL 的真实服务集成测试默认跳过，需设置 `RUN_MILVUS_INTEGRATION=1` / `RUN_POSTGRES_INTEGRATION=1` 后运行。
 
-当前基线：`126 passed, 3 skipped`，`ruff check` 全部通过。
+当前基线：`130 passed, 3 skipped`，`ruff check` 全部通过。
 
 ---
 
@@ -520,6 +521,7 @@ kb-pa/
 - [医疗健康评估集说明](eval/datasets/README.md)
 - [Reranker 重排序实验报告](eval/reports/Reranker重排序实验报告.md)
 - [Dense 与 Hierarchical Hybrid 对照实验报告](eval/reports/Dense与HierarchicalHybrid对照实验报告.md)
+- [三组检索对照实验报告](eval/reports/三组检索对照实验报告.md)
 - [知识库语料说明](data/raw/knowledge/README.md)
 - [三级 Chunk 数据契约与 HierarchicalSplitter](learningnote/三级Chunk数据契约与HierarchicalSplitter.md)
 - [Hierarchical Indexing Pipeline](learningnote/Hierarchical%20Indexing%20Pipeline.md)

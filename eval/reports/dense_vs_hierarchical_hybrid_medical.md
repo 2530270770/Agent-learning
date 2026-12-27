@@ -1,7 +1,7 @@
 # Dense Retrieval 与 Hierarchical Hybrid Retrieval 对照实验
 
-- 实验时间（UTC）：2026-12-27T11:42:17.298796+00:00
-- Git commit：823015149887e30249c846c7a7be88f356d7ae1f
+- 实验时间（UTC）：2026-12-27T12:49:46.480217+00:00
+- Git commit：8ed85564a1da80253ae28d7e9640ee4e831cc922
 - Dataset：`eval/datasets/rag_qa.jsonl`
 - Dataset SHA256：`da53d9b2c80c8c6b5294c3283f31bc73614c7867da6667e0fed50d8579547c59`
 - Query：52（正样本 36 / 负样本 16）
@@ -54,10 +54,10 @@
 
 | 检索方案 | P50 ms | P95 ms | 平均 ms | 平均上下文 Tokens |
 |---|---:|---:|---:|---:|
-| flat_dense | 5.56 | 6.50 | 5.67 | 1312.2 |
-| flat_hybrid | 9.64 | 11.62 | 9.90 | 1392.3 |
-| hierarchical_dense | 5.56 | 6.37 | 5.68 | 1579.2 |
-| hierarchical_hybrid | 33.76 | 48.86 | 35.13 | 2679.8 |
+| flat_dense | 5.49 | 7.29 | 5.83 | 1312.2 |
+| flat_hybrid | 10.03 | 12.84 | 10.45 | 1392.3 |
+| hierarchical_dense | 5.77 | 7.53 | 6.16 | 1579.2 |
+| hierarchical_hybrid | 32.42 | 42.10 | 32.58 | 2679.8 |
 
 ## Auto-merging 统计（Hierarchical Hybrid）
 

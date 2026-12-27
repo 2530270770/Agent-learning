@@ -1,6 +1,6 @@
 {
   "experiment": "rrf-vs-cross-encoder-reranker",
-  "generated_at": "2026-12-27T11:37:51.102168+00:00",
+  "generated_at": "2026-12-27T12:48:10.375825+00:00",
   "dataset": {
     "path": "eval/datasets/rag_qa.jsonl",
     "sha256": "da53d9b2c80c8c6b5294c3283f31bc73614c7867da6667e0fed50d8579547c59",
@@ -27,32 +27,32 @@
     "rrf": {
       "metrics": {
         "1": {
-          "precision": 0.1388888888888889,
-          "precision_returned": 0.1388888888888889,
-          "recall": 0.1388888888888889,
-          "mrr": 0.1388888888888889,
-          "ndcg": 0.1388888888888889
+          "precision": 0.19444444444444445,
+          "precision_returned": 0.19444444444444445,
+          "recall": 0.19444444444444445,
+          "mrr": 0.19444444444444445,
+          "ndcg": 0.19444444444444445
         },
         "3": {
-          "precision": 0.046296296296296294,
-          "precision_returned": 0.046296296296296294,
-          "recall": 0.1388888888888889,
-          "mrr": 0.1388888888888889,
-          "ndcg": 0.1388888888888889
+          "precision": 0.1111111111111111,
+          "precision_returned": 0.1111111111111111,
+          "recall": 0.3333333333333333,
+          "mrr": 0.2546296296296296,
+          "ndcg": 0.27479970168651036
         },
         "5": {
-          "precision": 0.05,
-          "precision_returned": 0.05,
-          "recall": 0.25,
-          "mrr": 0.1638888888888889,
-          "ndcg": 0.1843071869615519
+          "precision": 0.1,
+          "precision_returned": 0.1,
+          "recall": 0.5,
+          "mrr": 0.2949074074074074,
+          "ndcg": 0.34536180161988556
         }
       },
       "latency": {
         "count": 156,
-        "mean_ms": 72.57459743553997,
-        "p50_ms": 71.58414999867091,
-        "p95_ms": 85.9764499909943,
+        "mean_ms": 67.92832692260093,
+        "p50_ms": 65.57659999816678,
+        "p95_ms": 84.83035000608652,
         "repeats": 3
       },
       "per_query": [
@@ -62,49 +62,49 @@
           "top1": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_ddff62d0e3fe8a4f77891e3b4d1f0c4c6e566aa5c40504d975e006d3207b682e",
+              "chunk_id": "chunk_550cb755e49684d1c6f2b9549238a8264bddbaa5da13eaf54fc4e5c4d5ddceb9",
               "rank": 1,
               "retrieval_rank": null,
-              "rrf_score": 0.5379123740832835,
+              "rrf_score": 0.056882399847452636,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
-              "section": null
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 可以观察哪些线索"
             },
             {
-              "chunk_id": "chunk_59d904923ba2ed3c36f6632212c9d31aea0a70cf858989b351f2df6ec09d9030",
+              "chunk_id": "chunk_4ae90a8be202a3e88c38a60abd7136748b05e5d8b70c4c55476e4e9ca7cc4de1",
               "rank": 2,
               "retrieval_rank": null,
-              "rrf_score": 0.03647376950398407,
-              "rerank_score": null,
-              "source": "data\\raw\\knowledge\\02-口腔健康-牙痛与牙齿敏感.md",
-              "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 常见原因及线索 > 龋齿（蛀牙）"
-            },
-            {
-              "chunk_id": "chunk_bb13863f8f1d2a2731c0db6b186999e2aae0049f568f2481e0080877f28bbca5",
-              "rank": 3,
-              "retrieval_rank": null,
-              "rrf_score": 0.03498730165818595,
-              "rerank_score": null,
-              "source": "data\\raw\\knowledge\\02-口腔健康-牙痛与牙齿敏感.md",
-              "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 需要询问的信息"
-            },
-            {
-              "chunk_id": "chunk_39240ba8447a668c6ba61f4750934927dec7979eb61fe7b8264f9df77ad7cd0e",
-              "rank": 4,
-              "retrieval_rank": null,
-              "rrf_score": 0.03146710539705172,
-              "rerank_score": null,
-              "source": "data\\raw\\knowledge\\02-口腔健康-牙痛与牙齿敏感.md",
-              "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 补充知识：疼痛特点、牙科评估与处理边界 > 场景化问答"
-            },
-            {
-              "chunk_id": "chunk_bd51cf7087e2ee166232a66295a10cc57e3b07609118c45a17933906b384ede9",
-              "rank": 5,
-              "retrieval_rank": null,
-              "rrf_score": 0.03125,
+              "rrf_score": 0.05674184969959618,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
-              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 常见原因 > 2. 清洁方式不当"
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 补充知识：牙龈炎的形成、护理与评估 > 牙菌斑为何会反复引起出血"
+            },
+            {
+              "chunk_id": "chunk_92542393da902626e8121a387f9b00711381221528cafabe6bfcbc857e785da7",
+              "rank": 3,
+              "retrieval_rank": null,
+              "rrf_score": 0.056531164378319634,
+              "rerank_score": null,
+              "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 核心结论"
+            },
+            {
+              "chunk_id": "chunk_38180d5d49dd20ff82f0fa2f386bbdaa4e4680797ae731aecc576b0420ad635e",
+              "rank": 4,
+              "retrieval_rank": null,
+              "rrf_score": 0.055407587594839214,
+              "rerank_score": null,
+              "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 补充知识：牙龈炎的形成、护理与评估 > 场景化问答"
+            },
+            {
+              "chunk_id": "chunk_6b5527d27604e21664d369ff8f96250eb013b098269004c7e1db722f921e3a95",
+              "rank": 5,
+              "retrieval_rank": null,
+              "rrf_score": 0.053930277353503545,
+              "rerank_score": null,
+              "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 给问答 Agent 的回答要点"
             }
           ]
         },
@@ -114,49 +114,49 @@
           "top1": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_ddff62d0e3fe8a4f77891e3b4d1f0c4c6e566aa5c40504d975e006d3207b682e",
+              "chunk_id": "chunk_38180d5d49dd20ff82f0fa2f386bbdaa4e4680797ae731aecc576b0420ad635e",
               "rank": 1,
               "retrieval_rank": null,
-              "rrf_score": 0.6189433910802005,
+              "rrf_score": 0.05782766414656982,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
-              "section": null
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 补充知识：牙龈炎的形成、护理与评估 > 场景化问答"
             },
             {
-              "chunk_id": "chunk_39240ba8447a668c6ba61f4750934927dec7979eb61fe7b8264f9df77ad7cd0e",
+              "chunk_id": "chunk_4ae90a8be202a3e88c38a60abd7136748b05e5d8b70c4c55476e4e9ca7cc4de1",
               "rank": 2,
               "retrieval_rank": null,
-              "rrf_score": 0.04072460259923775,
-              "rerank_score": null,
-              "source": "data\\raw\\knowledge\\02-口腔健康-牙痛与牙齿敏感.md",
-              "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 补充知识：疼痛特点、牙科评估与处理边界 > 场景化问答"
-            },
-            {
-              "chunk_id": "chunk_45c92477fb97a0a29f1f8eefab4cd8e7d42a7e4a8fcfa036cf4e6de42b458c60",
-              "rank": 3,
-              "retrieval_rank": null,
-              "rrf_score": 0.035791688470259896,
-              "rerank_score": null,
-              "source": "data\\raw\\knowledge\\02-口腔健康-牙痛与牙齿敏感.md",
-              "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 暂时可以做什么"
-            },
-            {
-              "chunk_id": "chunk_d103a469c83f5977e982e6a69cb55c9470e3464308f96cc67eae35183ec2c92d",
-              "rank": 4,
-              "retrieval_rank": null,
-              "rrf_score": 0.03570385553144174,
-              "rerank_score": null,
-              "source": "data\\raw\\knowledge\\02-口腔健康-牙痛与牙齿敏感.md",
-              "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 补充知识：疼痛特点、牙科评估与处理边界 > 牙本质敏感与持续性牙痛"
-            },
-            {
-              "chunk_id": "chunk_075486bbe122a5d2e212dba6197aa6882b9baa3b4e5c62bcfbfe3bf8814bc293",
-              "rank": 5,
-              "retrieval_rank": null,
-              "rrf_score": 0.03131881575727918,
+              "rrf_score": 0.05730166425406402,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
-              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 用户常见问法"
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 补充知识：牙龈炎的形成、护理与评估 > 牙菌斑为何会反复引起出血"
+            },
+            {
+              "chunk_id": "chunk_8b4eba835255068b2e0bfe928016f2df434c39f11fc1e744818921dc06b522c2",
+              "rank": 3,
+              "retrieval_rank": null,
+              "rrf_score": 0.055337347162973845,
+              "rerank_score": null,
+              "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 居家处理与口腔护理"
+            },
+            {
+              "chunk_id": "chunk_0fb4235ced83e80a3e9dcc8faabd394ebdc4c1ceab67c75d0be12cad6e20b1fe",
+              "rank": 4,
+              "retrieval_rank": null,
+              "rrf_score": 0.05532073352379557,
+              "rerank_score": null,
+              "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 常见误区"
+            },
+            {
+              "chunk_id": "chunk_6b5527d27604e21664d369ff8f96250eb013b098269004c7e1db722f921e3a95",
+              "rank": 5,
+              "retrieval_rank": null,
+              "rrf_score": 0.05460128193402841,
+              "rerank_score": null,
+              "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 给问答 Agent 的回答要点"
             }
           ]
         },
@@ -166,49 +166,49 @@
           "top1": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_ddff62d0e3fe8a4f77891e3b4d1f0c4c6e566aa5c40504d975e006d3207b682e",
+              "chunk_id": "chunk_92542393da902626e8121a387f9b00711381221528cafabe6bfcbc857e785da7",
               "rank": 1,
               "retrieval_rank": null,
-              "rrf_score": 0.6412107598463241,
+              "rrf_score": 0.05914490271380092,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
-              "section": null
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 核心结论"
             },
             {
-              "chunk_id": "chunk_d103a469c83f5977e982e6a69cb55c9470e3464308f96cc67eae35183ec2c92d",
+              "chunk_id": "chunk_38180d5d49dd20ff82f0fa2f386bbdaa4e4680797ae731aecc576b0420ad635e",
               "rank": 2,
               "retrieval_rank": null,
-              "rrf_score": 0.03875293931465589,
+              "rrf_score": 0.05832517474455636,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\02-口腔健康-牙痛与牙齿敏感.md",
-              "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 补充知识：疼痛特点、牙科评估与处理边界 > 牙本质敏感与持续性牙痛"
+              "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 补充知识：牙龈炎的形成、护理与评估 > 场景化问答"
             },
             {
-              "chunk_id": "chunk_45c92477fb97a0a29f1f8eefab4cd8e7d42a7e4a8fcfa036cf4e6de42b458c60",
+              "chunk_id": "chunk_4ae90a8be202a3e88c38a60abd7136748b05e5d8b70c4c55476e4e9ca7cc4de1",
               "rank": 3,
               "retrieval_rank": null,
-              "rrf_score": 0.03675349709654967,
+              "rrf_score": 0.05717429949778548,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\02-口腔健康-牙痛与牙齿敏感.md",
-              "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 暂时可以做什么"
+              "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 补充知识：牙龈炎的形成、护理与评估 > 牙菌斑为何会反复引起出血"
             },
             {
-              "chunk_id": "chunk_3a021ddb91c2585c11b3911f2a3786112c089de37b0648adb3bc96ab725efade",
+              "chunk_id": "chunk_c0eaeff91a5b4379c18d0b52a08575a3f34d7646a87bf7d3ee81a827c66ba555",
               "rank": 4,
               "retrieval_rank": null,
-              "rrf_score": 0.03528125805167123,
+              "rrf_score": 0.056749938606478686,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\02-口腔健康-牙痛与牙齿敏感.md",
-              "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 何时紧急就医"
+              "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 补充知识：牙龈炎的形成、护理与评估 > 持续出血的进一步判断"
             },
             {
-              "chunk_id": "chunk_bb13863f8f1d2a2731c0db6b186999e2aae0049f568f2481e0080877f28bbca5",
+              "chunk_id": "chunk_6b5527d27604e21664d369ff8f96250eb013b098269004c7e1db722f921e3a95",
               "rank": 5,
               "retrieval_rank": null,
-              "rrf_score": 0.035247830630139476,
+              "rrf_score": 0.055616756894503065,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\02-口腔健康-牙痛与牙齿敏感.md",
-              "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 需要询问的信息"
+              "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 给问答 Agent 的回答要点"
             }
           ]
         },
@@ -270,49 +270,49 @@
           "top1": "data\\raw\\knowledge\\02-口腔健康-牙痛与牙齿敏感.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_9a13d5ce88efe3ae497b65a115709e3c5881a5689e7eea4390c592090aaf911a",
+              "chunk_id": "chunk_b6b7c14a5a8c0524bde25542c100af91c117b531fbd7c4965231cf89d381532e",
               "rank": 1,
               "retrieval_rank": null,
-              "rrf_score": 0.4428111914805067,
+              "rrf_score": 0.06377247488101534,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\02-口腔健康-牙痛与牙齿敏感.md",
-              "section": null
+              "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 补充知识：疼痛特点、牙科评估与处理边界 > 疼痛特点能提供哪些线索"
             },
             {
-              "chunk_id": "chunk_2d9cedfc99b45bf469e4581db5e772de4312a19e898cb6cdb5794f127fd2bb08",
+              "chunk_id": "chunk_e8db4a453f0bf445a736e5674a403b6fad257a0d868c7467f0cbbd9691e1e573",
               "rank": 2,
               "retrieval_rank": null,
-              "rrf_score": 0.04421254854378949,
+              "rrf_score": 0.0546512573651014,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
-              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 常见原因 > 1. 牙菌斑相关牙龈炎"
+              "source": "data\\raw\\knowledge\\02-口腔健康-牙痛与牙齿敏感.md",
+              "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 给问答 Agent 的回答要点"
             },
             {
-              "chunk_id": "chunk_4ae90a8be202a3e88c38a60abd7136748b05e5d8b70c4c55476e4e9ca7cc4de1",
+              "chunk_id": "chunk_6a79991bb69d36043d9ceb6f47c1cd8c0cc9a2727ba115563943568352d07f82",
               "rank": 3,
               "retrieval_rank": null,
-              "rrf_score": 0.04169888900171292,
+              "rrf_score": 0.05136218779967563,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
-              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 补充知识：牙龈炎的形成、护理与评估 > 牙菌斑为何会反复引起出血"
+              "source": "data\\raw\\knowledge\\02-口腔健康-牙痛与牙齿敏感.md",
+              "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 核心结论"
             },
             {
-              "chunk_id": "chunk_c0eaeff91a5b4379c18d0b52a08575a3f34d7646a87bf7d3ee81a827c66ba555",
+              "chunk_id": "chunk_93fbf44025adbf38900f432b3c5a11f5ab0b1c9c640198e1acd68040d5b494c4",
               "rank": 4,
               "retrieval_rank": null,
-              "rrf_score": 0.03997764526038335,
+              "rrf_score": 0.050522218745110314,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
-              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 补充知识：牙龈炎的形成、护理与评估 > 持续出血的进一步判断"
+              "source": "data\\raw\\knowledge\\02-口腔健康-牙痛与牙齿敏感.md",
+              "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 常见原因及线索 > 牙隐裂、咬合问题或智齿冠周炎"
             },
             {
-              "chunk_id": "chunk_57913560fd3658cc920a0725e96935b3d5b815a9e8a7ecbdef5332cfd9f5a2cb",
+              "chunk_id": "chunk_39240ba8447a668c6ba61f4750934927dec7979eb61fe7b8264f9df77ad7cd0e",
               "rank": 5,
               "retrieval_rank": null,
-              "rrf_score": 0.03266188865698273,
+              "rrf_score": 0.048420051002930765,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\06-呼吸系统-咽喉痛.md",
-              "section": "咽喉痛：病毒感染、链球菌咽炎与需要就医的情况 > 可以做什么"
+              "source": "data\\raw\\knowledge\\02-口腔健康-牙痛与牙齿敏感.md",
+              "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 补充知识：疼痛特点、牙科评估与处理边界 > 场景化问答"
             }
           ]
         },
@@ -374,49 +374,49 @@
           "top1": "data\\raw\\knowledge\\03-常见症状-头痛.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_fba142bcba404806d3d94f4e25fee444aaa3b35fcfdb89b644ab69c3a06b1321",
+              "chunk_id": "chunk_54fcfa718bb8205ce21069a4faad0e3c55063834fbd0dc7070b923ecd60d2066",
               "rank": 1,
               "retrieval_rank": null,
-              "rrf_score": 0.543263491946684,
+              "rrf_score": 0.05619034327918732,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
-              "section": null
+              "section": "头痛：常见类型、危险信号与就医准备 > 危险信号：立即急诊"
             },
             {
-              "chunk_id": "chunk_6aedb6f3ec1b22ac067178dda40140dd28f1fc747fe23841d232183043c36b80",
+              "chunk_id": "chunk_099fb426f715ce5cd571fab4b98d33464fdac32270626d763d4b87472d31bdc8",
               "rank": 2,
               "retrieval_rank": null,
-              "rrf_score": 0.038074975360514574,
+              "rrf_score": 0.05501273872572621,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\07-消化系统-胃痛反酸与消化不良.md",
-              "section": "胃痛、反酸与消化不良：常见原因和就医判断 > 危险信号"
+              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
+              "section": "头痛：常见类型、危险信号与就医准备 > 需要补充的信息"
             },
             {
-              "chunk_id": "chunk_b6b7c14a5a8c0524bde25542c100af91c117b531fbd7c4965231cf89d381532e",
+              "chunk_id": "chunk_9f5ff5dea309034a818bc615b51ec9ddaa58c1518b7e9c28cbef64af2e65ea3b",
               "rank": 3,
               "retrieval_rank": null,
-              "rrf_score": 0.03509761913332602,
+              "rrf_score": 0.05333807491702229,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\02-口腔健康-牙痛与牙齿敏感.md",
-              "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 补充知识：疼痛特点、牙科评估与处理边界 > 疼痛特点能提供哪些线索"
+              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
+              "section": "头痛：常见类型、危险信号与就医准备 > 补充知识：头痛评估、记录与危险分层 > 原发性与继发性头痛"
             },
             {
-              "chunk_id": "chunk_2b363de4744583ebe82e2020449432ae7f5134ca1a8889fc7ef8743b8875cec6",
+              "chunk_id": "chunk_0f87ccbc918a423dbaae0869b1a5527e1271a6f1130c2b8582327507fd7a20a9",
               "rank": 4,
               "retrieval_rank": null,
-              "rrf_score": 0.03200204813108039,
+              "rrf_score": 0.05056077801979442,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
-              "section": "头痛：常见类型、危险信号与就医准备 > 常见原因 > 紧张型头痛"
+              "section": "头痛：常见类型、危险信号与就医准备 > 常见原因 > 偏头痛"
             },
             {
-              "chunk_id": "chunk_9d567347ab9b0801173f0970ee70d1685bdd5988531333ff7ab92526b8508f4c",
+              "chunk_id": "chunk_f6b21a223612bc9b45c99b1abf91d6e420cdc972bc18300e6ad248d673bf78ce",
               "rank": 5,
               "retrieval_rank": null,
-              "rrf_score": 0.0264957264957265,
+              "rrf_score": 0.04998900340515247,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
-              "section": "头痛：常见类型、危险信号与就医准备 > 常见原因 > 继发性头痛"
+              "section": "头痛：常见类型、危险信号与就医准备 > 给问答 Agent 的回答要点"
             }
           ]
         },
@@ -426,49 +426,49 @@
           "top1": "data\\raw\\knowledge\\03-常见症状-头痛.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_fba142bcba404806d3d94f4e25fee444aaa3b35fcfdb89b644ab69c3a06b1321",
+              "chunk_id": "chunk_099fb426f715ce5cd571fab4b98d33464fdac32270626d763d4b87472d31bdc8",
               "rank": 1,
               "retrieval_rank": null,
-              "rrf_score": 0.5572707053051202,
+              "rrf_score": 0.06280480639285504,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
-              "section": null
+              "section": "头痛：常见类型、危险信号与就医准备 > 需要补充的信息"
             },
             {
-              "chunk_id": "chunk_8e242d34eb6382ba958e0d7327380cd03d43ed3f7f865ccd7cbad9c38d2d70b9",
+              "chunk_id": "chunk_54fcfa718bb8205ce21069a4faad0e3c55063834fbd0dc7070b923ecd60d2066",
               "rank": 2,
               "retrieval_rank": null,
-              "rrf_score": 0.05242725110191079,
+              "rrf_score": 0.05985976067311684,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
-              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 场景化问答"
+              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
+              "section": "头痛：常见类型、危险信号与就医准备 > 危险信号：立即急诊"
             },
             {
-              "chunk_id": "chunk_902fa756080a093d747ffcd297941a91dc7bc5ed9d951cffc4ae67623f5d4ea5",
+              "chunk_id": "chunk_8fea2ce92890e771d4bf5e16549af4759f7320bf76f5da6afdad501558c8ba56",
               "rank": 3,
               "retrieval_rank": null,
-              "rrf_score": 0.043972846725140305,
+              "rrf_score": 0.05678958254389289,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
-              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 卒中识别要关注突然出现的功能变化"
+              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
+              "section": "头痛：常见类型、危险信号与就医准备 > 核心结论"
             },
             {
-              "chunk_id": "chunk_a4dc954315a00362295219461fcb5f0dba0d05af089c0d77b87642c6588c7655",
+              "chunk_id": "chunk_f6b21a223612bc9b45c99b1abf91d6e420cdc972bc18300e6ad248d673bf78ce",
               "rank": 4,
               "retrieval_rank": null,
-              "rrf_score": 0.03922436861892368,
+              "rrf_score": 0.05675063958757183,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
-              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 其他胸痛急症的警示表现"
+              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
+              "section": "头痛：常见类型、危险信号与就医准备 > 给问答 Agent 的回答要点"
             },
             {
-              "chunk_id": "chunk_74cea802fdb4c8567de37ad4ce3fa0e229c39740d448472ca2dbcaa3f65c58fa",
+              "chunk_id": "chunk_d0e4db762c0e0912a911cf859ab18915f0e5fcd29eca2becbd38862f9552ed8e",
               "rank": 5,
               "retrieval_rank": null,
-              "rrf_score": 0.032088416381282465,
+              "rrf_score": 0.05363129066798451,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\06-呼吸系统-咽喉痛.md",
-              "section": "咽喉痛：病毒感染、链球菌咽炎与需要就医的情况 > 何时就医"
+              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
+              "section": "头痛：常见类型、危险信号与就医准备 > 补充知识：头痛评估、记录与危险分层 > 日常管理的适用范围"
             }
           ]
         },
@@ -478,49 +478,49 @@
           "top1": "data\\raw\\knowledge\\03-常见症状-头痛.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_fba142bcba404806d3d94f4e25fee444aaa3b35fcfdb89b644ab69c3a06b1321",
+              "chunk_id": "chunk_388b13de0d76c8de9f475f27a28a1ee2e80d5e24cc0462a8365acedfb4a6b99b",
               "rank": 1,
               "retrieval_rank": null,
-              "rrf_score": 0.5983652094539396,
+              "rrf_score": 0.06210881078478575,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
-              "section": null
+              "section": "头痛：常见类型、危险信号与就医准备 > 补充知识：头痛评估、记录与危险分层 > 场景化问答"
             },
             {
-              "chunk_id": "chunk_902fa756080a093d747ffcd297941a91dc7bc5ed9d951cffc4ae67623f5d4ea5",
+              "chunk_id": "chunk_43fc472a95c3553a2d062851c4b5c1e665643e550df5ab7ec3a620cb3645324f",
               "rank": 2,
               "retrieval_rank": null,
-              "rrf_score": 0.04026895739050611,
-              "rerank_score": null,
-              "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
-              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 卒中识别要关注突然出现的功能变化"
-            },
-            {
-              "chunk_id": "chunk_7b699e55aeb6ffee4e32afa10ad0fe2a9ebb5d273e67a76834fa87369d8f0d87",
-              "rank": 3,
-              "retrieval_rank": null,
-              "rrf_score": 0.03497980412904099,
-              "rerank_score": null,
-              "source": "data\\raw\\knowledge\\09-慢性病-高血压.md",
-              "section": "高血压：家庭测量、风险理解与长期管理 > 核心结论"
-            },
-            {
-              "chunk_id": "chunk_a3a6997025d76ac1cf87c042cc6f19409094250fbb3ff8484e6d85e33299acf9",
-              "rank": 4,
-              "retrieval_rank": null,
-              "rrf_score": 0.03278688524590164,
+              "rrf_score": 0.05592166531776796,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
-              "section": "头痛：常见类型、危险信号与就医准备 > 何时预约就医"
+              "section": "头痛：常见类型、危险信号与就医准备 > 补充知识：头痛评估、记录与危险分层 > 评估不只看疼痛位置"
             },
             {
-              "chunk_id": "chunk_bd0fe835953421af052a4da8267265b39d6d3dbe976553439295f000d2fb9beb",
+              "chunk_id": "chunk_099fb426f715ce5cd571fab4b98d33464fdac32270626d763d4b87472d31bdc8",
+              "rank": 3,
+              "retrieval_rank": null,
+              "rrf_score": 0.053703658750387726,
+              "rerank_score": null,
+              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
+              "section": "头痛：常见类型、危险信号与就医准备 > 需要补充的信息"
+            },
+            {
+              "chunk_id": "chunk_d0e4db762c0e0912a911cf859ab18915f0e5fcd29eca2becbd38862f9552ed8e",
+              "rank": 4,
+              "retrieval_rank": null,
+              "rrf_score": 0.051875000000000004,
+              "rerank_score": null,
+              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
+              "section": "头痛：常见类型、危险信号与就医准备 > 补充知识：头痛评估、记录与危险分层 > 日常管理的适用范围"
+            },
+            {
+              "chunk_id": "chunk_53a0caa6a559ff5febd7ac79c39a3821e8c0dbf6bc339f7ad2eccfda0925e687",
               "rank": 5,
               "retrieval_rank": null,
-              "rrf_score": 0.029598233464721273,
+              "rrf_score": 0.05118737613334712,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\09-慢性病-高血压.md",
-              "section": "高血压：家庭测量、风险理解与长期管理 > 为什么高血压容易被忽视"
+              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
+              "section": "头痛：常见类型、危险信号与就医准备 > 补充知识：头痛评估、记录与危险分层 > 头痛日记与就诊准备"
             }
           ]
         },
@@ -530,49 +530,49 @@
           "top1": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_3dabebf0032d74fbf06bad80fe16b1f4f1f9fdb2a36c004a33733f6e07769125",
+              "chunk_id": "chunk_4063897b8f1f5eb4904c19f2ce39e103641c2ad10975734235c1368f8d0f4648",
               "rank": 1,
               "retrieval_rank": null,
-              "rrf_score": 0.498176055763691,
+              "rrf_score": 0.056251378393651574,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
-              "section": null
+              "section": "成人发热：体温观察、常见原因与就医时机 > 补充知识：体温解释、病程观察与退热边界 > 场景化问答"
             },
             {
-              "chunk_id": "chunk_aac56f1b005baf9e388c87ef996eeed9dd724b2dba3c4f5788ccd4a0053db18b",
+              "chunk_id": "chunk_45b7ce9af740132e412782b11bd69ea9bd456fdc53831c6aaee4e9fe8f9aba36",
               "rank": 2,
               "retrieval_rank": null,
-              "rrf_score": 0.029957522915269395,
+              "rrf_score": 0.05555819803822087,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
-              "section": "成人发热：体温观察、常见原因与就医时机 > 用户常见问法"
+              "section": "成人发热：体温观察、常见原因与就医时机 > 补充知识：体温解释、病程观察与退热边界 > 体温数字需要结合测量条件"
             },
             {
-              "chunk_id": "chunk_57913560fd3658cc920a0725e96935b3d5b815a9e8a7ecbdef5332cfd9f5a2cb",
+              "chunk_id": "chunk_628e403629a67ec19f3ba55bd147590bfe6cb18e18ef6a5a31be9cacb83b8c8c",
               "rank": 3,
               "retrieval_rank": null,
-              "rrf_score": 0.027978265217357252,
+              "rrf_score": 0.0525769579471609,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\06-呼吸系统-咽喉痛.md",
-              "section": "咽喉痛：病毒感染、链球菌咽炎与需要就医的情况 > 可以做什么"
+              "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
+              "section": "成人发热：体温观察、常见原因与就医时机 > 核心结论"
             },
             {
-              "chunk_id": "chunk_4352ccc6b7f7f418fc03e83b990f65fcc74b3852b31abd6ec72ee4b942fb1526",
+              "chunk_id": "chunk_40bc022b7d9b72ffa3f558a2fe8eb30e919e06df5e7cbfb0302e9b81658e1603",
               "rank": 4,
               "retrieval_rank": null,
-              "rrf_score": 0.026881720430107527,
+              "rrf_score": 0.05150359069084537,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
-              "section": "成人发热：体温观察、常见原因与就医时机 > 参考来源"
+              "section": "成人发热：体温观察、常见原因与就医时机 > 如何观察"
             },
             {
-              "chunk_id": "chunk_43ed6576d7b06a3178120b2b932ed467b14aa50a77baa86ce09e9729f281f5ce",
+              "chunk_id": "chunk_56e15f96c1280533c31705871ad6cef672f1ef4fccf0b1b7f357dd4f7c5ba78e",
               "rank": 5,
               "retrieval_rank": null,
-              "rrf_score": 0.02439384979302188,
+              "rrf_score": 0.050176159202528374,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
-              "section": "成人发热：体温观察、常见原因与就医时机 > 补充知识：体温解释、病程观察与退热边界 > 退热处理的目标"
+              "section": "成人发热：体温观察、常见原因与就医时机 > 居家照护"
             }
           ]
         },
@@ -582,49 +582,49 @@
           "top1": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_3dabebf0032d74fbf06bad80fe16b1f4f1f9fdb2a36c004a33733f6e07769125",
+              "chunk_id": "chunk_cc87d805a5bbd356c9f80c9be5f5b2084c048b105ec3a0ee5da3ab6940e599ab",
               "rank": 1,
               "retrieval_rank": null,
-              "rrf_score": 0.4876780914581018,
+              "rrf_score": 0.05833000068854115,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
-              "section": null
+              "section": "成人发热：体温观察、常见原因与就医时机 > 常见误区"
             },
             {
-              "chunk_id": "chunk_08238a6761200c1a58385ec0dfc51221c82c7f5162053ae16dad16696bae216b",
+              "chunk_id": "chunk_40bc022b7d9b72ffa3f558a2fe8eb30e919e06df5e7cbfb0302e9b81658e1603",
               "rank": 2,
               "retrieval_rank": null,
-              "rrf_score": 0.03380787486380543,
-              "rerank_score": null,
-              "source": "data\\raw\\knowledge\\06-呼吸系统-咽喉痛.md",
-              "section": "咽喉痛：病毒感染、链球菌咽炎与需要就医的情况 > 给问答 Agent 的回答要点"
-            },
-            {
-              "chunk_id": "chunk_aac56f1b005baf9e388c87ef996eeed9dd724b2dba3c4f5788ccd4a0053db18b",
-              "rank": 3,
-              "retrieval_rank": null,
-              "rrf_score": 0.02919863597612958,
+              "rrf_score": 0.05606217177946961,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
-              "section": "成人发热：体温观察、常见原因与就医时机 > 用户常见问法"
+              "section": "成人发热：体温观察、常见原因与就医时机 > 如何观察"
             },
             {
-              "chunk_id": "chunk_8e242d34eb6382ba958e0d7327380cd03d43ed3f7f865ccd7cbad9c38d2d70b9",
+              "chunk_id": "chunk_628e403629a67ec19f3ba55bd147590bfe6cb18e18ef6a5a31be9cacb83b8c8c",
+              "rank": 3,
+              "retrieval_rank": null,
+              "rrf_score": 0.05582057739892281,
+              "rerank_score": null,
+              "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
+              "section": "成人发热：体温观察、常见原因与就医时机 > 核心结论"
+            },
+            {
+              "chunk_id": "chunk_56e15f96c1280533c31705871ad6cef672f1ef4fccf0b1b7f357dd4f7c5ba78e",
               "rank": 4,
               "retrieval_rank": null,
-              "rrf_score": 0.027046783625730993,
+              "rrf_score": 0.04973087957226234,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
-              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 场景化问答"
+              "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
+              "section": "成人发热：体温观察、常见原因与就医时机 > 居家照护"
             },
             {
-              "chunk_id": "chunk_39240ba8447a668c6ba61f4750934927dec7979eb61fe7b8264f9df77ad7cd0e",
+              "chunk_id": "chunk_45b7ce9af740132e412782b11bd69ea9bd456fdc53831c6aaee4e9fe8f9aba36",
               "rank": 5,
               "retrieval_rank": null,
-              "rrf_score": 0.027031963470319637,
+              "rrf_score": 0.048062235329703565,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\02-口腔健康-牙痛与牙齿敏感.md",
-              "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 补充知识：疼痛特点、牙科评估与处理边界 > 场景化问答"
+              "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
+              "section": "成人发热：体温观察、常见原因与就医时机 > 补充知识：体温解释、病程观察与退热边界 > 体温数字需要结合测量条件"
             }
           ]
         },
@@ -1102,49 +1102,49 @@
           "top1": "data\\raw\\knowledge\\07-消化系统-胃痛反酸与消化不良.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_edc973e902a1a6be091bd32a4102e03035703110fcefaed514a6e8f23550a34b",
+              "chunk_id": "chunk_00da218175e6f5634b599f60675534fee7da49501076302d622705e08d158f27",
               "rank": 1,
               "retrieval_rank": null,
-              "rrf_score": 0.4601242049683383,
+              "rrf_score": 0.057642357642357644,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\07-消化系统-胃痛反酸与消化不良.md",
-              "section": null
+              "section": "胃痛、反酸与消化不良：常见原因和就医判断 > 给问答 Agent 的回答要点"
             },
             {
-              "chunk_id": "chunk_bacbc2c2cc9fc2df3d3dd5e203bdf0cbb905bd5cfafbd4163df4620873908ef3",
+              "chunk_id": "chunk_aa097c06ae38200b79893a16919b7e94671c23891434dd6276ee3eb4b378d836",
               "rank": 2,
               "retrieval_rank": null,
-              "rrf_score": 0.044992383766673374,
+              "rrf_score": 0.057523717472974446,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
-              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 何时就医"
+              "source": "data\\raw\\knowledge\\07-消化系统-胃痛反酸与消化不良.md",
+              "section": "胃痛、反酸与消化不良：常见原因和就医判断 > 补充知识：症状模式、检查与生活方式 > 场景化问答"
             },
             {
-              "chunk_id": "chunk_1351204d229a86564c90fe4f0e90e266b00f9aeb1e28ec28bb4a47c7fb0016b7",
+              "chunk_id": "chunk_a61fe174b09890f6ae5a0e52b600f999eef6fc7d458d3010e262997675e3974c",
               "rank": 3,
               "retrieval_rank": null,
-              "rrf_score": 0.0406631046105428,
+              "rrf_score": 0.056352321524422974,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
-              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 常见原因"
+              "source": "data\\raw\\knowledge\\07-消化系统-胃痛反酸与消化不良.md",
+              "section": "胃痛、反酸与消化不良：常见原因和就医判断 > 补充知识：症状模式、检查与生活方式 > 上腹部不适需要结合部位和进食关系"
             },
             {
-              "chunk_id": "chunk_e23d5ff21b9d99fe0fd1f707113354f999c3754a7bc668c72109825f5bc6720b",
+              "chunk_id": "chunk_ac3d96d2f3339ee773e2d66fa50237a9da052de289c4943b27c43d587d8d92c8",
               "rank": 4,
               "retrieval_rank": null,
-              "rrf_score": 0.036978255553044403,
+              "rrf_score": 0.054008373136602714,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
-              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 补充知识：腹泻描述、补液机制与用药边界 > 场景化问答"
+              "source": "data\\raw\\knowledge\\07-消化系统-胃痛反酸与消化不良.md",
+              "section": "胃痛、反酸与消化不良：常见原因和就医判断 > 补充知识：症状模式、检查与生活方式 > 医生可能进行的评估"
             },
             {
-              "chunk_id": "chunk_54fcfa718bb8205ce21069a4faad0e3c55063834fbd0dc7070b923ecd60d2066",
+              "chunk_id": "chunk_2c14e80762bec9a9bae4c9beee1e6528c5cf1381c1e27f3fb6a4db488b6df2d8",
               "rank": 5,
               "retrieval_rank": null,
-              "rrf_score": 0.031053380466439896,
+              "rrf_score": 0.05230390290870821,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
-              "section": "头痛：常见类型、危险信号与就医准备 > 危险信号：立即急诊"
+              "source": "data\\raw\\knowledge\\07-消化系统-胃痛反酸与消化不良.md",
+              "section": "胃痛、反酸与消化不良：常见原因和就医判断 > 补充知识：症状模式、检查与生活方式 > 幽门螺杆菌与药物相关损伤"
             }
           ]
         },
@@ -1154,49 +1154,49 @@
           "top1": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_0725c566b9410eaeac46ef2b03b649c0cf9e9b80362f1aa80358216e1a7500b8",
+              "chunk_id": "chunk_520b4b96bf4ec89e4509dba786296785219b85c16f8ff3cfbd73c98c8eb666ce",
               "rank": 1,
               "retrieval_rank": null,
-              "rrf_score": 0.4997771519157407,
+              "rrf_score": 0.08388484219762712,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
-              "section": null
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 居家处理"
             },
             {
-              "chunk_id": "chunk_56e15f96c1280533c31705871ad6cef672f1ef4fccf0b1b7f357dd4f7c5ba78e",
+              "chunk_id": "chunk_02e6821b4653b83c1d32d61afe404fcdb8544ee7a66a2254df75a7fd9f5f5d21",
               "rank": 2,
               "retrieval_rank": null,
-              "rrf_score": 0.04695460763803262,
+              "rrf_score": 0.05630902149889491,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
-              "section": "成人发热：体温观察、常见原因与就医时机 > 居家照护"
+              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 补充知识：腹泻描述、补液机制与用药边界 > 口服补液盐为什么重要"
             },
             {
-              "chunk_id": "chunk_a61fe174b09890f6ae5a0e52b600f999eef6fc7d458d3010e262997675e3974c",
+              "chunk_id": "chunk_e23d5ff21b9d99fe0fd1f707113354f999c3754a7bc668c72109825f5bc6720b",
               "rank": 3,
               "retrieval_rank": null,
-              "rrf_score": 0.03621101213027467,
+              "rrf_score": 0.05595914739750356,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\07-消化系统-胃痛反酸与消化不良.md",
-              "section": "胃痛、反酸与消化不良：常见原因和就医判断 > 补充知识：症状模式、检查与生活方式 > 上腹部不适需要结合部位和进食关系"
+              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 补充知识：腹泻描述、补液机制与用药边界 > 场景化问答"
             },
             {
-              "chunk_id": "chunk_c53d3deda37dce4586a49de0a508a8ea3337f6d1f8022767d13362a8efd5ccc6",
+              "chunk_id": "chunk_1351204d229a86564c90fe4f0e90e266b00f9aeb1e28ec28bb4a47c7fb0016b7",
               "rank": 4,
               "retrieval_rank": null,
-              "rrf_score": 0.03555862989497088,
+              "rrf_score": 0.054592613524460314,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
-              "section": "糖尿病：早期表现、筛查与日常管理 > 日常管理"
+              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 常见原因"
             },
             {
-              "chunk_id": "chunk_01129324380a272e4a6fa5235f4715e5e789ebac4cc8f9f8fcaae551549b741c",
+              "chunk_id": "chunk_7ee263076caa29da27c6c6da50d2ba26978f8f78350bad9f365a5da11dc5c9fa",
               "rank": 5,
               "retrieval_rank": null,
-              "rrf_score": 0.03423930700806968,
+              "rrf_score": 0.05364831743508214,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\07-消化系统-胃痛反酸与消化不良.md",
-              "section": "胃痛、反酸与消化不良：常见原因和就医判断 > 补充知识：症状模式、检查与生活方式 > 生活方式调整应具有针对性"
+              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 补充知识：腹泻描述、补液机制与用药边界 > 止泻药和抗生素的使用边界"
             }
           ]
         },
@@ -1206,17 +1206,26 @@
           "top1": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_0725c566b9410eaeac46ef2b03b649c0cf9e9b80362f1aa80358216e1a7500b8",
+              "chunk_id": "chunk_520b4b96bf4ec89e4509dba786296785219b85c16f8ff3cfbd73c98c8eb666ce",
               "rank": 1,
               "retrieval_rank": null,
-              "rrf_score": 0.3837425382834918,
+              "rrf_score": 0.07326416100366837,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
-              "section": null
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 居家处理"
+            },
+            {
+              "chunk_id": "chunk_e23d5ff21b9d99fe0fd1f707113354f999c3754a7bc668c72109825f5bc6720b",
+              "rank": 2,
+              "retrieval_rank": null,
+              "rrf_score": 0.06013023558574998,
+              "rerank_score": null,
+              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 补充知识：腹泻描述、补液机制与用药边界 > 场景化问答"
             },
             {
               "chunk_id": "chunk_c53d3deda37dce4586a49de0a508a8ea3337f6d1f8022767d13362a8efd5ccc6",
-              "rank": 2,
+              "rank": 3,
               "retrieval_rank": null,
               "rrf_score": 0.05531296231010641,
               "rerank_score": null,
@@ -1224,31 +1233,22 @@
               "section": "糖尿病：早期表现、筛查与日常管理 > 日常管理"
             },
             {
-              "chunk_id": "chunk_01129324380a272e4a6fa5235f4715e5e789ebac4cc8f9f8fcaae551549b741c",
-              "rank": 3,
-              "retrieval_rank": null,
-              "rrf_score": 0.03766497350282079,
-              "rerank_score": null,
-              "source": "data\\raw\\knowledge\\07-消化系统-胃痛反酸与消化不良.md",
-              "section": "胃痛、反酸与消化不良：常见原因和就医判断 > 补充知识：症状模式、检查与生活方式 > 生活方式调整应具有针对性"
-            },
-            {
-              "chunk_id": "chunk_87bb2165c64c08dd3a2680cbd8e0b3f2dfbaefacf0992d5c8867d2f2a3657735",
+              "chunk_id": "chunk_27adf598f98a12ab2b2282ecf0478d5aba669603fa0c78a7803fa95326a85875",
               "rank": 4,
               "retrieval_rank": null,
-              "rrf_score": 0.037489180201506246,
+              "rrf_score": 0.0526512993576659,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
-              "section": "糖尿病：早期表现、筛查与日常管理 > 核心结论"
+              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 脱水表现"
             },
             {
-              "chunk_id": "chunk_1651db6613c9089d7d065e366d3384d8356dba129b29223432f5bc10473e82f6",
+              "chunk_id": "chunk_1351204d229a86564c90fe4f0e90e266b00f9aeb1e28ec28bb4a47c7fb0016b7",
               "rank": 5,
               "retrieval_rank": null,
-              "rrf_score": 0.03516896016896017,
+              "rrf_score": 0.05232369931858423,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
-              "section": "糖尿病：早期表现、筛查与日常管理 > 需要紧急就医的情况"
+              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 常见原因"
             }
           ]
         },
@@ -1258,49 +1258,49 @@
           "top1": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_0725c566b9410eaeac46ef2b03b649c0cf9e9b80362f1aa80358216e1a7500b8",
+              "chunk_id": "chunk_520b4b96bf4ec89e4509dba786296785219b85c16f8ff3cfbd73c98c8eb666ce",
               "rank": 1,
               "retrieval_rank": null,
-              "rrf_score": 0.4326291714973217,
+              "rrf_score": 0.0715448976166264,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
-              "section": null
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 居家处理"
             },
             {
-              "chunk_id": "chunk_e362d6aeb1a52ab5f08230e6a2c7e02ee27b5651fad039f8b870fe42f6ee16c2",
+              "chunk_id": "chunk_e23d5ff21b9d99fe0fd1f707113354f999c3754a7bc668c72109825f5bc6720b",
               "rank": 2,
               "retrieval_rank": null,
-              "rrf_score": 0.03985888394913992,
+              "rrf_score": 0.059802998933433715,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
-              "section": "糖尿病：早期表现、筛查与日常管理 > 补充知识：糖尿病类型、检查解释与并发症管理 > 低血糖与高血糖风险管理"
+              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 补充知识：腹泻描述、补液机制与用药边界 > 场景化问答"
             },
             {
-              "chunk_id": "chunk_74cea802fdb4c8567de37ad4ce3fa0e229c39740d448472ca2dbcaa3f65c58fa",
+              "chunk_id": "chunk_bacbc2c2cc9fc2df3d3dd5e203bdf0cbb905bd5cfafbd4163df4620873908ef3",
               "rank": 3,
               "retrieval_rank": null,
-              "rrf_score": 0.03838034742961935,
+              "rrf_score": 0.05800948786802833,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\06-呼吸系统-咽喉痛.md",
-              "section": "咽喉痛：病毒感染、链球菌咽炎与需要就医的情况 > 何时就医"
+              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 何时就医"
             },
             {
-              "chunk_id": "chunk_36da12895df5f2298ef40c0aa3db069adfd2b216276b7cd303c5d0199396c6e7",
+              "chunk_id": "chunk_1351204d229a86564c90fe4f0e90e266b00f9aeb1e28ec28bb4a47c7fb0016b7",
               "rank": 4,
               "retrieval_rank": null,
-              "rrf_score": 0.03832457225314368,
+              "rrf_score": 0.05549577554599075,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
-              "section": "成人发热：体温观察、常见原因与就医时机 > 何时尽快就医或急诊"
+              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 常见原因"
             },
             {
-              "chunk_id": "chunk_56e15f96c1280533c31705871ad6cef672f1ef4fccf0b1b7f357dd4f7c5ba78e",
+              "chunk_id": "chunk_27adf598f98a12ab2b2282ecf0478d5aba669603fa0c78a7803fa95326a85875",
               "rank": 5,
               "retrieval_rank": null,
-              "rrf_score": 0.03698382069228992,
+              "rrf_score": 0.05473110681928808,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
-              "section": "成人发热：体温观察、常见原因与就医时机 > 居家照护"
+              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 脱水表现"
             }
           ]
         },
@@ -1466,49 +1466,49 @@
           "top1": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_5c70f30885a87ea89dd66a7b33f0bf43ac0461f7561458b089b9d196c2914e89",
+              "chunk_id": "chunk_632ac8cbe4331b64831f5f8e494dcec29da363d4cf030019aed0cee32a82d703",
               "rank": 1,
               "retrieval_rank": null,
-              "rrf_score": 0.4066625628633009,
+              "rrf_score": 0.05501630789302022,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
-              "section": null
+              "section": "糖尿病：早期表现、筛查与日常管理 > 补充知识：糖尿病类型、检查解释与并发症管理 > 并发症筛查为什么重要"
             },
             {
-              "chunk_id": "chunk_27adf598f98a12ab2b2282ecf0478d5aba669603fa0c78a7803fa95326a85875",
+              "chunk_id": "chunk_e362d6aeb1a52ab5f08230e6a2c7e02ee27b5651fad039f8b870fe42f6ee16c2",
               "rank": 2,
               "retrieval_rank": null,
-              "rrf_score": 0.04528107490700295,
+              "rrf_score": 0.05326529408294496,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
-              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 脱水表现"
+              "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
+              "section": "糖尿病：早期表现、筛查与日常管理 > 补充知识：糖尿病类型、检查解释与并发症管理 > 低血糖与高血糖风险管理"
             },
             {
-              "chunk_id": "chunk_78dd92d97ca525e836492903a4e3aa2f5bfd2887fcac04ab18d993674ba59d8f",
+              "chunk_id": "chunk_d0346f62f5a6c079739212fcc6f3cdd710f0714ea95e9770f35fd35a433d1c50",
               "rank": 3,
               "retrieval_rank": null,
-              "rrf_score": 0.04135239484354229,
+              "rrf_score": 0.05306892377830593,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
-              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 给问答 Agent 的回答要点"
+              "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
+              "section": "糖尿病：早期表现、筛查与日常管理 > 给问答 Agent 的回答要点"
             },
             {
-              "chunk_id": "chunk_e23d5ff21b9d99fe0fd1f707113354f999c3754a7bc668c72109825f5bc6720b",
+              "chunk_id": "chunk_239207465ec2594a003661f426f77aa5db58789a2ea8c2b92bd8e3b28959a994",
               "rank": 4,
               "retrieval_rank": null,
-              "rrf_score": 0.03881441649931265,
+              "rrf_score": 0.05260626586057621,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
-              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 补充知识：腹泻描述、补液机制与用药边界 > 场景化问答"
+              "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
+              "section": "糖尿病：早期表现、筛查与日常管理 > 补充知识：糖尿病类型、检查解释与并发症管理 > 糖尿病类型与症状差异"
             },
             {
-              "chunk_id": "chunk_520b4b96bf4ec89e4509dba786296785219b85c16f8ff3cfbd73c98c8eb666ce",
+              "chunk_id": "chunk_87bb2165c64c08dd3a2680cbd8e0b3f2dfbaefacf0992d5c8867d2f2a3657735",
               "rank": 5,
               "retrieval_rank": null,
-              "rrf_score": 0.03445898461165637,
+              "rrf_score": 0.05211732711732712,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
-              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 居家处理"
+              "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
+              "section": "糖尿病：早期表现、筛查与日常管理 > 核心结论"
             }
           ]
         },
@@ -1518,49 +1518,49 @@
           "top1": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_5c70f30885a87ea89dd66a7b33f0bf43ac0461f7561458b089b9d196c2914e89",
+              "chunk_id": "chunk_7fc667b157d05127e9623a69411edaa0c872e8e577004611a258e17c168d8264",
               "rank": 1,
               "retrieval_rank": null,
-              "rrf_score": 0.4856616769325979,
+              "rrf_score": 0.06256109481915934,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
-              "section": null
+              "section": "糖尿病：早期表现、筛查与日常管理 > 补充知识：糖尿病类型、检查解释与并发症管理 > 常用检查各自反映什么"
             },
             {
-              "chunk_id": "chunk_ac9292b61360fee31b229376e77bc5a8728574824e0a376a8e4026e48a7cd214",
+              "chunk_id": "chunk_64e4b1a8aa4093e3ec8d09b17a78eed97f02f2710cd2edeb6aa6e080e83239c1",
               "rank": 2,
               "retrieval_rank": null,
-              "rrf_score": 0.039974588478162036,
+              "rrf_score": 0.058524698110220354,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\09-慢性病-高血压.md",
-              "section": "高血压：家庭测量、风险理解与长期管理 > 补充知识：血压测量、长期风险与随访 > 诊断需要规范测量而不是单次判断"
+              "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
+              "section": "糖尿病：早期表现、筛查与日常管理 > 诊断与监测"
             },
             {
-              "chunk_id": "chunk_ac3d96d2f3339ee773e2d66fa50237a9da052de289c4943b27c43d587d8d92c8",
+              "chunk_id": "chunk_d0346f62f5a6c079739212fcc6f3cdd710f0714ea95e9770f35fd35a433d1c50",
               "rank": 3,
               "retrieval_rank": null,
-              "rrf_score": 0.03647704246108501,
+              "rrf_score": 0.0570536450706122,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\07-消化系统-胃痛反酸与消化不良.md",
-              "section": "胃痛、反酸与消化不良：常见原因和就医判断 > 补充知识：症状模式、检查与生活方式 > 医生可能进行的评估"
+              "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
+              "section": "糖尿病：早期表现、筛查与日常管理 > 给问答 Agent 的回答要点"
             },
             {
-              "chunk_id": "chunk_dda7bba7b29456c3a2e8c5660eae7c9aca0bcacb3433d9f5c0847febaf8f2292",
+              "chunk_id": "chunk_632ac8cbe4331b64831f5f8e494dcec29da363d4cf030019aed0cee32a82d703",
               "rank": 4,
               "retrieval_rank": null,
-              "rrf_score": 0.03357077756420498,
+              "rrf_score": 0.05594969026341576,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\09-慢性病-高血压.md",
-              "section": "高血压：家庭测量、风险理解与长期管理 > 给问答 Agent 的回答要点"
+              "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
+              "section": "糖尿病：早期表现、筛查与日常管理 > 补充知识：糖尿病类型、检查解释与并发症管理 > 并发症筛查为什么重要"
             },
             {
-              "chunk_id": "chunk_2547ad6e6ce614af02152f98a587ffde55754b5d7ffa6772edd6d614d51f7036",
+              "chunk_id": "chunk_153067779609ee4f03f4852f4b02fbedc0bd28053fb26907bca76a488b4f5c1b",
               "rank": 5,
               "retrieval_rank": null,
-              "rrf_score": 0.0328249667955315,
+              "rrf_score": 0.055644355644355645,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\09-慢性病-高血压.md",
-              "section": "高血压：家庭测量、风险理解与长期管理 > 补充知识：血压测量、长期风险与随访 > 生活方式管理的具体方向"
+              "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
+              "section": "糖尿病：早期表现、筛查与日常管理 > 风险因素"
             }
           ]
         },
@@ -1570,49 +1570,49 @@
           "top1": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_5c70f30885a87ea89dd66a7b33f0bf43ac0461f7561458b089b9d196c2914e89",
+              "chunk_id": "chunk_c53d3deda37dce4586a49de0a508a8ea3337f6d1f8022767d13362a8efd5ccc6",
               "rank": 1,
               "retrieval_rank": null,
-              "rrf_score": 0.6194943033692274,
+              "rrf_score": 0.0833048488094386,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
-              "section": null
+              "section": "糖尿病：早期表现、筛查与日常管理 > 日常管理"
             },
             {
-              "chunk_id": "chunk_1b479db5e9d7c51e7c2b0fd87d0a402d22e6a1b6c426c04ad45dea8d0a1955fe",
+              "chunk_id": "chunk_e362d6aeb1a52ab5f08230e6a2c7e02ee27b5651fad039f8b870fe42f6ee16c2",
               "rank": 2,
               "retrieval_rank": null,
-              "rrf_score": 0.038540919595186865,
+              "rrf_score": 0.06230077413479053,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
-              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 胸痛需要先排除时间敏感的危险原因"
+              "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
+              "section": "糖尿病：早期表现、筛查与日常管理 > 补充知识：糖尿病类型、检查解释与并发症管理 > 低血糖与高血糖风险管理"
             },
             {
-              "chunk_id": "chunk_27adf598f98a12ab2b2282ecf0478d5aba669603fa0c78a7803fa95326a85875",
+              "chunk_id": "chunk_87bb2165c64c08dd3a2680cbd8e0b3f2dfbaefacf0992d5c8867d2f2a3657735",
               "rank": 3,
               "retrieval_rank": null,
-              "rrf_score": 0.03610843774060335,
+              "rrf_score": 0.06012201914433053,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
-              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 脱水表现"
+              "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
+              "section": "糖尿病：早期表现、筛查与日常管理 > 核心结论"
             },
             {
-              "chunk_id": "chunk_bacbc2c2cc9fc2df3d3dd5e203bdf0cbb905bd5cfafbd4163df4620873908ef3",
+              "chunk_id": "chunk_1651db6613c9089d7d065e366d3384d8356dba129b29223432f5bc10473e82f6",
               "rank": 4,
               "retrieval_rank": null,
-              "rrf_score": 0.03340526360328341,
+              "rrf_score": 0.05712976033418613,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
-              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 何时就医"
+              "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
+              "section": "糖尿病：早期表现、筛查与日常管理 > 需要紧急就医的情况"
             },
             {
-              "chunk_id": "chunk_014795ebf9544288696eb0f1958a0e2b0fcc1b9a7b5d89519482714318f9e0e6",
+              "chunk_id": "chunk_d0346f62f5a6c079739212fcc6f3cdd710f0714ea95e9770f35fd35a433d1c50",
               "rank": 5,
               "retrieval_rank": null,
-              "rrf_score": 0.03091692807165953,
+              "rrf_score": 0.05626625789669268,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\09-慢性病-高血压.md",
-              "section": "高血压：家庭测量、风险理解与长期管理 > 补充知识：血压测量、长期风险与随访 > 高血压为何需要长期管理"
+              "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
+              "section": "糖尿病：早期表现、筛查与日常管理 > 给问答 Agent 的回答要点"
             }
           ]
         },
@@ -1674,49 +1674,49 @@
           "top1": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_5cbe8c3520c2b8c0dc4bda97ec036ef9f3669fb4bf27af6d34e7e3efce382082",
+              "chunk_id": "chunk_8e242d34eb6382ba958e0d7327380cd03d43ed3f7f865ccd7cbad9c38d2d70b9",
               "rank": 1,
               "retrieval_rank": null,
-              "rrf_score": 0.32830500355908143,
+              "rrf_score": 0.06928401795641667,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
-              "section": null
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 场景化问答"
             },
             {
-              "chunk_id": "chunk_0f87ccbc918a423dbaae0869b1a5527e1271a6f1130c2b8582327507fd7a20a9",
+              "chunk_id": "chunk_5363efa7c6d06f5d09ca941a3f94445618d21ed45fbbb76fe8b92e37adb20706",
               "rank": 2,
               "retrieval_rank": null,
-              "rrf_score": 0.04058882078684059,
+              "rrf_score": 0.04841188524590164,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
-              "section": "头痛：常见类型、危险信号与就医准备 > 常见原因 > 偏头痛"
+              "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 脑卒中警讯：FAST"
             },
             {
-              "chunk_id": "chunk_7b699e55aeb6ffee4e32afa10ad0fe2a9ebb5d273e67a76834fa87369d8f0d87",
+              "chunk_id": "chunk_902fa756080a093d747ffcd297941a91dc7bc5ed9d951cffc4ae67623f5d4ea5",
               "rank": 3,
               "retrieval_rank": null,
-              "rrf_score": 0.0390505670154931,
+              "rrf_score": 0.04740957966764418,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\09-慢性病-高血压.md",
-              "section": "高血压：家庭测量、风险理解与长期管理 > 核心结论"
+              "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 卒中识别要关注突然出现的功能变化"
             },
             {
-              "chunk_id": "chunk_014795ebf9544288696eb0f1958a0e2b0fcc1b9a7b5d89519482714318f9e0e6",
+              "chunk_id": "chunk_6e6a61148659470b4b6720ab70d20c4c52cca9d96141f159b437ce45291296e5",
               "rank": 4,
               "retrieval_rank": null,
-              "rrf_score": 0.03303297680317034,
+              "rrf_score": 0.04433265867915516,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\09-慢性病-高血压.md",
-              "section": "高血压：家庭测量、风险理解与长期管理 > 补充知识：血压测量、长期风险与随访 > 高血压为何需要长期管理"
+              "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 核心原则"
             },
             {
-              "chunk_id": "chunk_773fdfaa006fbc0274cedeccbfeea9dc7a6829b7f24c95da80145ead73fb8f53",
+              "chunk_id": "chunk_f42dd8c391081744b0e63d0b81e502398c565467fda84f4a77fb9c83e20ac764",
               "rank": 5,
               "retrieval_rank": null,
-              "rrf_score": 0.03158590410974857,
+              "rrf_score": 0.041131290667984516,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\09-慢性病-高血压.md",
-              "section": "高血压：家庭测量、风险理解与长期管理 > 补充知识：血压测量、长期风险与随访 > 降压药依从性与复诊"
+              "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 给问答 Agent 的回答要点"
             }
           ]
         },
@@ -1726,49 +1726,49 @@
           "top1": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_5cbe8c3520c2b8c0dc4bda97ec036ef9f3669fb4bf27af6d34e7e3efce382082",
+              "chunk_id": "chunk_8e242d34eb6382ba958e0d7327380cd03d43ed3f7f865ccd7cbad9c38d2d70b9",
               "rank": 1,
               "retrieval_rank": null,
-              "rrf_score": 0.3765322623649629,
+              "rrf_score": 0.07052138533958538,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
-              "section": null
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 场景化问答"
             },
             {
-              "chunk_id": "chunk_43fc472a95c3553a2d062851c4b5c1e665643e550df5ab7ec3a620cb3645324f",
+              "chunk_id": "chunk_62ed683cf92f9e9069869eecd5bbc76cc5e3df5b76671759b38d1fd574d18466",
               "rank": 2,
               "retrieval_rank": null,
-              "rrf_score": 0.03461282937579993,
-              "rerank_score": null,
-              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
-              "section": "头痛：常见类型、危险信号与就医准备 > 补充知识：头痛评估、记录与危险分层 > 评估不只看疼痛位置"
-            },
-            {
-              "chunk_id": "chunk_014795ebf9544288696eb0f1958a0e2b0fcc1b9a7b5d89519482714318f9e0e6",
-              "rank": 3,
-              "retrieval_rank": null,
-              "rrf_score": 0.034292354552018914,
-              "rerank_score": null,
-              "source": "data\\raw\\knowledge\\09-慢性病-高血压.md",
-              "section": "高血压：家庭测量、风险理解与长期管理 > 补充知识：血压测量、长期风险与随访 > 高血压为何需要长期管理"
-            },
-            {
-              "chunk_id": "chunk_7b699e55aeb6ffee4e32afa10ad0fe2a9ebb5d273e67a76834fa87369d8f0d87",
-              "rank": 4,
-              "retrieval_rank": null,
-              "rrf_score": 0.03418544600763718,
-              "rerank_score": null,
-              "source": "data\\raw\\knowledge\\09-慢性病-高血压.md",
-              "section": "高血压：家庭测量、风险理解与长期管理 > 核心结论"
-            },
-            {
-              "chunk_id": "chunk_e018b1cbed7a42a5464d1bc658c2a5a5bb1717d2dc0fbe2a1e886ab0bf3bd944",
-              "rank": 5,
-              "retrieval_rank": null,
-              "rrf_score": 0.03278688524590164,
+              "rrf_score": 0.053908730158730156,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
-              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 现场应该做什么"
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 等待急救时的安全措施"
+            },
+            {
+              "chunk_id": "chunk_2c1cad4e1f37349042f28ef842e886bddbdeb4f08e4c7fa69b49bc95def30a35",
+              "rank": 3,
+              "retrieval_rank": null,
+              "rrf_score": 0.044101060230092484,
+              "rerank_score": null,
+              "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 问答系统的安全优先级"
+            },
+            {
+              "chunk_id": "chunk_6e6a61148659470b4b6720ab70d20c4c52cca9d96141f159b437ce45291296e5",
+              "rank": 4,
+              "retrieval_rank": null,
+              "rrf_score": 0.042609868494998315,
+              "rerank_score": null,
+              "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 核心原则"
+            },
+            {
+              "chunk_id": "chunk_1b479db5e9d7c51e7c2b0fd87d0a402d22e6a1b6c426c04ad45dea8d0a1955fe",
+              "rank": 5,
+              "retrieval_rank": null,
+              "rrf_score": 0.0424575229152694,
+              "rerank_score": null,
+              "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 胸痛需要先排除时间敏感的危险原因"
             }
           ]
         },
@@ -1986,13 +1986,13 @@
           "top1": "data\\raw\\knowledge\\03-常见症状-头痛.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_fba142bcba404806d3d94f4e25fee444aaa3b35fcfdb89b644ab69c3a06b1321",
+              "chunk_id": "chunk_11985be4bd62543796a6cb16ef5f44904040eefad429c36043c97d6e626c036c",
               "rank": 1,
               "retrieval_rank": null,
-              "rrf_score": 0.36554703386223386,
+              "rrf_score": 0.048266242675715845,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
-              "section": null
+              "section": "头痛：常见类型、危险信号与就医准备 > 自我管理"
             },
             {
               "chunk_id": "chunk_b3c6fee09e6122ceff95059953b11019a35cc6063a17ad08d774502bef4949f9",
@@ -2013,22 +2013,22 @@
               "section": "用药安全：非处方药、重复成分与特殊人群 > 常见风险 > 药物相互作用"
             },
             {
-              "chunk_id": "chunk_7d69a1f3b5a3bd0f551e8dbea370d1da4613f9c9fe3895ce1b0468836492513f",
+              "chunk_id": "chunk_9f5ff5dea309034a818bc615b51ec9ddaa58c1518b7e9c28cbef64af2e65ea3b",
               "rank": 4,
               "retrieval_rank": null,
-              "rrf_score": 0.04461726998491704,
+              "rrf_score": 0.04594187447046784,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\12-用药安全-常见药物与自我用药.md",
-              "section": "用药安全：非处方药、重复成分与特殊人群 > 补充知识：药品核对、相互作用与特殊人群 > 建立个人用药清单"
+              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
+              "section": "头痛：常见类型、危险信号与就医准备 > 补充知识：头痛评估、记录与危险分层 > 原发性与继发性头痛"
             },
             {
-              "chunk_id": "chunk_384bf6bc8e8361df7c464c0ff10085c27c1a165c766577fffc609a027076b8bd",
+              "chunk_id": "chunk_099fb426f715ce5cd571fab4b98d33464fdac32270626d763d4b87472d31bdc8",
               "rank": 5,
               "retrieval_rank": null,
-              "rrf_score": 0.04373249299719888,
+              "rrf_score": 0.04526309753830686,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\12-用药安全-常见药物与自我用药.md",
-              "section": "用药安全：非处方药、重复成分与特殊人群 > 补充知识：药品核对、相互作用与特殊人群 > 常见止痛退热药的风险"
+              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
+              "section": "头痛：常见类型、危险信号与就医准备 > 需要补充的信息"
             }
           ]
         },
@@ -2662,17 +2662,26 @@
           "top1": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_5cbe8c3520c2b8c0dc4bda97ec036ef9f3669fb4bf27af6d34e7e3efce382082",
+              "chunk_id": "chunk_902fa756080a093d747ffcd297941a91dc7bc5ed9d951cffc4ae67623f5d4ea5",
               "rank": 1,
               "retrieval_rank": null,
-              "rrf_score": 0.2920077310625914,
+              "rrf_score": 0.049557637925818646,
               "rerank_score": null,
               "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
-              "section": null
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 卒中识别要关注突然出现的功能变化"
+            },
+            {
+              "chunk_id": "chunk_8e242d34eb6382ba958e0d7327380cd03d43ed3f7f865ccd7cbad9c38d2d70b9",
+              "rank": 2,
+              "retrieval_rank": null,
+              "rrf_score": 0.047877198333410066,
+              "rerank_score": null,
+              "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 场景化问答"
             },
             {
               "chunk_id": "chunk_e1fd07b37ceb8edda38ff7f6396f7cc67806f9313587dc8cd1aa012524a3cd1c",
-              "rank": 2,
+              "rank": 3,
               "retrieval_rank": null,
               "rrf_score": 0.04699531464237346,
               "rerank_score": null,
@@ -2680,31 +2689,22 @@
               "section": "高血压：家庭测量、风险理解与长期管理 > 日常管理"
             },
             {
-              "chunk_id": "chunk_a5474e04eb7fe7f554c6e6038a9c4600c172cb414c016af1d40f029dba9820c2",
-              "rank": 3,
-              "retrieval_rank": null,
-              "rrf_score": 0.043134538522518064,
-              "rerank_score": null,
-              "source": "data\\raw\\knowledge\\12-用药安全-常见药物与自我用药.md",
-              "section": "用药安全：非处方药、重复成分与特殊人群 > 常见风险 > 药物相互作用"
-            },
-            {
-              "chunk_id": "chunk_5e7b9edca2b64ef58c078d41f9c372bdd8648f9ac96a3ca2653c9128778ad68d",
+              "chunk_id": "chunk_5363efa7c6d06f5d09ca941a3f94445618d21ed45fbbb76fe8b92e37adb20706",
               "rank": 4,
               "retrieval_rank": null,
-              "rrf_score": 0.04241614662066677,
+              "rrf_score": 0.04601802863996441,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\12-用药安全-常见药物与自我用药.md",
-              "section": "用药安全：非处方药、重复成分与特殊人群 > 补充知识：药品核对、相互作用与特殊人群 > 核对药品时先看通用名和有效成分"
+              "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 脑卒中警讯：FAST"
             },
             {
-              "chunk_id": "chunk_b3c6fee09e6122ceff95059953b11019a35cc6063a17ad08d774502bef4949f9",
+              "chunk_id": "chunk_f42dd8c391081744b0e63d0b81e502398c565467fda84f4a77fb9c83e20ac764",
               "rank": 5,
               "retrieval_rank": null,
-              "rrf_score": 0.03674011356801975,
+              "rrf_score": 0.044621366393128706,
               "rerank_score": null,
-              "source": "data\\raw\\knowledge\\12-用药安全-常见药物与自我用药.md",
-              "section": "用药安全：非处方药、重复成分与特殊人群 > 给问答 Agent 的回答要点"
+              "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 给问答 Agent 的回答要点"
             }
           ]
         },
@@ -2765,32 +2765,32 @@
     "reranked": {
       "metrics": {
         "1": {
-          "precision": 0.2777777777777778,
-          "precision_returned": 0.2777777777777778,
-          "recall": 0.2777777777777778,
-          "mrr": 0.2777777777777778,
-          "ndcg": 0.2777777777777778
+          "precision": 0.5277777777777778,
+          "precision_returned": 0.5277777777777778,
+          "recall": 0.5277777777777778,
+          "mrr": 0.5277777777777778,
+          "ndcg": 0.5277777777777778
         },
         "3": {
-          "precision": 0.16666666666666666,
-          "precision_returned": 0.16666666666666666,
-          "recall": 0.5,
-          "mrr": 0.375,
-          "ndcg": 0.4070735768849246
+          "precision": 0.25925925925925924,
+          "precision_returned": 0.25925925925925924,
+          "recall": 0.7777777777777778,
+          "mrr": 0.6342592592592592,
+          "ndcg": 0.6709624657738136
         },
         "5": {
-          "precision": 0.10555555555555557,
-          "precision_returned": 0.10555555555555557,
-          "recall": 0.5277777777777778,
-          "mrr": 0.3819444444444444,
-          "ndcg": 0.41903681460918557
+          "precision": 0.16666666666666666,
+          "precision_returned": 0.16666666666666666,
+          "recall": 0.8333333333333334,
+          "mrr": 0.6467592592592593,
+          "ndcg": 0.693671614810145
         }
       },
       "latency": {
         "count": 156,
-        "mean_ms": 1284.5282551278592,
-        "p50_ms": 1281.6621999954805,
-        "p95_ms": 1475.799175001157,
+        "mean_ms": 1317.8329326917428,
+        "p50_ms": 1345.5420500031323,
+        "p95_ms": 1528.8490249949973,
         "repeats": 3
       },
       "per_query": [
@@ -2800,49 +2800,49 @@
           "top1": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_ddff62d0e3fe8a4f77891e3b4d1f0c4c6e566aa5c40504d975e006d3207b682e",
+              "chunk_id": "chunk_92542393da902626e8121a387f9b00711381221528cafabe6bfcbc857e785da7",
               "rank": 1,
-              "retrieval_rank": 1,
-              "rrf_score": 0.5379123740832835,
-              "rerank_score": 0.9980839490890503,
+              "retrieval_rank": 3,
+              "rrf_score": 0.056531164378319634,
+              "rerank_score": 0.9992243051528931,
               "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
-              "section": null
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 核心结论"
             },
             {
               "chunk_id": "chunk_bd51cf7087e2ee166232a66295a10cc57e3b07609118c45a17933906b384ede9",
               "rank": 2,
-              "retrieval_rank": 5,
+              "retrieval_rank": 14,
               "rrf_score": 0.03125,
               "rerank_score": 0.9965344667434692,
               "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
               "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 常见原因 > 2. 清洁方式不当"
             },
             {
-              "chunk_id": "chunk_62c2fd8f9d94d960f07c0957edb7e29bb3d84e65415632a2ee3762bb9abc14db",
+              "chunk_id": "chunk_0fb4235ced83e80a3e9dcc8faabd394ebdc4c1ceab67c75d0be12cad6e20b1fe",
               "rank": 3,
-              "retrieval_rank": 7,
-              "rrf_score": 0.029857397504456328,
-              "rerank_score": 0.9922466278076172,
-              "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
-              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 常见原因 > 1. 牙菌斑相关牙龈炎"
-            },
-            {
-              "chunk_id": "chunk_c114d4121b10dc92a8108d7e3df5d8339ca635916f738f7cc2609efabdddfa95",
-              "rank": 4,
               "retrieval_rank": 6,
-              "rrf_score": 0.03009207275993712,
-              "rerank_score": 0.9821555018424988,
+              "rrf_score": 0.05388978693928079,
+              "rerank_score": 0.9910534024238586,
               "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
-              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 常见原因"
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 常见误区"
             },
             {
-              "chunk_id": "chunk_075486bbe122a5d2e212dba6197aa6882b9baa3b4e5c62bcfbfe3bf8814bc293",
-              "rank": 5,
-              "retrieval_rank": 8,
-              "rrf_score": 0.02804284323271665,
-              "rerank_score": 0.9636819958686829,
+              "chunk_id": "chunk_38180d5d49dd20ff82f0fa2f386bbdaa4e4680797ae731aecc576b0420ad635e",
+              "rank": 4,
+              "retrieval_rank": 4,
+              "rrf_score": 0.055407587594839214,
+              "rerank_score": 0.9874911308288574,
               "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
-              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 用户常见问法"
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 补充知识：牙龈炎的形成、护理与评估 > 场景化问答"
+            },
+            {
+              "chunk_id": "chunk_6b5527d27604e21664d369ff8f96250eb013b098269004c7e1db722f921e3a95",
+              "rank": 5,
+              "retrieval_rank": 5,
+              "rrf_score": 0.053930277353503545,
+              "rerank_score": 0.9874208569526672,
+              "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 给问答 Agent 的回答要点"
             }
           ]
         },
@@ -2852,49 +2852,49 @@
           "top1": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_bd51cf7087e2ee166232a66295a10cc57e3b07609118c45a17933906b384ede9",
+              "chunk_id": "chunk_8b4eba835255068b2e0bfe928016f2df434c39f11fc1e744818921dc06b522c2",
               "rank": 1,
-              "retrieval_rank": 6,
-              "rrf_score": 0.02946912242686891,
-              "rerank_score": 0.9955019354820251,
+              "retrieval_rank": 3,
+              "rrf_score": 0.055337347162973845,
+              "rerank_score": 0.9933870434761047,
               "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
-              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 常见原因 > 2. 清洁方式不当"
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 居家处理与口腔护理"
             },
             {
-              "chunk_id": "chunk_ddff62d0e3fe8a4f77891e3b4d1f0c4c6e566aa5c40504d975e006d3207b682e",
+              "chunk_id": "chunk_92542393da902626e8121a387f9b00711381221528cafabe6bfcbc857e785da7",
               "rank": 2,
-              "retrieval_rank": 1,
-              "rrf_score": 0.6189433910802005,
-              "rerank_score": 0.9878429174423218,
+              "retrieval_rank": 6,
+              "rrf_score": 0.054398009243340435,
+              "rerank_score": 0.9922425746917725,
               "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
-              "section": null
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 核心结论"
             },
             {
-              "chunk_id": "chunk_075486bbe122a5d2e212dba6197aa6882b9baa3b4e5c62bcfbfe3bf8814bc293",
+              "chunk_id": "chunk_0fb4235ced83e80a3e9dcc8faabd394ebdc4c1ceab67c75d0be12cad6e20b1fe",
               "rank": 3,
-              "retrieval_rank": 5,
-              "rrf_score": 0.03131881575727918,
-              "rerank_score": 0.8540041446685791,
+              "retrieval_rank": 4,
+              "rrf_score": 0.05532073352379557,
+              "rerank_score": 0.9861132502555847,
               "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
-              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 用户常见问法"
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 常见误区"
             },
             {
-              "chunk_id": "chunk_c114d4121b10dc92a8108d7e3df5d8339ca635916f738f7cc2609efabdddfa95",
+              "chunk_id": "chunk_4307015423c71ee1a77cc2f25ffb50ce3bdb1bf6399ef237b42f55c1073e7ffa",
               "rank": 4,
-              "retrieval_rank": 10,
-              "rrf_score": 0.02694394213381555,
-              "rerank_score": 0.8324525952339172,
+              "retrieval_rank": 8,
+              "rrf_score": 0.04966730831386196,
+              "rerank_score": 0.9857010841369629,
               "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
-              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 常见原因"
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 补充知识：牙龈炎的形成、护理与评估 > 更有效的清洁方式"
             },
             {
-              "chunk_id": "chunk_d8a61688a1895a1465cedaa090b0faa64924134af4eaefa5f6caef862dab662f",
+              "chunk_id": "chunk_6b5527d27604e21664d369ff8f96250eb013b098269004c7e1db722f921e3a95",
               "rank": 5,
-              "retrieval_rank": 11,
-              "rrf_score": 0.02429667519181586,
-              "rerank_score": 0.30202484130859375,
+              "retrieval_rank": 5,
+              "rrf_score": 0.05460128193402841,
+              "rerank_score": 0.9795761108398438,
               "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
-              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 参考来源"
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 给问答 Agent 的回答要点"
             }
           ]
         },
@@ -2904,49 +2904,49 @@
           "top1": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_ddff62d0e3fe8a4f77891e3b4d1f0c4c6e566aa5c40504d975e006d3207b682e",
+              "chunk_id": "chunk_38180d5d49dd20ff82f0fa2f386bbdaa4e4680797ae731aecc576b0420ad635e",
               "rank": 1,
-              "retrieval_rank": 1,
-              "rrf_score": 0.6412107598463241,
-              "rerank_score": 0.9194375276565552,
+              "retrieval_rank": 2,
+              "rrf_score": 0.05832517474455636,
+              "rerank_score": 0.9911724925041199,
               "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
-              "section": null
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 补充知识：牙龈炎的形成、护理与评估 > 场景化问答"
             },
             {
-              "chunk_id": "chunk_bd51cf7087e2ee166232a66295a10cc57e3b07609118c45a17933906b384ede9",
+              "chunk_id": "chunk_6b5527d27604e21664d369ff8f96250eb013b098269004c7e1db722f921e3a95",
               "rank": 2,
-              "retrieval_rank": 10,
-              "rrf_score": 0.026500526500526502,
-              "rerank_score": 0.7892012596130371,
+              "retrieval_rank": 5,
+              "rrf_score": 0.055616756894503065,
+              "rerank_score": 0.909400463104248,
               "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
-              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 常见原因 > 2. 清洁方式不当"
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 给问答 Agent 的回答要点"
             },
             {
-              "chunk_id": "chunk_075486bbe122a5d2e212dba6197aa6882b9baa3b4e5c62bcfbfe3bf8814bc293",
+              "chunk_id": "chunk_a3f1c56f97375e936f0d95598b9a3244376b2fce7c50a31511b7c3da8be45f0c",
               "rank": 3,
-              "retrieval_rank": 9,
-              "rrf_score": 0.02803921568627451,
-              "rerank_score": 0.7204673290252686,
+              "retrieval_rank": 10,
+              "rrf_score": 0.05115716852042961,
+              "rerank_score": 0.90312260389328,
               "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
-              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 用户常见问法"
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 何时就医"
             },
             {
-              "chunk_id": "chunk_c114d4121b10dc92a8108d7e3df5d8339ca635916f738f7cc2609efabdddfa95",
+              "chunk_id": "chunk_8b4eba835255068b2e0bfe928016f2df434c39f11fc1e744818921dc06b522c2",
               "rank": 4,
-              "retrieval_rank": 8,
-              "rrf_score": 0.02967032967032967,
-              "rerank_score": 0.6199743747711182,
+              "retrieval_rank": 9,
+              "rrf_score": 0.05151761285909713,
+              "rerank_score": 0.8964994549751282,
               "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
-              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 常见原因"
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 居家处理与口腔护理"
             },
             {
-              "chunk_id": "chunk_d8a61688a1895a1465cedaa090b0faa64924134af4eaefa5f6caef862dab662f",
+              "chunk_id": "chunk_92542393da902626e8121a387f9b00711381221528cafabe6bfcbc857e785da7",
               "rank": 5,
-              "retrieval_rank": 12,
-              "rrf_score": 0.02507351803126451,
-              "rerank_score": 0.11327458173036575,
+              "retrieval_rank": 1,
+              "rrf_score": 0.05914490271380092,
+              "rerank_score": 0.8925478458404541,
               "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
-              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 参考来源"
+              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 核心结论"
             }
           ]
         },
@@ -3008,49 +3008,49 @@
           "top1": "data\\raw\\knowledge\\02-口腔健康-牙痛与牙齿敏感.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_9a13d5ce88efe3ae497b65a115709e3c5881a5689e7eea4390c592090aaf911a",
+              "chunk_id": "chunk_6a79991bb69d36043d9ceb6f47c1cd8c0cc9a2727ba115563943568352d07f82",
               "rank": 1,
-              "retrieval_rank": 1,
-              "rrf_score": 0.4428111914805067,
-              "rerank_score": 0.9955883026123047,
+              "retrieval_rank": 3,
+              "rrf_score": 0.05136218779967563,
+              "rerank_score": 0.9972986578941345,
               "source": "data\\raw\\knowledge\\02-口腔健康-牙痛与牙齿敏感.md",
-              "section": null
+              "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 核心结论"
             },
             {
-              "chunk_id": "chunk_e4be694ad6480e5187435aa7574251539be30be34d46882d81a9538a8ae6d848",
+              "chunk_id": "chunk_b6b7c14a5a8c0524bde25542c100af91c117b531fbd7c4965231cf89d381532e",
               "rank": 2,
-              "retrieval_rank": 10,
-              "rrf_score": 0.02690100430416069,
-              "rerank_score": 0.9690107703208923,
+              "retrieval_rank": 1,
+              "rrf_score": 0.06377247488101534,
+              "rerank_score": 0.9968480467796326,
               "source": "data\\raw\\knowledge\\02-口腔健康-牙痛与牙齿敏感.md",
-              "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 常见原因及线索 > 牙髓炎或根尖周感染"
+              "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 补充知识：疼痛特点、牙科评估与处理边界 > 疼痛特点能提供哪些线索"
             },
             {
               "chunk_id": "chunk_cf5fb9504ef0456d2fcec77a193b943b5928a0beb1cf54c379f8da7033866219",
               "rank": 3,
-              "retrieval_rank": 7,
+              "retrieval_rank": 15,
               "rrf_score": 0.028205128205128206,
-              "rerank_score": 0.960709810256958,
+              "rerank_score": 0.9607099294662476,
               "source": "data\\raw\\knowledge\\02-口腔健康-牙痛与牙齿敏感.md",
               "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 常见原因及线索 > 牙本质敏感"
             },
             {
-              "chunk_id": "chunk_fc57dbff5bd0a923cc3facb658ec2b16fd825abec1210ebcec72783ba75bf267",
+              "chunk_id": "chunk_d103a469c83f5977e982e6a69cb55c9470e3464308f96cc67eae35183ec2c92d",
               "rank": 4,
-              "retrieval_rank": 8,
-              "rrf_score": 0.02819138376017471,
-              "rerank_score": 0.9196093082427979,
+              "retrieval_rank": 6,
+              "rrf_score": 0.04794982260729019,
+              "rerank_score": 0.9252052307128906,
               "source": "data\\raw\\knowledge\\02-口腔健康-牙痛与牙齿敏感.md",
-              "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 常见原因及线索 > 龋齿（蛀牙）"
+              "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 补充知识：疼痛特点、牙科评估与处理边界 > 牙本质敏感与持续性牙痛"
             },
             {
-              "chunk_id": "chunk_161b10657e89bb92339282e318ec06799fbe3c64a93224732aca2244c2eaf20b",
+              "chunk_id": "chunk_39240ba8447a668c6ba61f4750934927dec7979eb61fe7b8264f9df77ad7cd0e",
               "rank": 5,
-              "retrieval_rank": 6,
-              "rrf_score": 0.03007688828584351,
-              "rerank_score": 0.8117932677268982,
+              "retrieval_rank": 5,
+              "rrf_score": 0.048420051002930765,
+              "rerank_score": 0.815295398235321,
               "source": "data\\raw\\knowledge\\02-口腔健康-牙痛与牙齿敏感.md",
-              "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 需要询问的信息"
+              "section": "牙痛与牙齿敏感：原因辨别、临时护理和牙科急症 > 补充知识：疼痛特点、牙科评估与处理边界 > 场景化问答"
             }
           ]
         },
@@ -3112,49 +3112,49 @@
           "top1": "data\\raw\\knowledge\\03-常见症状-头痛.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_fba142bcba404806d3d94f4e25fee444aaa3b35fcfdb89b644ab69c3a06b1321",
+              "chunk_id": "chunk_0f87ccbc918a423dbaae0869b1a5527e1271a6f1130c2b8582327507fd7a20a9",
               "rank": 1,
-              "retrieval_rank": 1,
-              "rrf_score": 0.543263491946684,
-              "rerank_score": 0.920216977596283,
+              "retrieval_rank": 4,
+              "rrf_score": 0.05056077801979442,
+              "rerank_score": 0.9815526604652405,
               "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
-              "section": null
+              "section": "头痛：常见类型、危险信号与就医准备 > 常见原因 > 偏头痛"
             },
             {
               "chunk_id": "chunk_2b363de4744583ebe82e2020449432ae7f5134ca1a8889fc7ef8743b8875cec6",
               "rank": 2,
-              "retrieval_rank": 4,
+              "retrieval_rank": 14,
               "rrf_score": 0.03200204813108039,
               "rerank_score": 0.9091768264770508,
               "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
               "section": "头痛：常见类型、危险信号与就医准备 > 常见原因 > 紧张型头痛"
             },
             {
-              "chunk_id": "chunk_9d567347ab9b0801173f0970ee70d1685bdd5988531333ff7ab92526b8508f4c",
+              "chunk_id": "chunk_43fc472a95c3553a2d062851c4b5c1e665643e550df5ab7ec3a620cb3645324f",
               "rank": 3,
-              "retrieval_rank": 5,
-              "rrf_score": 0.0264957264957265,
-              "rerank_score": 0.5814251899719238,
-              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
-              "section": "头痛：常见类型、危险信号与就医准备 > 常见原因 > 继发性头痛"
-            },
-            {
-              "chunk_id": "chunk_51c314e83ae413591d2829c0ad7ee52b1a72db721809cdb35385e0e82f228867",
-              "rank": 4,
               "retrieval_rank": 11,
-              "rrf_score": 0.020833333333333332,
-              "rerank_score": 0.236285001039505,
+              "rrf_score": 0.04059963444114699,
+              "rerank_score": 0.9044903516769409,
               "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
-              "section": "头痛：常见类型、危险信号与就医准备 > 常见原因"
+              "section": "头痛：常见类型、危险信号与就医准备 > 补充知识：头痛评估、记录与危险分层 > 评估不只看疼痛位置"
             },
             {
-              "chunk_id": "chunk_366b7a4e0df218f3766b72186c67db5d7f94c199db3989fea87a6bbada826f00",
+              "chunk_id": "chunk_388b13de0d76c8de9f475f27a28a1ee2e80d5e24cc0462a8365acedfb4a6b99b",
+              "rank": 4,
+              "retrieval_rank": 8,
+              "rrf_score": 0.0478132157216217,
+              "rerank_score": 0.9014378190040588,
+              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
+              "section": "头痛：常见类型、危险信号与就医准备 > 补充知识：头痛评估、记录与危险分层 > 场景化问答"
+            },
+            {
+              "chunk_id": "chunk_f6b21a223612bc9b45c99b1abf91d6e420cdc972bc18300e6ad248d673bf78ce",
               "rank": 5,
-              "retrieval_rank": 6,
-              "rrf_score": 0.025794938351719664,
-              "rerank_score": 0.21390430629253387,
-              "source": "data\\raw\\knowledge\\07-消化系统-胃痛反酸与消化不良.md",
-              "section": "胃痛、反酸与消化不良：常见原因和就医判断 > 常见原因 > 胆囊、胰腺及其他原因"
+              "retrieval_rank": 5,
+              "rrf_score": 0.04998900340515247,
+              "rerank_score": 0.8853697776794434,
+              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
+              "section": "头痛：常见类型、危险信号与就医准备 > 给问答 Agent 的回答要点"
             }
           ]
         },
@@ -3164,49 +3164,49 @@
           "top1": "data\\raw\\knowledge\\03-常见症状-头痛.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_fba142bcba404806d3d94f4e25fee444aaa3b35fcfdb89b644ab69c3a06b1321",
+              "chunk_id": "chunk_54fcfa718bb8205ce21069a4faad0e3c55063834fbd0dc7070b923ecd60d2066",
               "rank": 1,
-              "retrieval_rank": 1,
-              "rrf_score": 0.5572707053051202,
-              "rerank_score": 0.925709068775177,
+              "retrieval_rank": 2,
+              "rrf_score": 0.05985976067311684,
+              "rerank_score": 0.9549952745437622,
               "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
-              "section": null
+              "section": "头痛：常见类型、危险信号与就医准备 > 危险信号：立即急诊"
             },
             {
-              "chunk_id": "chunk_94ee31c0befa53b0fc4307e8be8822249e64af8594e9aadad5a0667a379595e7",
+              "chunk_id": "chunk_8fea2ce92890e771d4bf5e16549af4759f7320bf76f5da6afdad501558c8ba56",
               "rank": 2,
-              "retrieval_rank": 6,
-              "rrf_score": 0.03007688828584351,
-              "rerank_score": 0.857560396194458,
-              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
-              "section": "头痛：常见类型、危险信号与就医准备 > 补充知识：头痛评估、记录与危险分层 > 评估不只看疼痛位置"
-            },
-            {
-              "chunk_id": "chunk_902fa756080a093d747ffcd297941a91dc7bc5ed9d951cffc4ae67623f5d4ea5",
-              "rank": 3,
               "retrieval_rank": 3,
-              "rrf_score": 0.043972846725140305,
-              "rerank_score": 0.43834319710731506,
-              "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
-              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 卒中识别要关注突然出现的功能变化"
+              "rrf_score": 0.05678958254389289,
+              "rerank_score": 0.9350961446762085,
+              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
+              "section": "头痛：常见类型、危险信号与就医准备 > 核心结论"
             },
             {
-              "chunk_id": "chunk_2b363de4744583ebe82e2020449432ae7f5134ca1a8889fc7ef8743b8875cec6",
+              "chunk_id": "chunk_099fb426f715ce5cd571fab4b98d33464fdac32270626d763d4b87472d31bdc8",
+              "rank": 3,
+              "retrieval_rank": 1,
+              "rrf_score": 0.06280480639285504,
+              "rerank_score": 0.8392021656036377,
+              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
+              "section": "头痛：常见类型、危险信号与就医准备 > 需要补充的信息"
+            },
+            {
+              "chunk_id": "chunk_f6b21a223612bc9b45c99b1abf91d6e420cdc972bc18300e6ad248d673bf78ce",
               "rank": 4,
-              "retrieval_rank": 8,
-              "rrf_score": 0.02632034632034632,
-              "rerank_score": 0.3871496915817261,
+              "retrieval_rank": 4,
+              "rrf_score": 0.05675063958757183,
+              "rerank_score": 0.7569190859794617,
               "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
-              "section": "头痛：常见类型、危险信号与就医准备 > 常见原因 > 紧张型头痛"
+              "section": "头痛：常见类型、危险信号与就医准备 > 给问答 Agent 的回答要点"
             },
             {
-              "chunk_id": "chunk_a3a6997025d76ac1cf87c042cc6f19409094250fbb3ff8484e6d85e33299acf9",
+              "chunk_id": "chunk_388b13de0d76c8de9f475f27a28a1ee2e80d5e24cc0462a8365acedfb4a6b99b",
               "rank": 5,
-              "retrieval_rank": 10,
-              "rrf_score": 0.0242296918767507,
-              "rerank_score": 0.1549530029296875,
+              "retrieval_rank": 7,
+              "rrf_score": 0.05147430825227945,
+              "rerank_score": 0.6334069967269897,
               "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
-              "section": "头痛：常见类型、危险信号与就医准备 > 何时预约就医"
+              "section": "头痛：常见类型、危险信号与就医准备 > 补充知识：头痛评估、记录与危险分层 > 场景化问答"
             }
           ]
         },
@@ -3218,47 +3218,47 @@
             {
               "chunk_id": "chunk_a3a6997025d76ac1cf87c042cc6f19409094250fbb3ff8484e6d85e33299acf9",
               "rank": 1,
-              "retrieval_rank": 4,
+              "retrieval_rank": 15,
               "rrf_score": 0.03278688524590164,
               "rerank_score": 0.9964852333068848,
               "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
               "section": "头痛：常见类型、危险信号与就医准备 > 何时预约就医"
             },
             {
-              "chunk_id": "chunk_fba142bcba404806d3d94f4e25fee444aaa3b35fcfdb89b644ab69c3a06b1321",
+              "chunk_id": "chunk_388b13de0d76c8de9f475f27a28a1ee2e80d5e24cc0462a8365acedfb4a6b99b",
               "rank": 2,
               "retrieval_rank": 1,
-              "rrf_score": 0.5983652094539396,
-              "rerank_score": 0.9884241223335266,
+              "rrf_score": 0.06210881078478575,
+              "rerank_score": 0.9946032166481018,
               "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
-              "section": null
+              "section": "头痛：常见类型、危险信号与就医准备 > 补充知识：头痛评估、记录与危险分层 > 场景化问答"
             },
             {
-              "chunk_id": "chunk_ebe3f07ac5d61945a74dfadc0708fbc9bb0e60d83543e6751cde8bb76585575f",
+              "chunk_id": "chunk_8fea2ce92890e771d4bf5e16549af4759f7320bf76f5da6afdad501558c8ba56",
               "rank": 3,
               "retrieval_rank": 6,
-              "rrf_score": 0.027500922849760058,
-              "rerank_score": 0.7040038108825684,
+              "rrf_score": 0.051007326007326007,
+              "rerank_score": 0.4915071725845337,
               "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
-              "section": "头痛：常见类型、危险信号与就医准备 > 用户常见问法"
+              "section": "头痛：常见类型、危险信号与就医准备 > 核心结论"
             },
             {
-              "chunk_id": "chunk_2b363de4744583ebe82e2020449432ae7f5134ca1a8889fc7ef8743b8875cec6",
+              "chunk_id": "chunk_d0e4db762c0e0912a911cf859ab18915f0e5fcd29eca2becbd38862f9552ed8e",
               "rank": 4,
-              "retrieval_rank": 8,
-              "rrf_score": 0.02426470588235294,
-              "rerank_score": 0.2475242018699646,
+              "retrieval_rank": 4,
+              "rrf_score": 0.051875000000000004,
+              "rerank_score": 0.45240679383277893,
               "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
-              "section": "头痛：常见类型、危险信号与就医准备 > 常见原因 > 紧张型头痛"
+              "section": "头痛：常见类型、危险信号与就医准备 > 补充知识：头痛评估、记录与危险分层 > 日常管理的适用范围"
             },
             {
-              "chunk_id": "chunk_51c314e83ae413591d2829c0ad7ee52b1a72db721809cdb35385e0e82f228867",
+              "chunk_id": "chunk_f6b21a223612bc9b45c99b1abf91d6e420cdc972bc18300e6ad248d673bf78ce",
               "rank": 5,
               "retrieval_rank": 7,
-              "rrf_score": 0.02480203197370387,
-              "rerank_score": 0.07442058622837067,
+              "rrf_score": 0.05029916794622677,
+              "rerank_score": 0.42976027727127075,
               "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
-              "section": "头痛：常见类型、危险信号与就医准备 > 常见原因"
+              "section": "头痛：常见类型、危险信号与就医准备 > 给问答 Agent 的回答要点"
             }
           ]
         },
@@ -3268,49 +3268,49 @@
           "top1": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_3dabebf0032d74fbf06bad80fe16b1f4f1f9fdb2a36c004a33733f6e07769125",
+              "chunk_id": "chunk_40bc022b7d9b72ffa3f558a2fe8eb30e919e06df5e7cbfb0302e9b81658e1603",
               "rank": 1,
-              "retrieval_rank": 1,
-              "rrf_score": 0.498176055763691,
-              "rerank_score": 0.9752694964408875,
+              "retrieval_rank": 4,
+              "rrf_score": 0.05150359069084537,
+              "rerank_score": 0.9938353300094604,
               "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
-              "section": null
+              "section": "成人发热：体温观察、常见原因与就医时机 > 如何观察"
             },
             {
-              "chunk_id": "chunk_ee00c1fdf8f914c2890335ea1a670372b9c9b0e2cb6014bdcf943d8854c165c4",
+              "chunk_id": "chunk_e4f48baabe2d9b9fa8129717b7bbd78fc0908655b74a5b18338174a9a94a8d25",
               "rank": 2,
-              "retrieval_rank": 11,
-              "rrf_score": 0.02252925068459049,
-              "rerank_score": 0.8101311326026917,
+              "retrieval_rank": 8,
+              "rrf_score": 0.04695202281825972,
+              "rerank_score": 0.9937894940376282,
               "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
-              "section": "成人发热：体温观察、常见原因与就医时机 > 常见原因 > 非感染性原因"
+              "section": "成人发热：体温观察、常见原因与就医时机 > 补充知识：体温解释、病程观察与退热边界 > 观察记录与感染防护"
             },
             {
-              "chunk_id": "chunk_2f8dad71b8fe4cfa3e1b665817f0d11f6b17f7d8034154be09c31238e7d4fe55",
+              "chunk_id": "chunk_56e15f96c1280533c31705871ad6cef672f1ef4fccf0b1b7f357dd4f7c5ba78e",
               "rank": 3,
-              "retrieval_rank": 12,
-              "rrf_score": 0.020976200080677694,
-              "rerank_score": 0.8053200244903564,
+              "retrieval_rank": 5,
+              "rrf_score": 0.050176159202528374,
+              "rerank_score": 0.9854448437690735,
               "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
-              "section": "成人发热：体温观察、常见原因与就医时机 > 常见原因 > 细菌感染"
+              "section": "成人发热：体温观察、常见原因与就医时机 > 居家照护"
             },
             {
-              "chunk_id": "chunk_19b576dbbbccb728cf4d7a142e360ccd60753c6a5078923099dbad13d0059857",
+              "chunk_id": "chunk_ab89155cdf1ed4a2aff5ee0c015851e0a8b36442a2b100f0b9a5674b64de0ad3",
               "rank": 4,
-              "retrieval_rank": 13,
-              "rrf_score": 0.02013358778625954,
-              "rerank_score": 0.7699654698371887,
+              "retrieval_rank": 9,
+              "rrf_score": 0.045683483183483184,
+              "rerank_score": 0.9693937301635742,
               "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
-              "section": "成人发热：体温观察、常见原因与就医时机 > 常见原因 > 病毒感染"
+              "section": "成人发热：体温观察、常见原因与就医时机 > 补充知识：体温解释、病程观察与退热边界 > 伴随症状和病程变化"
             },
             {
-              "chunk_id": "chunk_e273d28cc62196fc389fe769a3b4b7e56758c47a33f596a57adfdc5cf51cf960",
+              "chunk_id": "chunk_45b7ce9af740132e412782b11bd69ea9bd456fdc53831c6aaee4e9fe8f9aba36",
               "rank": 5,
-              "retrieval_rank": 7,
-              "rrf_score": 0.024108138238573024,
-              "rerank_score": 0.5580031275749207,
+              "retrieval_rank": 2,
+              "rrf_score": 0.05555819803822087,
+              "rerank_score": 0.9592658281326294,
               "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
-              "section": "成人发热：体温观察、常见原因与就医时机 > 常见原因"
+              "section": "成人发热：体温观察、常见原因与就医时机 > 补充知识：体温解释、病程观察与退热边界 > 体温数字需要结合测量条件"
             }
           ]
         },
@@ -3320,49 +3320,49 @@
           "top1": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_3dabebf0032d74fbf06bad80fe16b1f4f1f9fdb2a36c004a33733f6e07769125",
+              "chunk_id": "chunk_40bc022b7d9b72ffa3f558a2fe8eb30e919e06df5e7cbfb0302e9b81658e1603",
               "rank": 1,
-              "retrieval_rank": 1,
-              "rrf_score": 0.4876780914581018,
-              "rerank_score": 0.9580069780349731,
+              "retrieval_rank": 2,
+              "rrf_score": 0.05606217177946961,
+              "rerank_score": 0.9872807860374451,
               "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
-              "section": null
+              "section": "成人发热：体温观察、常见原因与就医时机 > 如何观察"
             },
             {
-              "chunk_id": "chunk_c8671f89349641759a90317c5f81a91f174575a10d9cfd926171023926bd415e",
+              "chunk_id": "chunk_628e403629a67ec19f3ba55bd147590bfe6cb18e18ef6a5a31be9cacb83b8c8c",
               "rank": 2,
-              "retrieval_rank": 10,
-              "rrf_score": 0.02296037296037296,
-              "rerank_score": 0.6486822962760925,
-              "source": "data\\raw\\knowledge\\12-用药安全-常见药物与自我用药.md",
-              "section": "用药安全：非处方药、重复成分与特殊人群 > 补充知识：药品核对、相互作用与特殊人群 > 常见止痛退热药的风险"
-            },
-            {
-              "chunk_id": "chunk_19b576dbbbccb728cf4d7a142e360ccd60753c6a5078923099dbad13d0059857",
-              "rank": 3,
-              "retrieval_rank": 12,
-              "rrf_score": 0.021603304034734726,
-              "rerank_score": 0.36252838373184204,
+              "retrieval_rank": 3,
+              "rrf_score": 0.05582057739892281,
+              "rerank_score": 0.9778195023536682,
               "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
-              "section": "成人发热：体温观察、常见原因与就医时机 > 常见原因 > 病毒感染"
+              "section": "成人发热：体温观察、常见原因与就医时机 > 核心结论"
             },
             {
-              "chunk_id": "chunk_969a1328540ab2571544b1a44a8540d6b13b089eaafeb349f76845f4708b7cfc",
+              "chunk_id": "chunk_56e15f96c1280533c31705871ad6cef672f1ef4fccf0b1b7f357dd4f7c5ba78e",
+              "rank": 3,
+              "retrieval_rank": 4,
+              "rrf_score": 0.04973087957226234,
+              "rerank_score": 0.9087094068527222,
+              "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
+              "section": "成人发热：体温观察、常见原因与就医时机 > 居家照护"
+            },
+            {
+              "chunk_id": "chunk_4063897b8f1f5eb4904c19f2ce39e103641c2ad10975734235c1368f8d0f4648",
               "rank": 4,
-              "retrieval_rank": 6,
-              "rrf_score": 0.026736111111111113,
-              "rerank_score": 0.12084560841321945,
-              "source": "data\\raw\\knowledge\\12-用药安全-常见药物与自我用药.md",
-              "section": "用药安全：非处方药、重复成分与特殊人群 > 补充知识：药品核对、相互作用与特殊人群 > 场景化问答"
+              "retrieval_rank": 7,
+              "rrf_score": 0.0469832197386377,
+              "rerank_score": 0.8286714553833008,
+              "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
+              "section": "成人发热：体温观察、常见原因与就医时机 > 补充知识：体温解释、病程观察与退热边界 > 场景化问答"
             },
             {
-              "chunk_id": "chunk_022a878651c51a79c9d2378b7922c2909939b0cebba94dfcfc89108799c93f51",
+              "chunk_id": "chunk_cc87d805a5bbd356c9f80c9be5f5b2084c048b105ec3a0ee5da3ab6940e599ab",
               "rank": 5,
-              "retrieval_rank": 14,
-              "rrf_score": 0.02094757622285589,
-              "rerank_score": 0.02985500916838646,
-              "source": "data\\raw\\knowledge\\06-呼吸系统-咽喉痛.md",
-              "section": "咽喉痛：病毒感染、链球菌咽炎与需要就医的情况 > 补充知识：感染线索、支持性护理与局部并发症 > 支持性护理与症状观察"
+              "retrieval_rank": 1,
+              "rrf_score": 0.05833000068854115,
+              "rerank_score": 0.7656853199005127,
+              "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
+              "section": "成人发热：体温观察、常见原因与就医时机 > 常见误区"
             }
           ]
         },
@@ -3840,49 +3840,49 @@
           "top1": "data\\raw\\knowledge\\07-消化系统-胃痛反酸与消化不良.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_be52748cfd8670d48c38eab270d82fe466a1036eb7b9d5bfe0f18451594d1f4a",
+              "chunk_id": "chunk_01129324380a272e4a6fa5235f4715e5e789ebac4cc8f9f8fcaae551549b741c",
               "rank": 1,
               "retrieval_rank": 6,
+              "rrf_score": 0.0502994407566195,
+              "rerank_score": 0.9663136005401611,
+              "source": "data\\raw\\knowledge\\07-消化系统-胃痛反酸与消化不良.md",
+              "section": "胃痛、反酸与消化不良：常见原因和就医判断 > 补充知识：症状模式、检查与生活方式 > 生活方式调整应具有针对性"
+            },
+            {
+              "chunk_id": "chunk_aa097c06ae38200b79893a16919b7e94671c23891434dd6276ee3eb4b378d836",
+              "rank": 2,
+              "retrieval_rank": 2,
+              "rrf_score": 0.057523717472974446,
+              "rerank_score": 0.939110279083252,
+              "source": "data\\raw\\knowledge\\07-消化系统-胃痛反酸与消化不良.md",
+              "section": "胃痛、反酸与消化不良：常见原因和就医判断 > 补充知识：症状模式、检查与生活方式 > 场景化问答"
+            },
+            {
+              "chunk_id": "chunk_6aedb6f3ec1b22ac067178dda40140dd28f1fc747fe23841d232183043c36b80",
+              "rank": 3,
+              "retrieval_rank": 7,
+              "rrf_score": 0.04590733151183971,
+              "rerank_score": 0.9336110353469849,
+              "source": "data\\raw\\knowledge\\07-消化系统-胃痛反酸与消化不良.md",
+              "section": "胃痛、反酸与消化不良：常见原因和就医判断 > 危险信号"
+            },
+            {
+              "chunk_id": "chunk_be52748cfd8670d48c38eab270d82fe466a1036eb7b9d5bfe0f18451594d1f4a",
+              "rank": 4,
+              "retrieval_rank": 14,
               "rrf_score": 0.030621785881252923,
               "rerank_score": 0.9137219190597534,
               "source": "data\\raw\\knowledge\\07-消化系统-胃痛反酸与消化不良.md",
               "section": "胃痛、反酸与消化不良：常见原因和就医判断 > 常见原因 > 胃炎和消化性溃疡"
             },
             {
-              "chunk_id": "chunk_edc973e902a1a6be091bd32a4102e03035703110fcefaed514a6e8f23550a34b",
-              "rank": 2,
-              "retrieval_rank": 1,
-              "rrf_score": 0.4601242049683383,
-              "rerank_score": 0.8992322683334351,
-              "source": "data\\raw\\knowledge\\07-消化系统-胃痛反酸与消化不良.md",
-              "section": null
-            },
-            {
-              "chunk_id": "chunk_7005b1e52f69cded706b5dea7925550a99f57395dfade0c353b45a64219c1faf",
-              "rank": 3,
-              "retrieval_rank": 12,
-              "rrf_score": 0.02420289855072464,
-              "rerank_score": 0.8006734251976013,
-              "source": "data\\raw\\knowledge\\07-消化系统-胃痛反酸与消化不良.md",
-              "section": "胃痛、反酸与消化不良：常见原因和就医判断 > 常见原因 > 功能性消化不良"
-            },
-            {
-              "chunk_id": "chunk_366b7a4e0df218f3766b72186c67db5d7f94c199db3989fea87a6bbada826f00",
-              "rank": 4,
-              "retrieval_rank": 8,
-              "rrf_score": 0.02886002886002886,
-              "rerank_score": 0.6992890238761902,
-              "source": "data\\raw\\knowledge\\07-消化系统-胃痛反酸与消化不良.md",
-              "section": "胃痛、反酸与消化不良：常见原因和就医判断 > 常见原因 > 胆囊、胰腺及其他原因"
-            },
-            {
-              "chunk_id": "chunk_24fcee37e6049f1335297718467918edb3ad18bd681201395d606f8907bf03c8",
+              "chunk_id": "chunk_00da218175e6f5634b599f60675534fee7da49501076302d622705e08d158f27",
               "rank": 5,
-              "retrieval_rank": 9,
-              "rrf_score": 0.0266900790166813,
-              "rerank_score": 0.560427188873291,
+              "retrieval_rank": 1,
+              "rrf_score": 0.057642357642357644,
+              "rerank_score": 0.8937233686447144,
               "source": "data\\raw\\knowledge\\07-消化系统-胃痛反酸与消化不良.md",
-              "section": "胃痛、反酸与消化不良：常见原因和就医判断 > 常见原因 > 胃食管反流"
+              "section": "胃痛、反酸与消化不良：常见原因和就医判断 > 给问答 Agent 的回答要点"
             }
           ]
         },
@@ -3892,49 +3892,49 @@
           "top1": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_936933bfcb5f8bccfc27bf34fab08dc1a4c1c3150246e9c21988bff0f0f69069",
+              "chunk_id": "chunk_520b4b96bf4ec89e4509dba786296785219b85c16f8ff3cfbd73c98c8eb666ce",
               "rank": 1,
-              "retrieval_rank": 8,
-              "rrf_score": 0.030886196246139225,
-              "rerank_score": 0.9909262657165527,
-              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
-              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 核心结论"
-            },
-            {
-              "chunk_id": "chunk_0725c566b9410eaeac46ef2b03b649c0cf9e9b80362f1aa80358216e1a7500b8",
-              "rank": 2,
               "retrieval_rank": 1,
-              "rrf_score": 0.4997771519157407,
-              "rerank_score": 0.9772167205810547,
+              "rrf_score": 0.08388484219762712,
+              "rerank_score": 0.99679034948349,
               "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
-              "section": null
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 居家处理"
             },
             {
-              "chunk_id": "chunk_168fba3957084f4d333091abf5c5940857bcace1d6f8d7bfc1ffae415c93c8b4",
+              "chunk_id": "chunk_78dd92d97ca525e836492903a4e3aa2f5bfd2887fcac04ab18d993674ba59d8f",
+              "rank": 2,
+              "retrieval_rank": 6,
+              "rrf_score": 0.05293712063514044,
+              "rerank_score": 0.9908757209777832,
+              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 给问答 Agent 的回答要点"
+            },
+            {
+              "chunk_id": "chunk_02e6821b4653b83c1d32d61afe404fcdb8544ee7a66a2254df75a7fd9f5f5d21",
               "rank": 3,
-              "retrieval_rank": 11,
-              "rrf_score": 0.02797339593114241,
-              "rerank_score": 0.9676923751831055,
-              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
-              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 何时就医"
-            },
-            {
-              "chunk_id": "chunk_49f4f775f604919c6ab33045b34f9acf383b7a66105011e03fa468d6256e4ef9",
-              "rank": 4,
-              "retrieval_rank": 9,
-              "rrf_score": 0.030679156908665108,
-              "rerank_score": 0.9484838247299194,
-              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
-              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 用户常见问法"
-            },
-            {
-              "chunk_id": "chunk_56e15f96c1280533c31705871ad6cef672f1ef4fccf0b1b7f357dd4f7c5ba78e",
-              "rank": 5,
               "retrieval_rank": 2,
-              "rrf_score": 0.04695460763803262,
-              "rerank_score": 0.6689006090164185,
-              "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
-              "section": "成人发热：体温观察、常见原因与就医时机 > 居家照护"
+              "rrf_score": 0.05630902149889491,
+              "rerank_score": 0.990673840045929,
+              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 补充知识：腹泻描述、补液机制与用药边界 > 口服补液盐为什么重要"
+            },
+            {
+              "chunk_id": "chunk_1efbd1f4ff35a217872d75a8721626408c463b7bb63956bb6c9d3349f5f21ee3",
+              "rank": 4,
+              "retrieval_rank": 8,
+              "rrf_score": 0.04843066591371409,
+              "rerank_score": 0.9717819094657898,
+              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 补充知识：腹泻描述、补液机制与用药边界 > 饮食恢复与感染控制"
+            },
+            {
+              "chunk_id": "chunk_e23d5ff21b9d99fe0fd1f707113354f999c3754a7bc668c72109825f5bc6720b",
+              "rank": 5,
+              "retrieval_rank": 3,
+              "rrf_score": 0.05595914739750356,
+              "rerank_score": 0.970714271068573,
+              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 补充知识：腹泻描述、补液机制与用药边界 > 场景化问答"
             }
           ]
         },
@@ -3944,49 +3944,49 @@
           "top1": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_168fba3957084f4d333091abf5c5940857bcace1d6f8d7bfc1ffae415c93c8b4",
+              "chunk_id": "chunk_27adf598f98a12ab2b2282ecf0478d5aba669603fa0c78a7803fa95326a85875",
               "rank": 1,
-              "retrieval_rank": 8,
+              "retrieval_rank": 4,
+              "rrf_score": 0.0526512993576659,
+              "rerank_score": 0.9980033040046692,
+              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 脱水表现"
+            },
+            {
+              "chunk_id": "chunk_e23d5ff21b9d99fe0fd1f707113354f999c3754a7bc668c72109825f5bc6720b",
+              "rank": 2,
+              "retrieval_rank": 2,
+              "rrf_score": 0.06013023558574998,
+              "rerank_score": 0.9619020223617554,
+              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 补充知识：腹泻描述、补液机制与用药边界 > 场景化问答"
+            },
+            {
+              "chunk_id": "chunk_168fba3957084f4d333091abf5c5940857bcace1d6f8d7bfc1ffae415c93c8b4",
+              "rank": 3,
+              "retrieval_rank": 14,
               "rrf_score": 0.031054405392392875,
-              "rerank_score": 0.852432906627655,
+              "rerank_score": 0.8524333238601685,
               "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
               "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 何时就医"
             },
             {
-              "chunk_id": "chunk_c6fd26cb5a38e40f5478db41dcd301c8e2c84bc0558104bb69f553ff1c3259e2",
-              "rank": 2,
-              "retrieval_rank": 12,
-              "rrf_score": 0.027673192771084338,
-              "rerank_score": 0.746906042098999,
-              "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
-              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 补充知识：腹泻描述、补液机制与用药边界 > 口服补液盐为什么重要"
-            },
-            {
-              "chunk_id": "chunk_5c6550ec9e61505ff5d4fea32419bf06631c6dac302fc6f6cffd94a5c41896aa",
-              "rank": 3,
-              "retrieval_rank": 14,
-              "rrf_score": 0.02296037296037296,
-              "rerank_score": 0.6568004488945007,
-              "source": "data\\raw\\knowledge\\04-常见症状-成人发热.md",
-              "section": "成人发热：体温观察、常见原因与就医时机 > 何时尽快就医或急诊"
-            },
-            {
-              "chunk_id": "chunk_0725c566b9410eaeac46ef2b03b649c0cf9e9b80362f1aa80358216e1a7500b8",
+              "chunk_id": "chunk_520b4b96bf4ec89e4509dba786296785219b85c16f8ff3cfbd73c98c8eb666ce",
               "rank": 4,
               "retrieval_rank": 1,
-              "rrf_score": 0.3837425382834918,
-              "rerank_score": 0.28126564621925354,
+              "rrf_score": 0.07326416100366837,
+              "rerank_score": 0.7972795367240906,
               "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
-              "section": null
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 居家处理"
             },
             {
-              "chunk_id": "chunk_936933bfcb5f8bccfc27bf34fab08dc1a4c1c3150246e9c21988bff0f0f69069",
+              "chunk_id": "chunk_78dd92d97ca525e836492903a4e3aa2f5bfd2887fcac04ab18d993674ba59d8f",
               "rank": 5,
-              "retrieval_rank": 9,
-              "rrf_score": 0.029236022193768675,
-              "rerank_score": 0.22633683681488037,
+              "retrieval_rank": 6,
+              "rrf_score": 0.050336872826626924,
+              "rerank_score": 0.7860862016677856,
               "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
-              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 核心结论"
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 给问答 Agent 的回答要点"
             }
           ]
         },
@@ -3996,49 +3996,49 @@
           "top1": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_0725c566b9410eaeac46ef2b03b649c0cf9e9b80362f1aa80358216e1a7500b8",
+              "chunk_id": "chunk_bacbc2c2cc9fc2df3d3dd5e203bdf0cbb905bd5cfafbd4163df4620873908ef3",
               "rank": 1,
-              "retrieval_rank": 1,
-              "rrf_score": 0.4326291714973217,
-              "rerank_score": 0.9852141737937927,
+              "retrieval_rank": 3,
+              "rrf_score": 0.05800948786802833,
+              "rerank_score": 0.9929130673408508,
               "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
-              "section": null
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 何时就医"
             },
             {
-              "chunk_id": "chunk_a4322d8d46d28c9ed5e90228c53dc4a2c966a731801c591c936291b4f9d367c9",
+              "chunk_id": "chunk_e23d5ff21b9d99fe0fd1f707113354f999c3754a7bc668c72109825f5bc6720b",
               "rank": 2,
-              "retrieval_rank": 9,
-              "rrf_score": 0.031754032258064516,
-              "rerank_score": 0.9605467915534973,
+              "retrieval_rank": 2,
+              "rrf_score": 0.059802998933433715,
+              "rerank_score": 0.9791368246078491,
               "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
-              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 给问答 Agent 的回答要点"
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 补充知识：腹泻描述、补液机制与用药边界 > 场景化问答"
             },
             {
               "chunk_id": "chunk_936933bfcb5f8bccfc27bf34fab08dc1a4c1c3150246e9c21988bff0f0f69069",
               "rank": 3,
-              "retrieval_rank": 7,
+              "retrieval_rank": 14,
               "rrf_score": 0.032266458495966696,
-              "rerank_score": 0.9490727186203003,
+              "rerank_score": 0.9490725994110107,
               "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
               "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 核心结论"
             },
             {
-              "chunk_id": "chunk_6c33a1fd373a8a99d09afd7130e2edb32e950cf1f8c688ab5b4bd472de709680",
+              "chunk_id": "chunk_1351204d229a86564c90fe4f0e90e266b00f9aeb1e28ec28bb4a47c7fb0016b7",
               "rank": 4,
-              "retrieval_rank": 11,
-              "rrf_score": 0.02862400327131466,
-              "rerank_score": 0.8614277839660645,
+              "retrieval_rank": 4,
+              "rrf_score": 0.05549577554599075,
+              "rerank_score": 0.931911826133728,
               "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
-              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 补充知识：腹泻描述、补液机制与用药边界 > 止泻药和抗生素的使用边界"
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 常见原因"
             },
             {
-              "chunk_id": "chunk_49f4f775f604919c6ab33045b34f9acf383b7a66105011e03fa468d6256e4ef9",
+              "chunk_id": "chunk_520b4b96bf4ec89e4509dba786296785219b85c16f8ff3cfbd73c98c8eb666ce",
               "rank": 5,
-              "retrieval_rank": 10,
-              "rrf_score": 0.029437229437229435,
-              "rerank_score": 0.8071508407592773,
+              "retrieval_rank": 1,
+              "rrf_score": 0.0715448976166264,
+              "rerank_score": 0.8601250052452087,
               "source": "data\\raw\\knowledge\\08-消化系统-腹泻呕吐与脱水.md",
-              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 用户常见问法"
+              "section": "腹泻、呕吐与脱水：补液原则和危险信号 > 居家处理"
             }
           ]
         },
@@ -4204,18 +4204,18 @@
           "top1": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_5c70f30885a87ea89dd66a7b33f0bf43ac0461f7561458b089b9d196c2914e89",
+              "chunk_id": "chunk_994b643ddabe2a6797cf8fcc76ea4a72dcdb41bc584f37d5428a616a599962e7",
               "rank": 1,
-              "retrieval_rank": 1,
-              "rrf_score": 0.4066625628633009,
-              "rerank_score": 0.9928944706916809,
+              "retrieval_rank": 7,
+              "rrf_score": 0.04924200964178721,
+              "rerank_score": 0.9974617958068848,
               "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
-              "section": null
+              "section": "糖尿病：早期表现、筛查与日常管理 > 补充知识：糖尿病类型、检查解释与并发症管理 > 场景化问答"
             },
             {
               "chunk_id": "chunk_bad28a578228156f75dc671fdaf437dddb2dfa439bee695a137dc36fa8a659f4",
               "rank": 2,
-              "retrieval_rank": 6,
+              "retrieval_rank": 13,
               "rrf_score": 0.032018442622950824,
               "rerank_score": 0.9910133481025696,
               "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
@@ -4224,29 +4224,29 @@
             {
               "chunk_id": "chunk_0efb2f28727db28503b6b15b834bf22bcab57619a558cf2d98b7c1fdae6ea156",
               "rank": 3,
-              "retrieval_rank": 7,
+              "retrieval_rank": 14,
               "rrf_score": 0.03200204813108039,
               "rerank_score": 0.9381750822067261,
               "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
               "section": "糖尿病：早期表现、筛查与日常管理 > 常见表现"
             },
             {
-              "chunk_id": "chunk_f7e84c2fb5bb127cd1681d15d2aad0193c9cb86bcf22eb1fb92304f5bb56c34f",
+              "chunk_id": "chunk_87bb2165c64c08dd3a2680cbd8e0b3f2dfbaefacf0992d5c8867d2f2a3657735",
               "rank": 4,
-              "retrieval_rank": 9,
-              "rrf_score": 0.02976190476190476,
-              "rerank_score": 0.9337130784988403,
+              "retrieval_rank": 5,
+              "rrf_score": 0.05211732711732712,
+              "rerank_score": 0.8492802977561951,
               "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
-              "section": "糖尿病：早期表现、筛查与日常管理 > 需要紧急就医的情况"
+              "section": "糖尿病：早期表现、筛查与日常管理 > 核心结论"
             },
             {
-              "chunk_id": "chunk_b09626fd161e8e80eb07f7221d420888d58762b7395e0e000bf5ce8daa499709",
+              "chunk_id": "chunk_e362d6aeb1a52ab5f08230e6a2c7e02ee27b5651fad039f8b870fe42f6ee16c2",
               "rank": 5,
-              "retrieval_rank": 15,
-              "rrf_score": 0.021999043519846963,
-              "rerank_score": 0.07753518223762512,
+              "retrieval_rank": 2,
+              "rrf_score": 0.05326529408294496,
+              "rerank_score": 0.5499325394630432,
               "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
-              "section": "糖尿病：早期表现、筛查与日常管理 > 诊断与监测"
+              "section": "糖尿病：早期表现、筛查与日常管理 > 补充知识：糖尿病类型、检查解释与并发症管理 > 低血糖与高血糖风险管理"
             }
           ]
         },
@@ -4256,49 +4256,49 @@
           "top1": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_82246d97df50e8784ee3b784027f614312fff99f697d5056340c6ecbfe894d22",
+              "chunk_id": "chunk_64e4b1a8aa4093e3ec8d09b17a78eed97f02f2710cd2edeb6aa6e080e83239c1",
               "rank": 1,
-              "retrieval_rank": 6,
+              "retrieval_rank": 2,
+              "rrf_score": 0.058524698110220354,
+              "rerank_score": 0.9950655102729797,
+              "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
+              "section": "糖尿病：早期表现、筛查与日常管理 > 诊断与监测"
+            },
+            {
+              "chunk_id": "chunk_82246d97df50e8784ee3b784027f614312fff99f697d5056340c6ecbfe894d22",
+              "rank": 2,
+              "retrieval_rank": 14,
               "rrf_score": 0.032018442622950824,
               "rerank_score": 0.9669683575630188,
               "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
               "section": "糖尿病：早期表现、筛查与日常管理 > 核心结论"
             },
             {
-              "chunk_id": "chunk_5c70f30885a87ea89dd66a7b33f0bf43ac0461f7561458b089b9d196c2914e89",
-              "rank": 2,
-              "retrieval_rank": 1,
-              "rrf_score": 0.4856616769325979,
-              "rerank_score": 0.8406903743743896,
-              "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
-              "section": null
-            },
-            {
-              "chunk_id": "chunk_bad28a578228156f75dc671fdaf437dddb2dfa439bee695a137dc36fa8a659f4",
+              "chunk_id": "chunk_7fc667b157d05127e9623a69411edaa0c872e8e577004611a258e17c168d8264",
               "rank": 3,
-              "retrieval_rank": 7,
-              "rrf_score": 0.027673192771084338,
-              "rerank_score": 0.2717757225036621,
+              "retrieval_rank": 1,
+              "rrf_score": 0.06256109481915934,
+              "rerank_score": 0.9527178406715393,
               "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
-              "section": "糖尿病：早期表现、筛查与日常管理 > 用户常见问法"
+              "section": "糖尿病：早期表现、筛查与日常管理 > 补充知识：糖尿病类型、检查解释与并发症管理 > 常用检查各自反映什么"
             },
             {
-              "chunk_id": "chunk_1c7b5359d2e296006386339221a154df6d4746ee75a7aabcfc0d805d0aeb1b8f",
+              "chunk_id": "chunk_d0346f62f5a6c079739212fcc6f3cdd710f0714ea95e9770f35fd35a433d1c50",
               "rank": 4,
-              "retrieval_rank": 10,
-              "rrf_score": 0.026153846153846153,
-              "rerank_score": 0.11635090410709381,
+              "retrieval_rank": 3,
+              "rrf_score": 0.0570536450706122,
+              "rerank_score": 0.8462449908256531,
               "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
-              "section": "糖尿病：早期表现、筛查与日常管理 > 补充知识：糖尿病类型、检查解释与并发症管理 > 日常管理应个体化"
+              "section": "糖尿病：早期表现、筛查与日常管理 > 给问答 Agent 的回答要点"
             },
             {
-              "chunk_id": "chunk_f7e84c2fb5bb127cd1681d15d2aad0193c9cb86bcf22eb1fb92304f5bb56c34f",
+              "chunk_id": "chunk_632ac8cbe4331b64831f5f8e494dcec29da363d4cf030019aed0cee32a82d703",
               "rank": 5,
-              "retrieval_rank": 12,
-              "rrf_score": 0.02268782544011902,
-              "rerank_score": 0.10415320098400116,
+              "retrieval_rank": 4,
+              "rrf_score": 0.05594969026341576,
+              "rerank_score": 0.7253227829933167,
               "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
-              "section": "糖尿病：早期表现、筛查与日常管理 > 需要紧急就医的情况"
+              "section": "糖尿病：早期表现、筛查与日常管理 > 补充知识：糖尿病类型、检查解释与并发症管理 > 并发症筛查为什么重要"
             }
           ]
         },
@@ -4308,49 +4308,49 @@
           "top1": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_0efb2f28727db28503b6b15b834bf22bcab57619a558cf2d98b7c1fdae6ea156",
+              "chunk_id": "chunk_e362d6aeb1a52ab5f08230e6a2c7e02ee27b5651fad039f8b870fe42f6ee16c2",
               "rank": 1,
-              "retrieval_rank": 7,
-              "rrf_score": 0.02684684684684685,
-              "rerank_score": 0.8146109580993652,
+              "retrieval_rank": 2,
+              "rrf_score": 0.06230077413479053,
+              "rerank_score": 0.9842850565910339,
               "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
-              "section": "糖尿病：早期表现、筛查与日常管理 > 常见表现"
+              "section": "糖尿病：早期表现、筛查与日常管理 > 补充知识：糖尿病类型、检查解释与并发症管理 > 低血糖与高血糖风险管理"
             },
             {
-              "chunk_id": "chunk_5c70f30885a87ea89dd66a7b33f0bf43ac0461f7561458b089b9d196c2914e89",
+              "chunk_id": "chunk_1651db6613c9089d7d065e366d3384d8356dba129b29223432f5bc10473e82f6",
               "rank": 2,
-              "retrieval_rank": 1,
-              "rrf_score": 0.6194943033692274,
-              "rerank_score": 0.7843596935272217,
+              "retrieval_rank": 4,
+              "rrf_score": 0.05712976033418613,
+              "rerank_score": 0.9539010524749756,
               "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
-              "section": null
+              "section": "糖尿病：早期表现、筛查与日常管理 > 需要紧急就医的情况"
             },
             {
-              "chunk_id": "chunk_1c7b5359d2e296006386339221a154df6d4746ee75a7aabcfc0d805d0aeb1b8f",
+              "chunk_id": "chunk_c53d3deda37dce4586a49de0a508a8ea3337f6d1f8022767d13362a8efd5ccc6",
               "rank": 3,
-              "retrieval_rank": 6,
-              "rrf_score": 0.027799227799227798,
-              "rerank_score": 0.3027666211128235,
+              "retrieval_rank": 1,
+              "rrf_score": 0.0833048488094386,
+              "rerank_score": 0.9364708662033081,
               "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
-              "section": "糖尿病：早期表现、筛查与日常管理 > 补充知识：糖尿病类型、检查解释与并发症管理 > 日常管理应个体化"
+              "section": "糖尿病：早期表现、筛查与日常管理 > 日常管理"
             },
             {
-              "chunk_id": "chunk_a9a7701a6f90ebfe77adec1a823bfc412ab0b1957b1ffe3f6db4e28c90fa4523",
+              "chunk_id": "chunk_d0346f62f5a6c079739212fcc6f3cdd710f0714ea95e9770f35fd35a433d1c50",
               "rank": 4,
-              "retrieval_rank": 10,
-              "rrf_score": 0.02249747219413549,
-              "rerank_score": 0.13050496578216553,
-              "source": "data\\raw\\knowledge\\12-用药安全-常见药物与自我用药.md",
-              "section": "用药安全：非处方药、重复成分与特殊人群 > 特殊人群"
+              "retrieval_rank": 5,
+              "rrf_score": 0.05626625789669268,
+              "rerank_score": 0.8607792258262634,
+              "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
+              "section": "糖尿病：早期表现、筛查与日常管理 > 给问答 Agent 的回答要点"
             },
             {
-              "chunk_id": "chunk_eca5e040556aeb145f4120b27c44cb0117519dac73d07f43d50970cdf8ac42d4",
+              "chunk_id": "chunk_87bb2165c64c08dd3a2680cbd8e0b3f2dfbaefacf0992d5c8867d2f2a3657735",
               "rank": 5,
-              "retrieval_rank": 9,
-              "rrf_score": 0.024269005847953218,
-              "rerank_score": 0.0756140649318695,
-              "source": "data\\raw\\knowledge\\01-口腔健康-刷牙牙龈出血与牙龈炎.md",
-              "section": "刷牙时牙龈出血：常见原因、处理方法与就医信号 > 常见原因 > 3. 其他影响因素"
+              "retrieval_rank": 3,
+              "rrf_score": 0.06012201914433053,
+              "rerank_score": 0.8521192669868469,
+              "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
+              "section": "糖尿病：早期表现、筛查与日常管理 > 核心结论"
             }
           ]
         },
@@ -4412,49 +4412,49 @@
           "top1": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_392a72eebad52526339cb73794089661681e16f60b956045f60d24d45ccc0c43",
+              "chunk_id": "chunk_5363efa7c6d06f5d09ca941a3f94445618d21ed45fbbb76fe8b92e37adb20706",
               "rank": 1,
-              "retrieval_rank": 11,
-              "rrf_score": 0.02347781217750258,
-              "rerank_score": 0.04662809520959854,
+              "retrieval_rank": 2,
+              "rrf_score": 0.04841188524590164,
+              "rerank_score": 0.9417774081230164,
               "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
-              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 问答系统的安全优先级"
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 脑卒中警讯：FAST"
             },
             {
-              "chunk_id": "chunk_5cbe8c3520c2b8c0dc4bda97ec036ef9f3669fb4bf27af6d34e7e3efce382082",
+              "chunk_id": "chunk_902fa756080a093d747ffcd297941a91dc7bc5ed9d951cffc4ae67623f5d4ea5",
               "rank": 2,
-              "retrieval_rank": 1,
-              "rrf_score": 0.32830500355908143,
-              "rerank_score": 0.02264522947371006,
+              "retrieval_rank": 3,
+              "rrf_score": 0.04740957966764418,
+              "rerank_score": 0.6745657324790955,
               "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
-              "section": null
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 卒中识别要关注突然出现的功能变化"
             },
             {
-              "chunk_id": "chunk_8a4279a0418342f7af69b341abdc78cca5b097ab1b82d2552ff52bfd034801e7",
+              "chunk_id": "chunk_8e242d34eb6382ba958e0d7327380cd03d43ed3f7f865ccd7cbad9c38d2d70b9",
               "rank": 3,
-              "retrieval_rank": 12,
-              "rrf_score": 0.021682665160926033,
-              "rerank_score": 0.022096415981650352,
+              "retrieval_rank": 1,
+              "rrf_score": 0.06928401795641667,
+              "rerank_score": 0.016492722555994987,
               "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
-              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 胸痛危险信号"
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 场景化问答"
+            },
+            {
+              "chunk_id": "chunk_f42dd8c391081744b0e63d0b81e502398c565467fda84f4a77fb9c83e20ac764",
+              "rank": 4,
+              "retrieval_rank": 5,
+              "rrf_score": 0.041131290667984516,
+              "rerank_score": 0.015332761220633984,
+              "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 给问答 Agent 的回答要点"
             },
             {
               "chunk_id": "chunk_b64ea8b9ddee4ae7dd22f1a76f476d4e3402ef59d6d27f202bd6a14a83088fda",
-              "rank": 4,
-              "retrieval_rank": 7,
+              "rank": 5,
+              "retrieval_rank": 13,
               "rrf_score": 0.027972027972027972,
               "rerank_score": 0.014689361676573753,
               "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
               "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 其他胸痛急症的警示表现"
-            },
-            {
-              "chunk_id": "chunk_e018b1cbed7a42a5464d1bc658c2a5a5bb1717d2dc0fbe2a1e886ab0bf3bd944",
-              "rank": 5,
-              "retrieval_rank": 8,
-              "rrf_score": 0.027912386121341344,
-              "rerank_score": 0.008469022810459137,
-              "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
-              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 现场应该做什么"
             }
           ]
         },
@@ -4466,47 +4466,47 @@
             {
               "chunk_id": "chunk_e018b1cbed7a42a5464d1bc658c2a5a5bb1717d2dc0fbe2a1e886ab0bf3bd944",
               "rank": 1,
-              "retrieval_rank": 5,
+              "retrieval_rank": 12,
               "rrf_score": 0.03278688524590164,
               "rerank_score": 0.9965119957923889,
               "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
               "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 现场应该做什么"
             },
             {
-              "chunk_id": "chunk_5cbe8c3520c2b8c0dc4bda97ec036ef9f3669fb4bf27af6d34e7e3efce382082",
+              "chunk_id": "chunk_2c1cad4e1f37349042f28ef842e886bddbdeb4f08e4c7fa69b49bc95def30a35",
               "rank": 2,
-              "retrieval_rank": 1,
-              "rrf_score": 0.3765322623649629,
-              "rerank_score": 0.7485866546630859,
+              "retrieval_rank": 3,
+              "rrf_score": 0.044101060230092484,
+              "rerank_score": 0.9673407673835754,
               "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
-              "section": null
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 问答系统的安全优先级"
             },
             {
-              "chunk_id": "chunk_34f4342c67b8405e35399ffdd322607cad4a4a91aab1362571555cc40e646e2a",
+              "chunk_id": "chunk_62ed683cf92f9e9069869eecd5bbc76cc5e3df5b76671759b38d1fd574d18466",
               "rank": 3,
-              "retrieval_rank": 7,
-              "rrf_score": 0.029273504273504274,
-              "rerank_score": 0.7432472705841064,
+              "retrieval_rank": 2,
+              "rrf_score": 0.053908730158730156,
+              "rerank_score": 0.9019606113433838,
               "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
-              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 卒中识别要关注突然出现的功能变化"
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 等待急救时的安全措施"
             },
             {
-              "chunk_id": "chunk_b64ea8b9ddee4ae7dd22f1a76f476d4e3402ef59d6d27f202bd6a14a83088fda",
+              "chunk_id": "chunk_8e242d34eb6382ba958e0d7327380cd03d43ed3f7f865ccd7cbad9c38d2d70b9",
               "rank": 4,
-              "retrieval_rank": 8,
-              "rrf_score": 0.028782894736842105,
-              "rerank_score": 0.693986177444458,
+              "retrieval_rank": 1,
+              "rrf_score": 0.07052138533958538,
+              "rerank_score": 0.8994114995002747,
               "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
-              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 其他胸痛急症的警示表现"
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 场景化问答"
             },
             {
-              "chunk_id": "chunk_a715569188ea32f152611803f02ad9bb3c3f3f944d8f86baab18985113dae49d",
+              "chunk_id": "chunk_6e6a61148659470b4b6720ab70d20c4c52cca9d96141f159b437ce45291296e5",
               "rank": 5,
-              "retrieval_rank": 9,
-              "rrf_score": 0.028006267136701922,
-              "rerank_score": 0.3941633403301239,
+              "retrieval_rank": 4,
+              "rrf_score": 0.042609868494998315,
+              "rerank_score": 0.7751560211181641,
               "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
-              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 用户常见问法"
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 核心原则"
             }
           ]
         },
@@ -4724,49 +4724,49 @@
           "top1": "data\\raw\\knowledge\\03-常见症状-头痛.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_fba142bcba404806d3d94f4e25fee444aaa3b35fcfdb89b644ab69c3a06b1321",
-              "rank": 1,
-              "retrieval_rank": 1,
-              "rrf_score": 0.36554703386223386,
-              "rerank_score": 0.33827051520347595,
-              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
-              "section": null
-            },
-            {
               "chunk_id": "chunk_10fb6b3aa74adbae433b402d17e6c61ed0b1af45605ef9f9e9438cc1d1da4bc8",
-              "rank": 2,
-              "retrieval_rank": 6,
+              "rank": 1,
+              "retrieval_rank": 14,
               "rrf_score": 0.029051670471052088,
-              "rerank_score": 0.29290664196014404,
+              "rerank_score": 0.2929064929485321,
               "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
               "section": "头痛：常见类型、危险信号与就医准备 > 给问答 Agent 的回答要点"
             },
             {
-              "chunk_id": "chunk_9d567347ab9b0801173f0970ee70d1685bdd5988531333ff7ab92526b8508f4c",
+              "chunk_id": "chunk_8fea2ce92890e771d4bf5e16549af4759f7320bf76f5da6afdad501558c8ba56",
+              "rank": 2,
+              "retrieval_rank": 12,
+              "rrf_score": 0.035433373548127645,
+              "rerank_score": 0.2050917148590088,
+              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
+              "section": "头痛：常见类型、危险信号与就医准备 > 核心结论"
+            },
+            {
+              "chunk_id": "chunk_d0e4db762c0e0912a911cf859ab18915f0e5fcd29eca2becbd38862f9552ed8e",
               "rank": 3,
               "retrieval_rank": 9,
-              "rrf_score": 0.025987006496751626,
-              "rerank_score": 0.07993146777153015,
+              "rrf_score": 0.04049942425748053,
+              "rerank_score": 0.15039944648742676,
               "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
-              "section": "头痛：常见类型、危险信号与就医准备 > 常见原因 > 继发性头痛"
+              "section": "头痛：常见类型、危险信号与就医准备 > 补充知识：头痛评估、记录与危险分层 > 日常管理的适用范围"
             },
             {
-              "chunk_id": "chunk_ee6c783cc6bc1b4da1934d87ab521b327f554b4352f377243ff00bebdb26933e",
+              "chunk_id": "chunk_0f87ccbc918a423dbaae0869b1a5527e1271a6f1130c2b8582327507fd7a20a9",
               "rank": 4,
-              "retrieval_rank": 7,
-              "rrf_score": 0.028370221327967807,
-              "rerank_score": 0.048698414117097855,
-              "source": "data\\raw\\knowledge\\12-用药安全-常见药物与自我用药.md",
-              "section": "用药安全：非处方药、重复成分与特殊人群 > 特殊人群"
+              "retrieval_rank": 11,
+              "rrf_score": 0.036992937120086854,
+              "rerank_score": 0.1479663997888565,
+              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
+              "section": "头痛：常见类型、危险信号与就医准备 > 常见原因 > 偏头痛"
             },
             {
-              "chunk_id": "chunk_9a45f5a40a4dcae1d671c189c02b25ed9555117638fa532639f9cdf7476ede0e",
+              "chunk_id": "chunk_54fcfa718bb8205ce21069a4faad0e3c55063834fbd0dc7070b923ecd60d2066",
               "rank": 5,
-              "retrieval_rank": 11,
-              "rrf_score": 0.025396825396825397,
-              "rerank_score": 0.04859821870923042,
-              "source": "data\\raw\\knowledge\\12-用药安全-常见药物与自我用药.md",
-              "section": "用药安全：非处方药、重复成分与特殊人群 > 常见风险 > 非甾体抗炎药（NSAIDs）"
+              "retrieval_rank": 13,
+              "rrf_score": 0.03390730397522618,
+              "rerank_score": 0.07786884158849716,
+              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
+              "section": "头痛：常见类型、危险信号与就医准备 > 危险信号：立即急诊"
             }
           ]
         },
@@ -5400,18 +5400,18 @@
           "top1": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
           "retrieved": [
             {
-              "chunk_id": "chunk_5cbe8c3520c2b8c0dc4bda97ec036ef9f3669fb4bf27af6d34e7e3efce382082",
+              "chunk_id": "chunk_8e242d34eb6382ba958e0d7327380cd03d43ed3f7f865ccd7cbad9c38d2d70b9",
               "rank": 1,
-              "retrieval_rank": 1,
-              "rrf_score": 0.2920077310625914,
-              "rerank_score": 0.0007517990889027715,
+              "retrieval_rank": 2,
+              "rrf_score": 0.047877198333410066,
+              "rerank_score": 0.00023823462834116071,
               "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
-              "section": null
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 补充知识：急症识别、现场行动与问答优先级 > 场景化问答"
             },
             {
               "chunk_id": "chunk_e1fd07b37ceb8edda38ff7f6396f7cc67806f9313587dc8cd1aa012524a3cd1c",
               "rank": 2,
-              "retrieval_rank": 2,
+              "retrieval_rank": 3,
               "rrf_score": 0.04699531464237346,
               "rerank_score": 0.00019229808822274208,
               "source": "data\\raw\\knowledge\\09-慢性病-高血压.md",
@@ -5420,29 +5420,29 @@
             {
               "chunk_id": "chunk_c53d3deda37dce4586a49de0a508a8ea3337f6d1f8022767d13362a8efd5ccc6",
               "rank": 3,
-              "retrieval_rank": 7,
+              "retrieval_rank": 11,
               "rrf_score": 0.036280635216359484,
               "rerank_score": 0.000126415747217834,
               "source": "data\\raw\\knowledge\\10-慢性病-糖尿病.md",
               "section": "糖尿病：早期表现、筛查与日常管理 > 日常管理"
             },
             {
-              "chunk_id": "chunk_c7ed78c1791aea40816ba7492fe2889802bcfe7de54625b69f14a7832c5316c2",
+              "chunk_id": "chunk_467438ef1ba4b310170d511c4626dad2087e973da45e2d809ba0672291acfae0",
               "rank": 4,
-              "retrieval_rank": 14,
-              "rrf_score": 0.025561706284597852,
-              "rerank_score": 0.00011165925388922915,
-              "source": "data\\raw\\knowledge\\07-消化系统-胃痛反酸与消化不良.md",
-              "section": "胃痛、反酸与消化不良：常见原因和就医判断 > 补充知识：症状模式、检查与生活方式 > 医生可能进行的评估"
+              "retrieval_rank": 13,
+              "rrf_score": 0.03345358190331923,
+              "rerank_score": 0.00010897315223701298,
+              "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 现场应该做什么"
             },
             {
-              "chunk_id": "chunk_d0e4db762c0e0912a911cf859ab18915f0e5fcd29eca2becbd38862f9552ed8e",
+              "chunk_id": "chunk_6e6a61148659470b4b6720ab70d20c4c52cca9d96141f159b437ce45291296e5",
               "rank": 5,
-              "retrieval_rank": 13,
-              "rrf_score": 0.029802609921677506,
-              "rerank_score": 8.969276677817106e-05,
-              "source": "data\\raw\\knowledge\\03-常见症状-头痛.md",
-              "section": "头痛：常见类型、危险信号与就医准备 > 补充知识：头痛评估、记录与危险分层 > 日常管理的适用范围"
+              "retrieval_rank": 8,
+              "rrf_score": 0.04128128189082078,
+              "rerank_score": 9.589013643562794e-05,
+              "source": "data\\raw\\knowledge\\11-急症识别-胸痛与卒中.md",
+              "section": "急症识别：胸痛、心肌梗死与脑卒中警讯 > 核心原则"
             }
           ]
         },
@@ -5503,22 +5503,22 @@
   },
   "delta_reranked_minus_rrf": {
     "1": {
-      "precision": 0.1388888888888889,
-      "recall": 0.1388888888888889,
-      "mrr": 0.1388888888888889,
-      "ndcg": 0.1388888888888889
+      "precision": 0.33333333333333337,
+      "recall": 0.33333333333333337,
+      "mrr": 0.33333333333333337,
+      "ndcg": 0.33333333333333337
     },
     "3": {
-      "precision": 0.12037037037037036,
-      "recall": 0.3611111111111111,
-      "mrr": 0.2361111111111111,
-      "ndcg": 0.26818468799603573
+      "precision": 0.14814814814814814,
+      "recall": 0.4444444444444445,
+      "mrr": 0.3796296296296296,
+      "ndcg": 0.3961627640873032
     },
     "5": {
-      "precision": 0.055555555555555566,
-      "recall": 0.2777777777777778,
-      "mrr": 0.21805555555555553,
-      "ndcg": 0.23472962764763367
+      "precision": 0.06666666666666665,
+      "recall": 0.33333333333333337,
+      "mrr": 0.35185185185185186,
+      "ndcg": 0.3483098131902595
     }
   }
 }

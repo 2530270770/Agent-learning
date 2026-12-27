@@ -3,7 +3,7 @@
 > 目标：在当前扩充后的医疗健康语料上，比较 Dense-only 与 Hybrid / Hierarchical Hybrid 的检索效果；同时检查分块大小、Auto-merging 与检索召回之间的关系。
 >
 > 实验日期：2026-12-27  
-> 代码基线：`refactor/rag-module-consolidation` @ `8230151`（本轮回退分块前 HEAD）  
+> 代码基线：`refactor/rag-module-consolidation` @ `8ed8556`（含 root merge threshold=0.8 修正）
 > 数据：扩充后的 12 篇医疗健康文档 + 修正后的 `eval/datasets/rag_qa.jsonl`（52 条 Query，36 条可回答）
 >
 > 说明：曾尝试 L3 / 扁平 800 Tokens，但 `BAAI/bge-small-zh-v1.5` 最大输入为 512 Tokens，Dense 会截断；该配置不再作为有效对照。本报告使用 **450 / 64 Tokens**。
@@ -16,9 +16,9 @@
    - Recall@1：Dense 41.67% → Hybrid 25.00%（-16.67pp）
    - MRR@5：0.6144 → 0.4102（-0.2042）
    - nDCG@5：0.6775 → 0.4869（-0.1905）
-2. **原因是 Auto-merging 过度触发，而不是 BM25 本身没有用。** 450 分块下，52 条 Query 中有 **47 条（90.38%）**发生合并，共替换 **324 个 L3 Leaf**，Leaf 压缩率 **31.15%**。很多候选被提升为 L1 文档根节点，而评估集按 H2/H3 章节标签匹配，导致章节级 Recall 下降。
+2. **原因是 Auto-merging 过度触发，而不是 BM25 本身没有用。** 450 分块下，52 条 Query 中有 **47 条（90.38%）**发生合并，共替换 **324 个 L3 Leaf**，Leaf 压缩率 **31.15%**。直接 Top-5 的 180 个结果中，**131 个为 L2 父块、49 个为 L3 叶块、0 个为 L1 根节点**；合并主要停留在 L3→L2，多 Leaf 的总结/问答类章节被合并后排名靠前，而评估集按 H2/H3 章节标签匹配，导致 Recall 下降。
 3. **Flat Hybrid 有排序收益，但没有 Recall@5 收益。** Flat Dense → Flat Hybrid：Recall@1 38.89% → 52.78%，MRR@5 0.5856 → 0.6560，nDCG@5 0.6556 → 0.7073；但 Recall@3 80.56% → 75.00%，Recall@5 维持 86.11%。
-4. **Hierarchical Hybrid 的 Recall@5 也显著低于 Flat Hybrid**（72.22% vs 86.11%），P50 延迟更高（33.76ms vs 9.64ms），平均上下文 Tokens 也更高（2679.8 vs 1392.3）。
+4. **Hierarchical Hybrid 的 Recall@5 也显著低于 Flat Hybrid**（72.22% vs 86.11%），P50 延迟更高（32.42ms vs 10.03ms），平均上下文 Tokens 也更高（2679.8 vs 1392.3）。
 5. **核心结论：在当前 450 配置下，“更多召回路径 + 更激进 Auto-merging”没有自动转化为更好的章节级检索。** Dense-only 在当前数据上是更强、更便宜的基线；下一步应优先排查 Auto-merging 阈值、父块评分或评估口径，而不是继续只调 Reranker。
 
 这与上一版 800 配置下的结论不同；800 配置下 Dense 会超出 `bge-small-zh-v1.5` 上下文上限，因此那一版指标不能用于当前结论。
@@ -39,6 +39,7 @@
 | Dense 阈值 | `min_score=None` |
 | Embedding | `BAAI/bge-small-zh-v1.5`，512 维，最大输入 512 Tokens |
 | Hybrid 融合 | RRF，`candidate_multiplier=2`，`rrf_k=60` |
+| Auto-merging 阈值 | L3→L2=0.5，L2→L1=0.8，`min_children=2` |
 | 分块 | L2=2000 / L3=450 / overlap=64 Tokens；扁平 450 / 64 Tokens |
 | 索引 | Flat Collection = 428 Chunks；Hierarchical L1/L2/L3 = 13/193/322 |
 
@@ -70,10 +71,10 @@
 
 | 检索方案 | Recall@1 | Recall@3 | Recall@5 | MRR@5 | nDCG@5 | P50 ms | 平均上下文 Tokens |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `flat_dense` | 38.89% | 77.78% | 86.11% | 0.5856 | 0.6556 | 5.56 | 1312.2 |
-| `flat_hybrid` | **52.78%** | 75.00% | 86.11% | **0.6560** | **0.7073** | 9.64 | 1392.3 |
-| `hierarchical_dense` | 41.67% | **80.56%** | **86.11%** | 0.6144 | 0.6775 | 5.56 | 1579.2 |
-| `hierarchical_hybrid` | 25.00% | 47.22% | 72.22% | 0.4102 | 0.4869 | 33.76 | 2679.8 |
+| `flat_dense` | 38.89% | 77.78% | 86.11% | 0.5856 | 0.6556 | 5.49 | 1312.2 |
+| `flat_hybrid` | **52.78%** | 75.00% | 86.11% | **0.6560** | **0.7073** | 10.03 | 1392.3 |
+| `hierarchical_dense` | 41.67% | **80.56%** | **86.11%** | 0.6144 | 0.6775 | 5.77 | 1579.2 |
+| `hierarchical_hybrid` | 25.00% | 47.22% | 72.22% | 0.4102 | 0.4869 | 32.42 | 2679.8 |
 
 完整 Precision 指标见机器生成的 Markdown / JSON。
 
@@ -100,8 +101,8 @@
 
 ### 3.1 为什么 Hierarchical Hybrid 明显低于 Dense
 
-- 450-Token L3 叶块数量为 322，比 800 配置更细；Top-5 请求会触发 4 倍 Leaf 候选池（20 条），容易命中同一文档的多个章节。达到 `merge_threshold=0.5` 后，候选被 L2 父块替换；满足 L1 覆盖率时又被替换为 L1 文档根节点。
-- 本评测集按 `H1 > H2 > H3` 章节标签精确匹配；L1 根节点的 `section` 不匹配这些标签。即使它包含答案，Recall 仍算未命中。因此 Auto-merging 触发越多，章节级 Recall 下降越明显。
+- 450-Token L3 叶块数量为 322，比 800 配置更细；Top-5 请求会触发 4 倍 Leaf 候选池（20 条），容易命中同一文档的多个章节。达到 `merge_threshold=0.5` 后，候选被 L2 父块替换；满足 L1 覆盖率时继续替换为 L1 根节点。
+- 本评测集按 `H1 > H2 > H3` 章节标签精确匹配。直接 Top-5 的 180 个结果中，131 个是 L2 父块、49 个是 L3 叶块、0 个是 L1 根节点；15 候选池基线中还出现了 3 个 L1 根节点和更多 L2 父块。也就是说，拉低 Recall 的主要是 L3→L2 合并产生的父块，以及它们对总结/问答类章节的排序放大。
 - 这不是 BM25 完全没有用：Flat Hybrid 在 Top-1、MRR、nDCG 上优于 Flat Dense。问题在于分层路径的 Auto-merging 把召回结果转换成了更粗的粒度，和当前评估标签发生了冲突。
 
 ### 3.2 这是分块配置带来的变化
@@ -116,14 +117,14 @@
 
 ### 3.3 与本仓库 Reranker 报告的口径差异
 
-本次实验按最终 Top-K=5 直接检索，而 `eval/reports/Reranker重排序实验报告.md` 中的 RRF 基线是为了给 Reranker 准备候选池，先取 15 条再截断到 Top-5；两者不能直接对比。一个可观察到的差异是：Reranker 报告中分层 RRF 的 Recall@5 为 25.00%，而本次直接 Top-5 的 Hierarchical Hybrid 为 72.22%。这一差距主要来自候选池大小和 Auto-merging 触发次数的变化。
+本次实验按最终 Top-K=5 直接检索，而 `eval/reports/Reranker重排序实验报告.md` 中的 RRF 基线是为了给 Reranker 准备候选池，先取 15 条再截断到 Top-5；两者不能直接对比。一个可观察到的差异是：Reranker 报告中分层 RRF 的 Recall@5 为 50.00%，而本次直接 Top-5 的 Hierarchical Hybrid 为 72.22%。这一差距主要来自候选池大小和 Auto-merging 触发次数的变化。
 
 ### 3.4 延迟与上下文成本
 
-- Flat Dense：P50 5.56ms，平均上下文 1312.2 Tokens。
-- Flat Hybrid：P50 9.64ms，平均上下文 1392.3 Tokens。
-- Hierarchical Dense：P50 5.56ms，平均上下文 1579.2 Tokens。
-- Hierarchical Hybrid：P50 33.76ms，平均上下文 2679.8 Tokens。
+- Flat Dense：P50 5.49ms，平均上下文 1312.2 Tokens。
+- Flat Hybrid：P50 10.03ms，平均上下文 1392.3 Tokens。
+- Hierarchical Dense：P50 5.77ms，平均上下文 1579.2 Tokens。
+- Hierarchical Hybrid：P50 32.42ms，平均上下文 2679.8 Tokens。
 
 Hierarchical Hybrid 的 P50 约为 Hierarchical Dense 的 6.1 倍；高延迟主要来自 ParentStore 与 Auto-merging，以及 Hybrid 的双路召回。上下文 Token 也明显更高，但并没有在当前评测中得到 Recall 回报。
 
@@ -135,7 +136,7 @@ Hierarchical Hybrid 的 P50 约为 Hierarchical Dense 的 6.1 倍；高延迟主
 
 > 在 12 篇医疗健康教育文档、52 条 Query、450-Token 分块上对比 Dense-only 与 Hybrid / Hierarchical Hybrid：Flat 路径 Hybrid 将 Recall@1 从 38.89% 提升到 52.78%，MRR@5 从 0.5856 提升到 0.6560；但 Hierarchical Hybrid 因 Auto-merging 过度触发（47/52 条 Query）导致章节级 Recall@5 降至 72.22%，低于 Hierarchical Dense 的 86.11%。该对照说明了父块合并策略与评估粒度之间的冲突，以及分层检索的延迟成本。
 
-如果简历要强调 Reranker，请同时说明 450 配置下的真实结果：分层路径 Recall@5 25.00% → 52.78%，扁平路径 88.89% → 88.89%；不要使用没有配置来源的 `65.3% → 92.1%`。
+如果简历要强调 Reranker，请同时说明 450 配置下的真实结果：分层路径 Recall@5 50.00% → 83.33%，扁平路径 88.89% → 88.89%；不要使用没有配置来源的 `65.3% → 92.1%`。
 
 ---
 

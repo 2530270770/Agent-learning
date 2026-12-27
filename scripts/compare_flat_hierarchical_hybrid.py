@@ -22,7 +22,9 @@ from app.rag.factory import (
     get_hybrid_retriever,
 )
 from eval.retrieval.metrics import (
-    aggregate_metrics, parent_context_retrieval_metrics, retrieval_metrics,
+    aggregate_metrics,
+    parent_context_retrieval_metrics,
+    retrieval_metrics,
 )
 from scripts.evaluate_hybrid_retrieval import corpus_fingerprint, percentile
 from scripts.evaluate_retrieval import load_dataset
