@@ -219,7 +219,7 @@ Dense 和 Sparse 是并发执行的，因此端到端耗时不能简单通过两
 - Multiplier = 2 报告：`eval/reports/hybrid_multiplier2.md`
 - Hybrid 参数配置：`app/config.py`
 - Hybrid 组装入口：`app/rag/factory.py`
-- Hybrid 检索与 RRF：`app/rag/hybrid_retriever.py`
+- Hybrid 检索与 RRF：`app/rag/hybrid.py`
 - Hybrid 评估脚本：`scripts/evaluate_hybrid_retrieval.py`
 
 ## 8. 阶段性结论

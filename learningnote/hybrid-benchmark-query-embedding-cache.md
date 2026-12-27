@@ -58,8 +58,7 @@ Benchmark 新增以下实际统计（取自 RetrievalTrace.parameters）：
 
 实现位置：
 
-- app/knowledge/query_embedding_cache.py：线程安全、有界 LRU 容器。
-- app/knowledge/embeddings.py：EmbeddingModel.encode_query() 命中缓存时返回向量副本。
+- app/knowledge/embeddings.py：QueryEmbeddingCache（线程安全、有界 LRU 容器）与 EmbeddingModel.encode_query()（命中缓存时返回向量副本）。
 - app/config.py：缓存开关和容量配置。
 - app/rag/factory.py：在 Dense Retriever 初始化时注入配置。
 

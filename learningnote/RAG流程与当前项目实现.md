@@ -245,9 +245,9 @@ RAGService.retrieve_context()
 | `app/agent/factory.py` | 创建 LangChain Agent |
 | `app/agent/tools.py` | `retrieve_information` 等 Agent Tools |
 | `app/rag/factory.py` | 组装 Flat / Hierarchical / Reranked Retriever |
-| `app/rag/hybrid_retriever.py` | Dense + Sparse Hybrid 与 RRF |
-| `app/rag/hierarchical_retriever.py` | 分层检索与父子 Chunk 合并 |
-| `app/rag/reranker.py` | Reranker Protocol、Cross-Encoder Adapter、重排包装器 |
+| `app/rag/hybrid.py` | Dense + Sparse Hybrid 与 RRF |
+| `app/rag/hierarchical.py` | 分层检索与父子 Chunk 合并 |
+| `app/rag/reranker.py` | Cross-Encoder Adapter 与重排包装器；Reranker Protocol 在 interfaces.py |
 | `app/rag/service.py` | RAGService 与上下文构建入口 |
 | `eval/reports/` | 检索与精排实验报告 |
 | `learningnote/Reranker原理与实现.md` | Reranker 原理、实现和评估说明 |

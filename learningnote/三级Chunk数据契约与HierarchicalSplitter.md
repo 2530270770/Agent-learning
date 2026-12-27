@@ -112,7 +112,7 @@ leaves = [node for node in nodes if node.chunk_level == 3]
 
 - `app/knowledge/splitter.py::split_documents`
 - `app/knowledge/pipeline.py::load_and_split`
-- `app/rag/indexing.py::build_knowledge_base`
+- `app/rag/factory.py::build_knowledge_base`
 
 所以当前执行知识库构建命令时，仍然走旧的扁平 Chunk 流程，Milvus 里的数据不会因为本次提交自动变成 L3，也不会产生 PostgreSQL Parent 数据。
 

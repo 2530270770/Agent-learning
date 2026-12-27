@@ -28,7 +28,7 @@ docker compose -f docker-compose.milvus.yml up -d
 知识文件有新增或修改时，先重建 Dense + BM25：
 
 ```powershell
-uv run python -m scripts.build_knowledge_base_langchain --backend milvus --bm25
+uv run python -m scripts.build_knowledge_base --backend milvus --bm25
 ```
 
 运行三路对照：

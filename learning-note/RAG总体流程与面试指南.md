@@ -45,23 +45,21 @@ data/raw/knowledge
 | app/agent/tools.py | 定义 retrieve_information、web_search、get_weather |
 | app/agent/llm.py | 创建聊天模型 |
 | app/rag/service.py | RAG 应用服务；把结构化检索结果转换成 Agent 可用上下文 |
-| app/rag/factory.py | 组合 Dense、Sparse、Hybrid Retriever，并缓存实例 |
-| app/rag/hybrid_retriever.py | 并发执行双路检索、RRF 融合、生成 Hybrid Trace |
-| app/rag/dense_retriever.py | DenseRetriever 抽象协议 |
-| app/rag/vector_store_retriever.py | Dense 检索适配器：Embedding + VectorStore + 阈值过滤 |
-| app/rag/sparse_retriever.py | MilvusSparseRetriever：原始文本 BM25 检索适配器 |
-| app/rag/retriever.py | 上层 Retriever 统一协议 |
-| app/rag/contracts.py | ChunkRecord、RetrievalCandidate、RetrievalResult、Trace 等数据契约 |
-| app/rag/vector_store.py | VectorStore 协议及 FAISS / Milvus 存储实现 |
-| app/rag/vector_store_factory.py | 根据配置创建具体 VectorStore |
-| app/rag/indexing.py | 统一建库流程：加载切分结果向量化并写入存储 |
+| app/rag/factory.py | 组装 Dense / Sparse / Hybrid / Hierarchical / Reranked Retriever 并缓存实例；提供扁平建库入口 |
+| app/rag/interfaces.py | Retriever / DenseRetriever / Reranker 协议、阈值过滤与 RetrievalTrace 构造 |
+| app/rag/retrievers.py | Dense 检索适配器与 MilvusSparseRetriever：Embedding、阈值过滤、BM25 检索 |
+| app/rag/hybrid.py | 并发执行双路检索、RRF 融合、生成 Hybrid Trace |
+| app/rag/hierarchical.py | HierarchicalHybridRetriever、L3→L2→L1 Auto-merging 与分层建库 |
+| app/rag/reranker.py | Cross-Encoder Reranker 与 RerankingRetriever |
+| app/rag/contracts.py | ChunkRecord、RetrievalCandidate、RetrievalResult、Trace、VectorRecord 等数据契约 |
+| app/rag/vector_store.py | VectorStore 协议、FAISS / Milvus 存储实现与 create_vector_store |
+| app/rag/parent_store.py | ParentStore 协议、PostgreSQL Adapter 与 create_parent_store |
 | app/knowledge/loader.py | TXT、Markdown、PDF、DOCX 加载 |
 | app/knowledge/splitter.py | Markdown 标题层级解析和递归切分 |
 | app/knowledge/pipeline.py | 组合加载与切分，并生成稳定 ID |
-| app/knowledge/embeddings.py | BAAI/bge-small-zh-v1.5 文本向量化 |
+| app/knowledge/embeddings.py | BGE Tokenizer 计长、Query Embedding Cache 与文本向量化 |
 | app/knowledge/context.py | 检索上下文 Token 预算控制和格式化 |
-| app/rag/tracing.py | 生成检索追踪信息 |
-| scripts/build_knowledge_base_langchain.py | 建库命令行入口 |
+| scripts/build_knowledge_base.py | 建库命令行入口 |
 | scripts/assistant_langchain.py | Agent CLI、流式输出、SQLite 会话持久化 |
 
 分层原则：
@@ -77,9 +75,9 @@ data/raw/knowledge
 
 ### 3.1 加载文件
 
-入口：scripts/build_knowledge_base_langchain.py  
-核心：app/rag/indexing.py 的 build_knowledge_base()  
-加载：app/knowledge/loader.py
+- 入口：scripts/build_knowledge_base.py
+- 核心：app/rag/factory.py 的 build_knowledge_base()
+- 加载：app/knowledge/loader.py
 
 当前支持 TXT、Markdown、PDF、DOCX：
 
@@ -157,7 +155,7 @@ Markdown 不直接全文切分，而是先识别标题层级，构造类似“RA
 
 ### 3.5 写入 VectorStore
 
-核心：app/rag/indexing.py 的 build_knowledge_base()
+核心：app/rag/factory.py 的 build_knowledge_base()
 
 主要步骤：
 
@@ -180,15 +178,15 @@ Manifest 是构建配置和结果的记录，不是向量数据本身，也不�
 
 只构建 Dense 索引（后端由参数或配置决定）：
 
-    uv run python -m scripts.build_knowledge_base_langchain --backend milvus
+    uv run python -m scripts.build_knowledge_base --backend milvus
 
 构建独立的 Milvus BM25 Sparse Collection：
 
-    uv run python -m scripts.build_knowledge_base_langchain --backend milvus --bm25
+    uv run python -m scripts.build_knowledge_base --backend milvus --bm25
 
 第二条命令中的 --bm25 会开启 Milvus BM25 Function 对应的建库配置，并使用 Sparse Collection 名称。它不是“把 Dense 向量变成 Sparse 向量”，而是让 Milvus 根据原始文本字段和 BM25 Function 生成 Sparse 表示及倒排检索能力。
 
-当前 indexing.py 的 reset 默认是 True，因此重新运行建库命令会重置目标索引 / Collection 后重新写入。执行前应确认 backend、collection_name 和 --bm25 参数，避免重置错误的目标。
+当前 app/rag/factory.py 中 build_knowledge_base() 的 reset 默认是 True，因此重新运行建库命令会重置目标索引 / Collection 后重新写入。执行前应确认 backend、collection_name 和 --bm25 参数，避免重置错误的目标。
 
 ## 4. VectorStore 抽象与 FAISS / Milvus
 
@@ -196,9 +194,9 @@ Manifest 是构建配置和结果的记录，不是向量数据本身，也不�
 
 如果业务代码直接调用 pymilvus 或 FAISS，RAG Service 就会知道数据库细节。以后切换后端时，业务层和测试都要跟着修改。
 
-当前通过 app/rag/vector_store.py 定义统一的存储接口，VectorRecord 和 VectorSearchHit 用于规范写入与查询结果；FAISS 和 Milvus 分别实现存储行为。
+当前通过 app/rag/vector_store.py 定义统一的存储接口（VectorRecord 和 VectorSearchHit 定义在 app/rag/contracts.py），用于规范写入与查询结果；FAISS 和 Milvus 分别实现存储行为。
 
-app/rag/vector_store_factory.py 的 create_vector_store() 根据 backend 配置创建具体实现。
+app/rag/vector_store.py 的 create_vector_store() 根据 backend 配置创建具体实现。
 
 Dense Retriever 依赖 VectorStore，而不是直接依赖 Milvus SDK。这样可以替换存储后端，也方便使用 Fake VectorStore 编写单元测试。
 
@@ -221,7 +219,7 @@ Milvus：
 
 ### 4.3 FLAT、IVF_FLAT、HNSW 配置在哪里
 
-文件：app/rag/vector_store_factory.py
+文件：app/rag/vector_store.py
 
 它读取 app/config.py 中的配置：
 
@@ -304,7 +302,7 @@ Dense 查询需要把自然语言 Query 编码成稠密向量；Milvus BM25 查�
 
 ### 5.4 Dense 检索分支
 
-实现：app/rag/vector_store_retriever.py 的 VectorStoreDenseRetriever.retrieve()
+实现：app/rag/retrievers.py 的 VectorStoreDenseRetriever.retrieve()
 
 流程：
 
@@ -320,7 +318,7 @@ Dense 查询需要把自然语言 Query 编码成稠密向量；Milvus BM25 查�
 
 ### 5.5 Sparse BM25 检索分支
 
-实现：app/rag/sparse_retriever.py 的 MilvusSparseRetriever.retrieve()
+实现：app/rag/retrievers.py 的 MilvusSparseRetriever.retrieve()
 
 流程：
 
@@ -334,7 +332,7 @@ BM25 的分数方向是 higher_is_better。Dense 分支的 min_score 不应该�
 
 ### 5.6 两路并发执行：ThreadPoolExecutor
 
-实现：app/rag/hybrid_retriever.py 的 HybridRetriever.retrieve()
+实现：app/rag/hybrid.py 的 HybridRetriever.retrieve()
 
 先计算候选池大小：
 
@@ -391,9 +389,9 @@ candidate.rank 是融合后的最终排名；candidate.dense_rank / sparse_rank 
 
 ### 5.8 RetrievalTrace 可观测性
 
-数据结构定义：app/rag/contracts.py  
-构造逻辑：app/rag/tracing.py  
-Hybrid 生成：app/rag/hybrid_retriever.py
+- 数据结构定义：app/rag/contracts.py
+- 构造逻辑：app/rag/interfaces.py
+- Hybrid 生成：app/rag/hybrid.py
 
 RetrievalResult 包含：
 
@@ -474,11 +472,11 @@ Agent 收到 ToolMessage 后，结合 System Prompt 和检索资料生成回答�
 
 构建 Dense：
 
-    uv run python -m scripts.build_knowledge_base_langchain --backend milvus
+    uv run python -m scripts.build_knowledge_base --backend milvus
 
 构建 BM25 Sparse：
 
-    uv run python -m scripts.build_knowledge_base_langchain --backend milvus --bm25
+    uv run python -m scripts.build_knowledge_base --backend milvus --bm25
 
 启动 Agent：
 

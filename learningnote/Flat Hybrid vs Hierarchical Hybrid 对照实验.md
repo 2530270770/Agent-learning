@@ -163,8 +163,8 @@ Auto-merging 指标：
 
 - `scripts/compare_flat_hierarchical_hybrid.py`：实验入口。
 - `app/rag/factory.py`：创建 Flat / Hierarchical Retriever。
-- `app/rag/hybrid_retriever.py`：Dense + Sparse + RRF。
-- `app/rag/hierarchical_retriever.py`：ParentStore 读取与 L3 → L2 Auto-merging。
-- `app/rag/parent_store.py`：父块存储契约。
+- `app/rag/hybrid.py`：Dense + Sparse + RRF。
+- `app/rag/hierarchical.py`：ParentStore 读取与 L3 → L2 Auto-merging。
+- `app/rag/parent_store.py`：父块存储契约与 PostgreSQL 实现。
 - `eval/retrieval/metrics.py`：统一检索质量指标。
 - `eval/datasets/rag_qa_expanded.jsonl`：固定评估集。

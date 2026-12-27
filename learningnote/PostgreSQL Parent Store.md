@@ -14,9 +14,7 @@
 
 | 文件 | 职责 |
 |---|---|
-| `app/rag/parent_store.py` | ParentStore Protocol，定义 upsert / get_many / delete_document_version / close |
-| `app/rag/postgres_parent_store.py` | psycopg 连接池、表结构、索引、事务和 SQL 实现 |
-| `app/rag/parent_store_factory.py` | 根据 POSTGRES_DSN 创建 PostgreSQL adapter |
+| `app/rag/parent_store.py` | ParentStore Protocol、psycopg 连接池 / 表结构 / 索引 / SQL 实现，以及根据 POSTGRES_DSN 创建 adapter 的 create_parent_store() |
 | `tests/test_parent_store.py` | In-memory Fake、协议行为和 PostgreSQL SQL adapter 单元测试 |
 | `docker-compose.postgres.yml` | 本地 PostgreSQL 17 开发服务 |
 
@@ -84,7 +82,7 @@ POSTGRES_DSN=postgresql://kb_pa:kb_pa_dev_password@localhost:5432/kb_pa
 创建 ParentStore 时会幂等创建表和索引：
 
 ```python
-from app.rag.parent_store_factory import create_parent_store
+from app.rag.parent_store import create_parent_store
 
 store = create_parent_store()
 try:
@@ -100,8 +98,8 @@ finally:
 
 ```powershell
 uv run pytest tests/test_parent_store.py -q
-uv run ruff check app/rag/parent_store.py app/rag/postgres_parent_store.py app/rag/parent_store_factory.py tests/test_parent_store.py
-uv run ruff format --check app/rag/parent_store.py app/rag/postgres_parent_store.py app/rag/parent_store_factory.py tests/test_parent_store.py
+uv run ruff check app/rag/parent_store.py tests/test_parent_store.py
+uv run ruff format --check app/rag/parent_store.py tests/test_parent_store.py
 ```
 
 真实数据库连通性和持久化验证是下一次集成验收，不应把 Fake 测试当成真实 PostgreSQL 已验证。

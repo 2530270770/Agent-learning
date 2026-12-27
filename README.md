@@ -458,7 +458,7 @@ kb-pa/
 5. `app/knowledge/hierarchical_splitter.py` → `app/rag/hierarchical.py`：离线三级切分与建库。
 6. `app/rag/contracts.py` / `interfaces.py` / `service.py`：数据结构、协议与上下文组装。
 
-> `learningnote/` 和 `learning-note/` 是开发过程中的设计与实验记录，部分旧文档仍引用重构前的文件名；当前代码以本 README 的目录结构为准。
+> `learningnote/` 和 `learning-note/` 是开发过程中的设计与实验记录，其中的模块路径已按重构后的结构更新；文中的实验结论和阶段性表述仍保持当时的语境，当前代码以本 README 的目录结构为准。
 
 ---
 
