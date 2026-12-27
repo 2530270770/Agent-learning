@@ -78,6 +78,7 @@ def _retriever(candidates, parent, *, threshold=0.5):
     instance.parent_store = FakeParentStore({"parent": parent})
     instance.leaf_candidate_multiplier = 4
     instance.merge_threshold = threshold
+    instance.root_merge_threshold = 0.8
     instance.min_children_to_merge = 2
     return instance
 
@@ -223,3 +224,38 @@ def test_missing_parent_count_keeps_l2_candidates():
         "parent-a", "parent-b"
     }
     assert result.trace.parameters["merged_l2_to_l1_root_count"] == 0
+
+
+
+def test_l2_to_l1_requires_stronger_coverage_than_l3_to_l2():
+    candidates = [
+        _candidate("leaf-a1", "parent-a", 1),
+        _candidate("leaf-a2", "parent-a", 2),
+        _candidate("leaf-b1", "parent-b", 3),
+        _candidate("leaf-b2", "parent-b", 4),
+    ]
+    parents = {
+        "parent-a": _parent().model_copy(update={
+            "chunk_id": "parent-a", "content": "parent a",
+            "content_hash": "parent-a-hash",
+        }),
+        "parent-b": _parent().model_copy(update={
+            "chunk_id": "parent-b", "content": "parent b",
+            "content_hash": "parent-b-hash",
+        }),
+        "root": _root(parent_count=3),
+    }
+    retriever = _retriever(candidates, _parent())
+    retriever.parent_store = FakeParentStore(parents)
+    retriever.root_merge_threshold = 0.8
+
+    result = retriever.retrieve("query", top_k=5)
+
+    # Both L3 groups satisfy the 0.5 L3->L2 threshold, but 2/3
+    # retrieved L2 sections do not satisfy the stricter 0.8 L2->L1 threshold.
+    assert {item.chunk.chunk_id for item in result.candidates} == {
+        "parent-a", "parent-b"
+    }
+    assert result.trace.parameters["merged_l3_to_l2_parent_count"] == 2
+    assert result.trace.parameters["merged_l2_to_l1_root_count"] == 0
+    assert result.trace.parameters["root_merge_threshold"] == 0.8

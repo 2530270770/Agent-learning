@@ -43,6 +43,7 @@ class HierarchicalHybridRetriever:
         candidate_multiplier: int = 2,
         leaf_candidate_multiplier: int = 4,
         merge_threshold: float = 0.5,
+        root_merge_threshold: float = 0.8,
         min_children_to_merge: int = 2,
     ) -> None:
         if (
@@ -53,6 +54,8 @@ class HierarchicalHybridRetriever:
             raise ValueError("leaf_candidate_multiplier 必须是正整数")
         if not 0 < merge_threshold <= 1:
             raise ValueError("merge_threshold 必须在 (0, 1] 之间")
+        if not 0 < root_merge_threshold <= 1:
+            raise ValueError("root_merge_threshold 必须在 (0, 1] 之间")
         if min_children_to_merge < 2:
             raise ValueError("min_children_to_merge 必须大于等于 2")
         self.hybrid = HybridRetriever(
@@ -62,6 +65,7 @@ class HierarchicalHybridRetriever:
         self.parent_store = parent_store
         self.leaf_candidate_multiplier = leaf_candidate_multiplier
         self.merge_threshold = merge_threshold
+        self.root_merge_threshold = root_merge_threshold
         self.min_children_to_merge = min_children_to_merge
 
     @staticmethod
@@ -140,6 +144,7 @@ class HierarchicalHybridRetriever:
         child_level: int,
         expected_children_key: str,
         stage_name: str,
+        merge_threshold: float | None = None,
     ) -> tuple[list[RetrievalCandidate], list[dict[str, int | float | str]], int]:
         """Merge sibling nodes at one level into their immediate parent."""
         children = tuple(
@@ -161,6 +166,7 @@ class HierarchicalHybridRetriever:
             if parent_key in parents:
                 children_by_parent[parent_key].append(candidate)
 
+        threshold = self.merge_threshold if merge_threshold is None else merge_threshold
         merged_child_keys: set[tuple[tuple, str]] = set()
         merged_candidates: list[RetrievalCandidate] = []
         merge_stats: list[dict[str, int | float | str]] = []
@@ -176,7 +182,7 @@ class HierarchicalHybridRetriever:
             unique = {item.chunk.chunk_id: item for item in siblings}
             count = len(unique)
             ratio = min(count / expected, 1.0)
-            if count < self.min_children_to_merge or ratio < self.merge_threshold:
+            if count < self.min_children_to_merge or ratio < threshold:
                 continue
 
             items = list(unique.values())
@@ -248,6 +254,7 @@ class HierarchicalHybridRetriever:
             child_level=2,
             expected_children_key="parent_count",
             stage_name="L2_to_L1",
+            merge_threshold=self.root_merge_threshold,
         )
 
         unique_final_candidates, duplicate_final_count = (
@@ -296,6 +303,7 @@ class HierarchicalHybridRetriever:
                 "duplicate_leaf_candidate_count": duplicate_leaf_count,
                 "duplicate_final_candidate_count": duplicate_final_count,
                 "merge_threshold": self.merge_threshold,
+                "root_merge_threshold": self.root_merge_threshold,
                 "min_children_to_merge": self.min_children_to_merge,
                 "merged_l3_to_l2_parent_count": len(l3_stats),
                 "merged_l2_to_l1_root_count": len(l2_stats),

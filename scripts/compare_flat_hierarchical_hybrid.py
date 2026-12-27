@@ -21,7 +21,9 @@ from app.rag.factory import (
     get_hierarchical_hybrid_retriever,
     get_hybrid_retriever,
 )
-from eval.retrieval.metrics import aggregate_metrics, retrieval_metrics
+from eval.retrieval.metrics import (
+    aggregate_metrics, parent_context_retrieval_metrics, retrieval_metrics,
+)
 from scripts.evaluate_hybrid_retrieval import corpus_fingerprint, percentile
 from scripts.evaluate_retrieval import load_dataset
 
@@ -116,6 +118,16 @@ def evaluate_retriever(
         for k in top_ks
     }
 
+    # Keep strict section-level relevance and separately measure whether a
+    # returned L1/L2 parent structurally contains the annotated target section.
+    parent_context_metrics = {
+        str(k): aggregate_metrics([
+            parent_context_retrieval_metrics(rows, sample["relevant_items"], k)
+            for sample, rows in positives
+        ])
+        for k in top_ks
+    }
+
     negative_fp = sum(bool(rows) for rows in negatives)
     negative_count = len(negatives)
     merged_parent_counts = [
@@ -180,6 +192,7 @@ def evaluate_retriever(
 
     return {
         "metrics": metrics,
+        "parent_context_metrics": parent_context_metrics,
         "latency": summarize_latency(latencies, repeats),
         "context_tokens": {
             "mean": statistics.fmean(final_context_tokens),
@@ -237,6 +250,23 @@ def markdown_report(report: dict) -> str:
     ]
     for mode, result in report["results"].items():
         for k, values in result["metrics"].items():
+            lines.append(
+                f"| {mode} | {k} | {values['precision']:.4f} | "
+                f"{values['precision_returned']:.4f} | "
+                f"{values['recall']:.4f} | {values['mrr']:.4f} |"
+            )
+
+    lines += [
+        "",
+        "## 父节点包含答案的结构覆盖指标",
+        "",
+        "该指标与章节精确命中分开统计：L3 要求章节精确匹配；L2 章节路径是标注章节的祖先时算覆盖；L1 同源文档根节点视为覆盖该文档中的标注章节。L1/L2 是结构包含代理指标，不代表对答案文本做了语义验证。",
+        "",
+        "| 检索方案 | K | Precision@K | Precision@Returned | Parent Context Recall@K | MRR |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for mode, result in report["results"].items():
+        for k, values in result["parent_context_metrics"].items():
             lines.append(
                 f"| {mode} | {k} | {values['precision']:.4f} | "
                 f"{values['precision_returned']:.4f} | "
@@ -436,7 +466,8 @@ def main() -> None:
             "hierarchical_leaf_candidate_multiplier": 4,
             "flat_rrf_output_pool_multiplier": 4,
             "matched_pre_final_candidate_budget": max(args.top_k) * 4,
-            "merge_threshold": 0.5,
+            "l3_to_l2_merge_threshold": 0.5,
+            "l2_to_l1_merge_threshold": settings.hierarchical_l2_to_l1_merge_threshold,
             "min_children_to_merge": 2,
             "top_k": args.top_k,
             "min_score": None,

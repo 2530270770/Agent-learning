@@ -89,6 +89,7 @@ def get_hierarchical_hybrid_retriever() -> HierarchicalHybridRetriever:
             parent_store,
             rrf_k=settings.hybrid_rrf_k,
             candidate_multiplier=settings.hybrid_candidate_multiplier,
+            root_merge_threshold=settings.hierarchical_l2_to_l1_merge_threshold,
         )
     except Exception:
         dense_store.close()

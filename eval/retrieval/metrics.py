@@ -114,3 +114,67 @@ def aggregate_metrics(rows: Sequence[dict[str, float]]) -> dict[str, float]:
         raise ValueError("没有可汇总的评估结果")
     keys = ("precision", "precision_returned", "recall", "mrr")
     return {key: sum(row[key] for row in rows) / len(rows) for key in keys}
+
+
+
+def parent_context_retrieval_metrics(
+    retrieved: Sequence[dict],
+    relevant_items: Sequence[dict],
+    k: int,
+) -> dict[str, float]:
+    """Evaluate whether returned chunks structurally contain annotated sections.
+
+    L3 must match the annotated section exactly. An L2 parent covers a target
+    section when its section path is an ancestor of that target. An L1 root
+    covers annotated sections from the same source document. This is a
+    structural containment proxy, not semantic verification of answer text.
+    """
+    if isinstance(k, bool) or not isinstance(k, int) or k <= 0:
+        raise ValueError("k 必须是正整数")
+    if not relevant_items:
+        raise ValueError("relevant_items 不能为空")
+
+    def covered_indices(item: dict) -> list[int]:
+        source = _source(item.get("source"))
+        try:
+            level = int(item.get("chunk_level") or 3)
+        except (TypeError, ValueError):
+            level = 3
+        item_section = str(item.get("section_path") or item.get("section") or "").strip()
+        matched: list[int] = []
+        for index, relevant in enumerate(relevant_items):
+            if source != _source(relevant.get("source")):
+                continue
+            target_section = str(relevant.get("section") or "").strip()
+            if "page" in relevant and level == 3 and item.get("page") != relevant["page"]:
+                continue
+            if level <= 1:
+                matched.append(index)
+            elif level == 2:
+                if not target_section or not item_section:
+                    continue
+                if target_section == item_section or target_section.startswith(item_section + " > "):
+                    matched.append(index)
+            elif _matches(item, [relevant]):
+                matched.append(index)
+        return matched
+
+    top_results = list(retrieved[:k])
+    retrieved_units: dict[tuple, bool] = {}
+    matched_relevant: set[int] = set()
+    reciprocal_rank = 0.0
+    for rank, item in enumerate(top_results, start=1):
+        matched = covered_indices(item)
+        unit_key = _retrieval_unit_key(item)
+        retrieved_units[unit_key] = bool(matched) or retrieved_units.get(unit_key, False)
+        matched_relevant.update(matched)
+        if matched and reciprocal_rank == 0.0:
+            reciprocal_rank = 1.0 / rank
+
+    hit_units = sum(retrieved_units.values())
+    return {
+        "precision": hit_units / k,
+        "precision_returned": hit_units / len(retrieved_units) if retrieved_units else 0.0,
+        "recall": len(matched_relevant) / len(relevant_items),
+        "mrr": reciprocal_rank,
+    }

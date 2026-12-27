@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     # PostgreSQL is optional and is only needed by hierarchical ParentStore.
     postgres_dsn: str | None = None
 
+    # Require stronger sibling coverage before replacing L2 sections with the full L1 document.
+    hierarchical_l2_to_l1_merge_threshold: float = 0.8
+
     hybrid_candidate_multiplier: int = 2
     hybrid_rrf_k: int = 60
 
