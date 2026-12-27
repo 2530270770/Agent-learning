@@ -13,6 +13,7 @@ from app.rag.contracts import (
     RetrievalCandidate,
     RetrievalResult,
     RetrievalTraceCandidate,
+    deduplicate_candidates_by_content,
 )
 from app.rag.interfaces import Reranker, Retriever, build_retrieval_trace
 
@@ -110,7 +111,11 @@ class RerankingRetriever:
             filters=filters,
             min_score=min_score,
         )
-        candidates = list(original.candidates)
+        retrieved_candidates = list(original.candidates)
+        unique_candidates, duplicate_count = deduplicate_candidates_by_content(
+            retrieved_candidates
+        )
+        candidates = list(unique_candidates)
         scores = self.reranker.score(query, candidates)
         if len(scores) != len(candidates):
             raise RuntimeError(
@@ -151,19 +156,22 @@ class RerankingRetriever:
         elapsed_ms = (perf_counter() - started) * 1000
         trace = build_retrieval_trace(
             query=query,
-            candidate_count=len(candidates),
+            candidate_count=len(retrieved_candidates),
             returned_count=len(output),
             elapsed_ms=elapsed_ms,
             candidates=trace_candidates,
             filter_reasons={
-                "beyond_final_top_k": max(len(candidates) - len(output), 0)
+                "duplicate_content_candidates": duplicate_count,
+                "beyond_final_top_k": max(len(candidates) - len(output), 0),
             },
             retrieval_mode=f"{original.trace.retrieval_mode}+rerank",
             parameters={
                 "reranker": type(self.reranker).__name__,
                 "candidate_multiplier": self.candidate_multiplier,
                 "candidate_k": candidate_k,
-                "input_candidate_count": len(candidates),
+                "input_candidate_count": len(retrieved_candidates),
+                "unique_candidate_count": len(candidates),
+                "duplicate_content_count": duplicate_count,
                 "base_trace_id": original.trace.trace_id,
                 "base_retrieval_mode": original.trace.retrieval_mode,
             },
