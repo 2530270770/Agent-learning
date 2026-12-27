@@ -158,7 +158,7 @@ def deduplicate_candidates_by_content(
 ) -> tuple[tuple[RetrievalCandidate, ...], int]:
     """Collapse exact duplicate chunks only when their document context also matches.
 
-    The same text may legitimately appear in different sections or parent chunks.
+    The same text may legitimately appear in different sections.
     Those candidates must remain separate. For a duplicate group, retain the
     candidate with the strongest RRF score, then the best retrieval rank.
     """
@@ -182,7 +182,6 @@ def deduplicate_candidates_by_content(
             chunk.document_version_id,
             chunk.source,
             chunk.chunk_level,
-            chunk.parent_chunk_id,
             chunk.section_path,
             scope,
             chunk.content_hash,
