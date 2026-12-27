@@ -162,14 +162,29 @@ def deduplicate_candidates_by_content(
     Those candidates must remain separate. For a duplicate group, retain the
     candidate with the strongest RRF score, then the best retrieval rank.
     """
-    best_by_key: dict[tuple[str, int, str | None, str | None, str], RetrievalCandidate] = {}
+    best_by_key: dict[tuple[Any, ...], RetrievalCandidate] = {}
     for candidate in candidates:
         chunk = candidate.chunk
+        scope = tuple(
+            (
+                name,
+                tuple(value) if isinstance(value, (list, tuple)) else value,
+            )
+            for name, value in (
+                ("tenant_id", chunk.metadata.get("tenant_id")),
+                ("user_id", chunk.metadata.get("user_id")),
+                ("owner_id", chunk.metadata.get("owner_id")),
+                ("knowledge_base_id", chunk.metadata.get("knowledge_base_id")),
+                ("acl_tags", chunk.metadata.get("acl_tags")),
+            )
+        )
         key = (
             chunk.document_version_id,
+            chunk.source,
             chunk.chunk_level,
             chunk.parent_chunk_id,
             chunk.section_path,
+            scope,
             chunk.content_hash,
         )
         previous = best_by_key.get(key)
