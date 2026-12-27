@@ -155,8 +155,17 @@ def parent_context_retrieval_metrics(
                     continue
                 if target_section == item_section or target_section.startswith(item_section + " > "):
                     matched.append(index)
-            elif _matches(item, [relevant]):
-                matched.append(index)
+            else:
+                # L3 chunks may expose their exact Markdown heading as
+                # section_path (the hierarchical schema) rather than section
+                # (the flat-retrieval schema). Keep exact-match semantics.
+                item_exact_section = str(
+                    item.get("section_path") or item.get("section") or ""
+                ).strip()
+                if "page" in relevant and item.get("page") != relevant["page"]:
+                    continue
+                if target_section and item_exact_section == target_section:
+                    matched.append(index)
         return matched
 
     top_results = list(retrieved[:k])
