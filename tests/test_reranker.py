@@ -102,6 +102,52 @@ def test_reranker_reorders_candidates_and_preserves_retrieval_signals():
     assert result.stage_traces[-1].parameters["fusion"] == "reciprocal_rank_fusion"
 
 
+def test_reranker_deduplicates_same_chunk_context_before_scoring():
+    base = StubRetriever()
+    original = make_candidate("duplicate-a", 1)
+    duplicate = original.model_copy(update={
+        "chunk": original.chunk.model_copy(update={"chunk_id": "duplicate-b"}),
+        "rank": 2,
+        "rrf_score": (original.rrf_score or 0.0) - 0.0001,
+    })
+    base.result = RetrievalResult(
+        candidates=(original, duplicate, make_candidate("different", 3)),
+        trace=base.result.trace,
+    )
+    reranker = FakeReranker([0.8, 0.7])
+
+    result = RerankingRetriever(base, reranker).retrieve("query", top_k=3)
+
+    assert reranker.calls == [("query", ["duplicate-a", "different"])]
+    assert [item.chunk.chunk_id for item in result.candidates] == [
+        "duplicate-a", "different"
+    ]
+    assert result.trace.filter_reasons["duplicate_content_candidates"] == 1
+    assert result.trace.parameters["duplicate_content_count"] == 1
+
+
+def test_reranker_keeps_same_text_in_different_parent_contexts():
+    base = StubRetriever()
+    original = make_candidate("same-a", 1)
+    other_context = original.model_copy(update={
+        "chunk": original.chunk.model_copy(update={
+            "chunk_id": "same-b",
+            "parent_chunk_id": "another-parent",
+        }),
+        "rank": 2,
+    })
+    base.result = RetrievalResult(
+        candidates=(original, other_context),
+        trace=base.result.trace,
+    )
+    reranker = FakeReranker([0.8, 0.7])
+
+    result = RerankingRetriever(base, reranker).retrieve("query", top_k=2)
+
+    assert reranker.calls == [("query", ["same-a", "same-b"])]
+    assert len(result.candidates) == 2
+
+
 def test_reranker_rejects_invalid_scores_and_bad_configuration():
     base = StubRetriever()
     with pytest.raises(ValueError, match="candidate_multiplier"):
