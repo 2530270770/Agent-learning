@@ -15,7 +15,7 @@ def make_candidate(chunk_id: str, rank: int, *, dense_rank=None, sparse_rank=Non
     return RetrievalCandidate(
         chunk=ChunkRecord.from_document(
             f"document {chunk_id}",
-            {"chunk_id": chunk_id, "source": "guide.md"},
+            {"chunk_id": chunk_id, "source": "guide.md", "chunk_level": 3},
         ),
         retriever="hybrid",
         rank=rank,
