@@ -12,6 +12,7 @@ from app.rag.contracts import (
     RetrievalCandidate,
     RetrievalResult,
     RetrievalTraceCandidate,
+    deduplicate_candidates_by_content,
 )
 from app.rag.hybrid import HybridRetriever
 from app.rag.interfaces import DenseRetriever, build_retrieval_trace
@@ -228,9 +229,14 @@ class HierarchicalHybridRetriever:
             query, top_k=leaf_pool_size, filters=filters, min_score=min_score
         )
 
+        # Remove duplicate leaf records before sibling counts are used for auto-merging.
+        unique_leaves, duplicate_leaf_count = deduplicate_candidates_by_content(
+            leaf_result.candidates
+        )
+
         # Stage 1: merge L3 leaf siblings into L2 parent chunks.
         after_l3_merge, l3_stats, merged_l3_count = self._merge_one_level(
-            list(leaf_result.candidates),
+            list(unique_leaves),
             child_level=3,
             expected_children_key="leaf_count",
             stage_name="L3_to_L2",
@@ -244,8 +250,12 @@ class HierarchicalHybridRetriever:
             stage_name="L2_to_L1",
         )
 
+        unique_final_candidates, duplicate_final_count = (
+            deduplicate_candidates_by_content(final_candidates)
+        )
+        duplicate_count = duplicate_leaf_count + duplicate_final_count
         final_scored = [
-            (item, item.rrf_score or 0.0) for item in final_candidates
+            (item, item.rrf_score or 0.0) for item in unique_final_candidates
         ]
         final_scored.sort(
             key=lambda pair: (-pair[1], pair[0].rank, pair[0].chunk.chunk_id)
@@ -267,11 +277,12 @@ class HierarchicalHybridRetriever:
         all_merge_stats = l3_stats + l2_stats
         trace = build_retrieval_trace(
             query=query,
-            candidate_count=len(final_scored),
+            candidate_count=len(final_scored) + duplicate_count,
             returned_count=len(output),
             elapsed_ms=(perf_counter() - started) * 1000,
             candidates=trace_candidates,
             filter_reasons={
+                "duplicate_content_candidates": duplicate_count,
                 "auto_merged_l3_chunks": merged_l3_count,
                 "auto_merged_l2_chunks": merged_l2_count,
                 "beyond_final_top_k": max(len(final_scored) - len(output), 0),
@@ -281,6 +292,9 @@ class HierarchicalHybridRetriever:
                 **leaf_result.trace.parameters,
                 "leaf_candidate_pool": leaf_pool_size,
                 "leaf_candidate_count": len(leaf_result.candidates),
+                "unique_leaf_candidate_count": len(unique_leaves),
+                "duplicate_leaf_candidate_count": duplicate_leaf_count,
+                "duplicate_final_candidate_count": duplicate_final_count,
                 "merge_threshold": self.merge_threshold,
                 "min_children_to_merge": self.min_children_to_merge,
                 "merged_l3_to_l2_parent_count": len(l3_stats),
