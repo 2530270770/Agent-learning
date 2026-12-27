@@ -368,7 +368,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--dataset", type=Path,
-        default=Path("eval/datasets/rag_qa_expanded.jsonl"),
+        default=Path("eval/datasets/rag_qa.jsonl"),
     )
     parser.add_argument("--corpus", type=Path, default=Path("data/raw/knowledge"))
     parser.add_argument("--top-k", type=int, nargs="+", default=[1, 3, 5])
