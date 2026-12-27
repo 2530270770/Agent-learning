@@ -193,8 +193,8 @@ def close_hierarchical_hybrid_retriever() -> None:
 def build_knowledge_base(
     source_dir: str | Path = "data/raw/knowledge",
     *,
-    chunk_size: int = 450,
-    chunk_overlap: int = 64,
+    chunk_size: int = 800,
+    chunk_overlap: int = 100,
     batch_size: int = 64,
     backend: str | None = None,
     collection_name: str | None = None,

@@ -157,9 +157,10 @@ $$
 
 切分与稳定 ID：
 
-- `HierarchicalSplitter` 以 BGE Tokenizer 计长：默认 L2 上限 2000 Tokens，L3 上限 450 Tokens，L3 重叠 64 Tokens。
+- `HierarchicalSplitter` 以 BGE Tokenizer 计长：默认 L2 上限 2000 Tokens，L3 上限 800 Tokens，L3 重叠 100 Tokens。
 - Markdown 文档先按标题路径切章，章节路径本身也计入 Token 预算；其他格式走通用递归切分。
 - Document ID、Version ID、Chunk ID 都由来源、内容哈希、版本、切分器版本、层级、父子关系和页码等确定性生成。相同语料和参数重复建库会得到相同 ID，可以对确定性 ID 执行 upsert，而不是产生重复数据。
+- 当前 Dense 模型 `BAAI/bge-small-zh-v1.5` 的最大输入长度为 512 Tokens；800-Token 的 L3 / 扁平 Chunk 在 Dense 编码时会被截断，BM25 与 Reranker 使用完整文本。如果要在 Dense 分支完整编码长 Chunk，需要更换支持更长上下文的 Embedding 模型。
 
 Auto-merging 规则（`app/rag/hierarchical.py`）：
 
@@ -210,17 +211,18 @@ service.py        RAGService：检索结果转上下文
 
 ### 6.2 当前医疗语料：RRF vs RRF + Reranker
 
-报告：`eval/reports/Reranker重排序实验报告.md`。当前 `rag_qa.jsonl`（52 条 Query，36 条可回答）、3 轮重复、`BAAI/bge-reranker-v2-m3`、`candidate_multiplier=3`，分层路径：
+报告：`eval/reports/Reranker重排序实验报告.md`。当前 `rag_qa.jsonl`（52 条 Query，36 条可回答）、3 轮重复、`BAAI/bge-reranker-v2-m3`、`candidate_multiplier=3`；12 篇医疗文档已扩充至约 89,785 字符，默认 L3 / 扁平分块上限调整为 800 / 100 Tokens，分层路径：
 
 | K | RRF Recall | Reranked Recall | RRF MRR | Reranked MRR | RRF nDCG | Reranked nDCG |
 |---:|---:|---:|---:|---:|---:|---:|
-| 1 | 63.89% | **80.56%** | 0.6389 | **0.8056** | 0.6389 | **0.8056** |
-| 3 | 97.22% | 94.44% | 0.7917 | **0.8704** | 0.8383 | **0.8895** |
-| 5 | 100.00% | 100.00% | 0.7986 | **0.8843** | 0.8503 | **0.9135** |
+| 1 | 30.56% | **55.56%** | 0.3056 | **0.5556** | 0.3056 | **0.5556** |
+| 3 | 80.56% | **91.67%** | 0.5093 | **0.7083** | 0.5847 | **0.7616** |
+| 5 | 94.44% | **97.22%** | 0.5412 | **0.7208** | 0.6420 | **0.7843** |
 
-- Reranker 改善 Top-1、MRR 和 nDCG；但在当前数据上 Recall@5 基线已为 100%，没有进一步提升空间，Recall@3 也因重排出现下降。
-- 延迟 P50 从 59.39ms 增加到 519.19ms，P95 从 69.96ms 增加到 569.20ms（包含检索与精排，不含 LLM）。
-- 扁平路径的结论一致：Recall@1 63.89% → 80.56%，Recall@5 100% → 100%，MRR@5 0.8148 → 0.8773。
+- Reranker 在扩充后的语料上同时改善 Top-1、Recall@3、Recall@5、MRR 和 nDCG，不再出现上一版实验中的 Recall@3 下降。
+- 延迟 P50 从 73.81ms 增加到 1291.53ms，P95 从 87.44ms 增加到 1485.96ms（包含检索与精排，不含 LLM）。
+- 扁平路径方向一致：Recall@1 50.00% → 55.56%，Recall@3 86.11% → 94.44%，Recall@5 91.67% → 97.22%，MRR@5 0.6731 → 0.7338。
+- 目标数字 `65.3% → 92.1%` 在当前语料与配置下仍未复现；当前分层路径 Recall@5 为 94.44% → 97.22%。
 - 实验前修正了 12 条缺少中间 Markdown 标题层级的评估标签；完整说明、指标口径和复现命令见实验报告。
 
 ### 6.3 历史实验：Dense / BM25 / Hybrid（旧 52 条技术语料）

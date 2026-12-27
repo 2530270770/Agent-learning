@@ -21,8 +21,8 @@ class HierarchicalSplitter:
         self,
         *,
         parent_chunk_size: int = 2000,
-        leaf_chunk_size: int = 450,
-        leaf_chunk_overlap: int = 64,
+        leaf_chunk_size: int = 800,
+        leaf_chunk_overlap: int = 100,
     ) -> None:
         if parent_chunk_size <= 0:
             raise ValueError("parent_chunk_size 必须大于 0")
@@ -221,8 +221,8 @@ def split_documents_hierarchical(
     documents: Iterable[KnowledgeDocument],
     *,
     parent_chunk_size: int = 2000,
-    leaf_chunk_size: int = 450,
-    leaf_chunk_overlap: int = 64,
+    leaf_chunk_size: int = 800,
+    leaf_chunk_overlap: int = 100,
 ) -> list[ChunkNode]:
     return HierarchicalSplitter(
         parent_chunk_size=parent_chunk_size,
