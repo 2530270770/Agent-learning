@@ -104,6 +104,22 @@ def test_sibling_leaves_merge_to_parent_when_ratio_reaches_threshold():
     ]
 
 
+def test_duplicate_leaf_content_does_not_inflate_sibling_merge_ratio():
+    first = _candidate("leaf-a", "parent", 1)
+    duplicate = first.model_copy(update={
+        "chunk": first.chunk.model_copy(update={"chunk_id": "leaf-a-copy"}),
+        "rank": 2,
+    })
+    retriever = _retriever([first, duplicate], _parent(leaf_count=4), threshold=0.5)
+
+    result = retriever.retrieve("query", top_k=3)
+
+    assert [item.chunk.chunk_id for item in result.candidates] == ["leaf-a"]
+    assert result.trace.filter_reasons["duplicate_content_candidates"] == 1
+    assert result.trace.parameters["duplicate_leaf_candidate_count"] == 1
+    assert result.trace.parameters["merged_parent_count"] == 0
+
+
 def test_partial_sibling_hits_keep_leaf_context_when_ratio_is_too_low():
     candidates = [
         _candidate("leaf-a", "parent", 1),
